@@ -1,0 +1,23 @@
+{
+  "_comment": "App Store listing for Knight School. Apply with: node tools/asc_metadata.mjs [--dry-run]. Limits: name 30, subtitle 30, keywords 100, promotionalText 170, description 4000.",
+  "en-US": {
+    "name": "Knight School",
+    "subtitle": "Chess puzzles and bot games",
+    "keywords": "tactics,trainer,mate,league,opening,drill,rating,review,study,beginner",
+    "promotionalText": "Unlimited tactics puzzles, full games against five bots, and a league to climb. No ads, no paywall, no XP cap.",
+    "description": "Chess practice that never runs out.\n\nPLAY FULL GAMES\n• Five bots, from a gentle first opponent to a strong one\n• Each bot has its own strength, so you always find a fair game\n• An adaptive coach that plays near your own level\n• No clock runs out. Take your time.\n\nSOLVE TACTICS\n• Thousands of puzzles taken from real games\n• Train one theme at a time: forks, pins, mates in two, skewers, hanging pieces\n• A puzzle you miss comes back later for review\n• Your puzzle rating moves with your results\n\nCLIMB THE LEAGUE\n• A small league with four divisions\n• Win a round robin to move up; lose to move down\n\nKEEP YOUR PROGRESS\n• Puzzle rating, game rating and a history of every game\n• Sign in to keep your profile on every device\n\nSIMPLE BY DESIGN\n• Big board, clear pieces, no clutter\n• No ads, no paywall, no XP cap\n• Works at your pace, one move at a time\n\nOpen the app and make your first move.",
+    "supportUrl": "https://matteomajnoni.com/knightschool",
+    "marketingUrl": "https://matteomajnoni.com/knightschool",
+    "privacyPolicyUrl": "https://matteomajnoni.com/knightschool/privacy"
+  },
+  "fr-FR": {
+    "name": "Knight School",
+    "subtitle": "Echecs : puzzles et parties",
+    "keywords": "tactique,entrainement,mat,ligue,ouverture,exercice,classement,revision,debutant,tournoi",
+    "promotionalText": "Des puzzles sans limite, des parties contre cinq robots et une ligue a grimper. Sans pub, sans paywall.",
+    "description": "Les echecs, sans limite.\n\nJOUER DES PARTIES\n• Cinq robots, du premier adversaire tout doux au plus solide\n• Un coach qui s'adapte a votre niveau\n• Aucune pendule ne s'arrete. Prenez votre temps.\n\nRESOUDRE DES EXERCICES\n• Des milliers de puzzles issus de vraies parties\n• Un theme a la fois : fourchettes, clouages, mats en deux, enfilades\n• Un puzzle rate revient plus tard pour revision\n• Votre classement de puzzles suit vos resultats\n\nGRIMPER DANS LA LIGUE\n• Une petite ligue, quatre divisions\n• Gagnez vos rondes pour monter, perdez pour descendre\n\nGARDER VOS PROGRES\n• Classements et historique de toutes vos parties\n• Connectez-vous pour retrouver votre profil sur tous vos appareils\n\nSIMPLE ET LISIBLE\n• Grand plateau, pieces nettes, rien de superflu\n• Sans pub, sans paywall, sans plafond d'XP\n\nOuvrez l'app et jouez votre premier coup.",
+    "supportUrl": "https://matteomajnoni.com/knightschool",
+    "marketingUrl": "https://matteomajnoni.com/knightschool",
+    "privacyPolicyUrl": "https://matteomajnoni.com/knightschool/privacy"
+  }
+}

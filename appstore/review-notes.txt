@@ -1,0 +1,42 @@
+1. SCREEN RECORDING
+A screen recording captured on an iPhone running the latest iOS is attached to this submission. It starts
+at app launch and shows: solving a puzzle, starting a game against a bot, and the league screen.
+
+2. PURPOSE AND AUDIENCE
+Knight School is a chess trainer for people who know the rules and some tactics and want to get better.
+The user solves tactics puzzles from real games, plays full games against five bots of different strength,
+and climbs a small league. Puzzles that are missed come back later for review. All artwork, sounds and
+code were created for this app, except the chess piece drawings (Cburnett, CC BY-SA 3.0) and the puzzle
+positions (Lichess puzzle database, CC0).
+
+3. HOW TO ACCESS THE MAIN FEATURES
+- No account is needed: the app opens straight into a puzzle. Progress is kept on the device.
+- Puzzles: Puzzles tab. Pick a theme chip to train one kind of tactic.
+- Full games: Play tab, then pick a bot. Five fixed levels and one adaptive coach.
+- League: League tab. Six players, four divisions, one point for a win.
+- Sign in: Profile tab, then "Sign in with Freebuff", to keep the profile on every device. It is optional.
+- In-app purchases: none. The app is free and has no paid content.
+- Account deletion: not offered in this build. Signed-in users can write to the support address to have
+  their account and its stored progress removed.
+
+4. EXTERNAL SERVICES
+- Apple: nothing beyond the App Store install. No Apple sign-in, no push, no iCloud.
+- Our own server: knight-school-lln15x-preview.freebuff.site, a Cloudflare Worker that serves the app and,
+  only for signed-in users, stores the chess profile and game history in a Cloudflare D1 database.
+- Third parties: Cloudflare serves the app and stores the signed-in profile. There are no advertising
+  SDKs, no third-party analytics and no AI services.
+
+5. REGIONAL DIFFERENCES
+The app works the same in every region where it is available. Interface in English.
+
+6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
+Not applicable: no gambling, no real-money play, no health or finance features. The chess pieces are by
+Cburnett (CC BY-SA 3.0) and the puzzle positions come from the Lichess puzzle database (CC0); both are
+credited in the app. User-generated content is limited to the account email; there is no chat.
+
+<!-- Limits and rules:
+  - 4000 characters maximum. The API rejects a longer file.
+  - Send this with the FIRST submission, not after a rejection.
+  - Apple accepts ONE attachment. Join several clips into one file and give timestamps here.
+  - An account deletion flow is required before an App Store submission. It is fine for TestFlight.
+-->

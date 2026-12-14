@@ -1,0 +1,13 @@
+{
+  "name": "appstore-tools",
+  "private": true,
+  "type": "module",
+  "description": "App Store Connect API scripts used by appstore/PLAYBOOK.md",
+  "scripts": {
+    "probe": "node asc.mjs GET /v1/apps",
+    "check-listing": "node asc_metadata.mjs --dry-run"
+  },
+  "dependencies": {
+    "jose": "^5.9.6"
+  }
+}
