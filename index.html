@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Chess tactics, full games against bots, and a league. No XP limit, no paywall.">
+<title>Knight School — learn chess, no limits</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">♞</span>
+    <div>
+      <h1>Knight School</h1>
+      <p>Learn chess. No XP. No limit.</p>
+    </div>
+  </div>
+
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab" type="button" data-view="puzzles" aria-current="page">Puzzles</button>
+    <button class="tab" type="button" data-view="play">Play</button>
+    <button class="tab" type="button" data-view="league">League</button>
+    <button class="tab" type="button" data-view="profile">Profile</button>
+  </nav>
+
+  <div class="meters" aria-label="Your numbers">
+    <div class="meter"><b id="ratingValue">1200</b><span>puzzle</span></div>
+    <div class="meter"><b id="playRatingValue">1000</b><span>play</span></div>
+    <div class="meter"><b id="todayValue">0 / 5</b><span>today</span></div>
+    <div class="meter"><b id="streakValue">0</b><span>streak</span></div>
+    <button id="accountBtn" class="ghost small" type="button">Sign in</button>
+  </div>
+</header>
+
+<main id="view-puzzles" class="view">
+  <section class="board-wrap" aria-label="Chess board">
+    <div id="board" class="board" role="grid" aria-label="Puzzle position"></div>
+    <div id="promo" class="promo hidden" role="dialog" aria-label="Choose a piece to promote to"></div>
+    <div class="board-foot">
+      <span id="turnText" class="turn">—</span>
+      <div class="board-tools">
+        <button id="flipBtn" class="ghost small" type="button">Flip board</button>
+        <button id="revealBtn" class="ghost small" type="button">Show solution</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <section class="card">
+      <div class="badges">
+        <span id="puzzleRating" class="badge">—</span>
+        <span id="puzzleTheme" class="badge soft">—</span>
+        <span id="reviewBadge" class="badge review hidden">Review</span>
+      </div>
+      <h2 id="prompt">Find the best move.</h2>
+      <p id="feedback" class="feedback" aria-live="polite">Click a piece, then click the square you want.</p>
+      <button id="nextBtn" class="primary" type="button">Next puzzle</button>
+    </section>
+
+    <section class="card">
+      <h3>What you practice</h3>
+      <div id="themes" class="chips" role="group" aria-label="Puzzle theme filter"></div>
+    </section>
+
+    <section class="card">
+      <h3>Progress</h3>
+      <p id="todayLine" class="muted">0 of 5 puzzles today.</p>
+      <div class="bar"><div id="todayBar" class="bar-fill"></div></div>
+      <dl class="stats">
+        <div><dt>Solved</dt><dd id="statSolved">0</dd></div>
+        <div><dt>First try</dt><dd id="statClean">—</dd></div>
+        <div><dt>Best streak</dt><dd id="statBest">0</dd></div>
+        <div><dt>In review</dt><dd id="statReview">0</dd></div>
+      </dl>
+      <button id="reviewBtn" class="ghost" type="button" disabled>Review mistakes now</button>
+      <button id="resetBtn" class="link" type="button">Reset puzzle progress</button>
+    </section>
+
+    <footer class="credit">
+      Puzzles from the Lichess puzzle database (CC0). Pieces by Cburnett (CC BY-SA 3.0).
+    </footer>
+  </aside>
+</main>
+
+<main id="view-play" class="view hidden">
+  <section class="board-wrap" aria-label="Game board">
+    <div class="player-strip">
+      <span id="botAvatar" class="avatar small" aria-hidden="true">♞</span>
+      <div class="who"><b id="botName">Choose a bot</b><small id="botSub">5 levels and an adaptive coach</small></div>
+      <span id="botMaterial" class="material"></span>
+      <span id="botClock" class="clock">0:00</span>
+    </div>
+    <div id="playBoard" class="board" role="grid" aria-label="Chess game"></div>
+    <div id="playPromo" class="promo hidden" role="dialog" aria-label="Choose a piece to promote to"></div>
+    <div class="player-strip me">
+      <span id="meAvatar" class="avatar small" aria-hidden="true">🧑</span>
+      <div class="who"><b id="meName">You</b><small id="meSub">1000 play rating</small></div>
+      <span id="meMaterial" class="material"></span>
+      <span id="meClock" class="clock">0:00</span>
+    </div>
+    <div class="board-foot">
+      <span id="playTurn" class="turn">Pick an opponent</span>
+      <div class="board-tools">
+        <button id="playFlip" class="ghost small" type="button">Flip</button>
+        <button id="playNew" class="ghost small" type="button">New game</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <section id="playSetup" class="card">
+      <h2>Play a full game</h2>
+      <p class="muted">Pick a bot. There is no clock to run out. Take your time.</p>
+      <div id="botList" class="bot-list"></div>
+    </section>
+
+    <section id="playPanel" class="card hidden">
+      <div id="playResult" class="result hidden"></div>
+      <h3>Game</h3>
+      <p id="playStatus" class="muted">Your move</p>
+      <div id="playMoves" class="move-list" aria-label="Moves"></div>
+      <div class="row">
+        <button id="playHint" class="ghost" type="button">Hint</button>
+        <button id="playUndo" class="ghost" type="button">Take back</button>
+      </div>
+      <div class="row">
+        <button id="playAgain" class="primary" type="button">Play again</button>
+        <button id="playResign" class="ghost" type="button">Resign</button>
+      </div>
+      <button id="playSetupBack" class="link" type="button">Change opponent</button>
+    </section>
+
+    <section class="card">
+      <h3>Your record</h3>
+      <dl class="stats">
+        <div><dt>Play rating</dt><dd id="playStatRating">1000</dd></div>
+        <div><dt>Games</dt><dd id="playStatGames">0</dd></div>
+        <div><dt>Won</dt><dd id="playStatWins">0</dd></div>
+        <div><dt>Drawn</dt><dd id="playStatDraws">0</dd></div>
+      </dl>
+      <p class="muted">Lost: <span id="playStatLosses">0</span>. Your rating moves up when you win, and down when you lose.</p>
+    </section>
+  </aside>
+</main>
+
+<main id="view-league" class="view single hidden">
+  <section class="card">
+    <div class="league-head">
+      <div>
+        <h2 id="leagueDivision">Bronze League</h2>
+        <p id="leagueBlurb" class="muted">Win here to move up.</p>
+      </div>
+      <span id="leagueSeason" class="badge soft">Season 1</span>
+    </div>
+
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>Player</th><th>Games</th><th>Points</th></tr>
+      </thead>
+      <tbody id="leagueTable"></tbody>
+    </table>
+
+    <div id="leagueStatus" class="league-status"></div>
+    <button id="leaguePlay" class="primary" type="button">Play round 1</button>
+    <button id="leagueNext" class="ghost hidden" type="button">Start next season</button>
+    <p class="muted small">Win = 1 point. Draw = half a point. The top two move up a league. The bottom two move down.</p>
+  </section>
+</main>
+
+<main id="view-profile" class="view single hidden">
+  <section class="card">
+    <div class="profile-head">
+      <span id="profileAvatar" class="avatar" aria-hidden="true">🧑</span>
+      <div>
+        <h2 id="profileName">Guest</h2>
+        <p id="profileEmail" class="muted">Your progress is saved in this browser only.</p>
+      </div>
+    </div>
+
+    <div id="signInBox" class="signin-box">
+      <p>Sign in to keep your profile, ratings and history on every device.</p>
+      <a class="primary linkbtn" href="/auth/freebuff/signin?returnTo=/">Sign in with Freebuff</a>
+    </div>
+
+    <div id="accountBox" class="hidden">
+      <p id="syncNote" class="muted">Profile and history saved to your account.</p>
+      <form method="post" action="/auth/freebuff/signout">
+        <button class="ghost" type="submit">Sign out</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Your numbers</h3>
+    <dl class="stats">
+      <div><dt>Puzzle rating</dt><dd id="profPuzzle">1200</dd></div>
+      <div><dt>Play rating</dt><dd id="profPlay">1000</dd></div>
+      <div><dt>Games played</dt><dd id="profGames">0</dd></div>
+      <div><dt>League</dt><dd id="profLeague">Bronze</dd></div>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h3>History</h3>
+    <ul id="historyList" class="history"></ul>
+    <button id="clearHistory" class="link" type="button">Clear history</button>
+  </section>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

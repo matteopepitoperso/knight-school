@@ -1,0 +1,417 @@
+// The tactics trainer: puzzles, hints on the idea, and spaced review.
+
+import { Chess } from "../vendor/chess.js";
+import { bindBoard, drawBoard, legalTargets, askPromotion, colorName, findKing } from "./board.js";
+import { addHistory, defaultState, getState, saveState } from "./store.js";
+
+const DAILY_GOAL = 5;
+const MINUTE = 60 * 1000;
+const DAY = 24 * 60 * MINUTE;
+const REVIEW_STEPS = [10 * MINUTE, DAY, 3 * DAY, 7 * DAY, 14 * DAY];
+
+export const THEMES = {
+  mateIn2: { chip: "Mate in 2", title: "Mate in 2", text: "Give a check the king must answer, then deliver mate." },
+  fork: { chip: "Forks", title: "Fork", text: "One piece attacks two targets at once. Knights are the best at this." },
+  pin: { chip: "Pins", title: "Pin", text: "A piece cannot move, because something more valuable stands behind it." },
+  skewer: { chip: "Skewers", title: "Skewer", text: "Attack a valuable piece. When it moves, take the piece behind it." },
+  sacrifice: { chip: "Sacrifices", title: "Sacrifice", text: "Give up material now to win something bigger after the reply." },
+  discoveredAttack: { chip: "Discovered", title: "Discovered attack", text: "Move one piece to open the line of a second piece behind it." },
+  deflection: { chip: "Deflection", title: "Deflection", text: "Force a defender to leave its post, then take what it was guarding." },
+  hangingPiece: { chip: "Hanging pieces", title: "Hanging piece", text: "A piece has no defender. Take it, or take the bigger one." },
+  trappedPiece: { chip: "Trapped pieces", title: "Trapped piece", text: "Attack a piece that has no safe square to run to." },
+  doubleCheck: { chip: "Double check", title: "Double check", text: "Two pieces check the king at once. The king must move." },
+  attraction: { chip: "Attraction", title: "Attraction", text: "Pull an enemy piece to a bad square, then attack it there." },
+  discoveredCheck: { chip: "Discovered check", title: "Discovered check", text: "Move a piece and let the one behind it give check." },
+  backRankMate: { chip: "Back rank", title: "Back-rank mate", text: "The king is trapped by its own pawns on the back rank." },
+};
+
+const THEME_ORDER = Object.keys(THEMES);
+const CHIP_THEMES = [
+  "mateIn2", "fork", "pin", "skewer", "sacrifice",
+  "discoveredAttack", "hangingPiece", "trappedPiece", "doubleCheck", "deflection",
+];
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function uciToMove(uci) {
+  const move = { from: uci.slice(0, 2), to: uci.slice(2, 4) };
+  if (uci.length > 4) move.promotion = uci[4];
+  return move;
+}
+
+function primaryTheme(themes) {
+  return THEME_ORDER.find((theme) => themes.includes(theme) && THEMES[theme]) || themes[0] || "";
+}
+
+function themeInfo(puzzle) {
+  return THEMES[primaryTheme(puzzle.themes)] || null;
+}
+
+export function createPuzzlesView(ui) {
+  let puzzles = [];
+  let current = null;
+  let game = null;
+  let selected = null;
+  let orientation = "w";
+  let busy = false;
+
+  bindBoard(ui.board, onSquare);
+
+  ui.next.addEventListener("click", () => startPuzzle());
+  ui.reveal.addEventListener("click", () => revealSolution());
+  ui.reviewBtn.addEventListener("click", () => startReview());
+  ui.flip.addEventListener("click", () => {
+    orientation = orientation === "w" ? "b" : "w";
+    render();
+  });
+  ui.reset.addEventListener("click", () => {
+    if (!window.confirm("Reset your puzzle rating, streak and review list?")) return;
+    const state = getState();
+    const fresh = defaultState().puzzles;
+    state.puzzles = fresh;
+    saveState();
+    buildChips();
+    startPuzzle(true);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "n" && !event.metaKey && !event.ctrlKey && current?.done) startPuzzle();
+  });
+
+  function feedback(html, kind = "") {
+    ui.feedback.className = "feedback" + (kind ? " " + kind : "");
+    ui.feedback.innerHTML = html;
+  }
+
+  function state() {
+    return getState().puzzles;
+  }
+
+  function dueReview() {
+    const now = Date.now();
+    const due = state().review.filter((item) => item.due <= now);
+    due.sort((a, b) => a.due - b.due);
+    return due[0] || null;
+  }
+
+  function pickFresh() {
+    const s = state();
+    let pool = puzzles.filter((puzzle) => s.filter === "all" || puzzle.themes.includes(s.filter));
+    if (!pool.length) pool = puzzles;
+
+    const seen = new Set(s.seen);
+    let fresh = pool.filter((puzzle) => !seen.has(puzzle.id));
+    if (!fresh.length) {
+      s.seen = s.seen.slice(-Math.floor(puzzles.length / 2));
+      const seen2 = new Set(s.seen);
+      fresh = pool.filter((puzzle) => !seen2.has(puzzle.id));
+    }
+    if (!fresh.length) fresh = pool;
+
+    const near = fresh.filter((puzzle) => Math.abs(puzzle.rating - s.rating) <= 200);
+    const list = near.length >= 5 ? near : fresh;
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function choosePuzzle(forceFresh = false) {
+    if (!forceFresh) {
+      const due = dueReview();
+      if (due) return { puzzle: due, review: true };
+    }
+    return { puzzle: pickFresh(), review: false };
+  }
+
+  function startPuzzle(forceFresh = false) {
+    if (!puzzles.length) return;
+    showPuzzle(choosePuzzle(forceFresh));
+  }
+
+  function startReview() {
+    const next = [...state().review].sort((a, b) => a.due - b.due)[0];
+    if (next) showPuzzle({ puzzle: next, review: true });
+  }
+
+  function showPuzzle({ puzzle, review }) {
+    game = new Chess(puzzle.fen);
+    const moves = puzzle.moves.split(" ");
+    game.move(uciToMove(moves[0]));
+
+    current = { puzzle, review, moves, cursor: 1, solver: game.turn(), wrong: 0, done: false };
+    orientation = current.solver;
+    selected = null;
+    busy = false;
+
+    const s = state();
+    if (!s.seen.includes(puzzle.id)) {
+      s.seen.push(puzzle.id);
+      if (s.seen.length > 600) s.seen = s.seen.slice(-400);
+    }
+    saveState();
+
+    const info = themeInfo(puzzle);
+    ui.puzzleRating.textContent = `puzzle ${puzzle.rating}`;
+    ui.puzzleTheme.textContent = info ? info.title : "tactics";
+    ui.reviewBadge.classList.toggle("hidden", !review);
+    ui.prompt.textContent = `Find the best move for ${colorName(current.solver)}.`;
+    feedback(
+      review
+        ? "This one came back from your review list. You missed it before — take your time."
+        : "Click a piece, then click the square you want."
+    );
+    ui.next.className = "ghost";
+    ui.next.textContent = "Skip puzzle";
+    render();
+    updateStats();
+  }
+
+  function render() {
+    if (!game) return;
+    const history = game.history({ verbose: true });
+    const last = history[history.length - 1];
+    drawBoard(ui.board, {
+      game,
+      orientation,
+      selected,
+      targets: selected ? legalTargets(game, selected) : new Map(),
+      lastMove: last ? { from: last.from, to: last.to } : null,
+      checkSquare: game.inCheck() ? findKing(game, game.turn()) : null,
+      locked: !current || current.done || busy,
+    });
+    ui.turn.textContent = current && !current.done
+      ? `${colorName(current.solver)} to move`
+      : "Puzzle finished";
+  }
+
+  function wrongMove() {
+    current.wrong += 1;
+    markMiss(current.puzzle);
+    selected = null;
+    ui.board.classList.remove("shake");
+    void ui.board.offsetWidth;
+    ui.board.classList.add("shake");
+    setTimeout(() => ui.board.classList.remove("shake"), 400);
+    feedback(
+      current.wrong === 1
+        ? "<strong>Not that move.</strong> The position is still the same. Look for a check, a capture, or a threat. This puzzle is now in your review list."
+        : "<strong>Still not it.</strong> You can try again, skip, or show the solution.",
+      "bad"
+    );
+    render();
+  }
+
+  async function playUserMove(from, to) {
+    if (!current || current.done || busy) return;
+    const piece = game.get(from);
+    let promotion;
+    if (piece && piece.type === "p" && (to[1] === "8" || to[1] === "1")) {
+      promotion = await askPromotion(ui.promo, ui.board, piece.color);
+      if (!promotion) return;
+    }
+    if (current.done) return;
+
+    const uci = from + to + (promotion || "");
+    if (uci !== current.moves[current.cursor]) return wrongMove();
+
+    selected = null;
+    game.move(uciToMove(uci));
+    current.cursor += 1;
+    render();
+
+    if (current.cursor >= current.moves.length) return finish(true);
+
+    busy = true;
+    render();
+    await sleep(340);
+    game.move(uciToMove(current.moves[current.cursor]));
+    current.cursor += 1;
+    busy = false;
+    render();
+
+    if (current.cursor >= current.moves.length) return finish(true);
+    if (game.isCheckmate()) return finish(true);
+  }
+
+  function ratePuzzle(clean) {
+    const s = state();
+    const expected = 1 / (1 + Math.pow(10, (current.puzzle.rating - s.rating) / 400));
+    s.rating = Math.round(s.rating + 32 * ((clean ? 1 : 0) - expected));
+    s.rating = Math.max(600, Math.min(2600, s.rating));
+  }
+
+  function finish(solved, revealed = false) {
+    if (!current || current.done) return;
+    current.done = true;
+    selected = null;
+
+    const puzzle = current.puzzle;
+    const s = state();
+    const clean = current.wrong === 0 && !revealed;
+    if (clean) {
+      s.clean += 1;
+      s.streak += 1;
+      s.bestStreak = Math.max(s.bestStreak, s.streak);
+      markReviewSuccess(puzzle);
+    } else {
+      s.streak = 0;
+      markMiss(puzzle);
+    }
+    s.solved += 1;
+    s.attempts += 1;
+    s.today.count += 1;
+    const before = s.rating;
+    ratePuzzle(clean);
+
+    addHistory({
+      kind: "puzzle",
+      result: clean ? "solved" : "missed",
+      opponent: `Puzzle ${puzzle.rating}`,
+      level: primaryTheme(puzzle.themes) || "tactics",
+      ratingBefore: before,
+      ratingAfter: s.rating,
+      reason: themeInfo(puzzle)?.title || "",
+    });
+
+    const info = themeInfo(puzzle);
+    const idea = info ? `<strong>${info.title}.</strong> ${info.text}` : "";
+    if (clean) {
+      feedback(`<strong>Solved.</strong> ${idea}`, "good");
+    } else if (revealed) {
+      feedback(`<strong>Here is the idea.</strong> ${idea}`, "warn");
+    } else {
+      feedback(`<strong>Solved after a slip.</strong> This one will come back later. ${idea}`, "warn");
+    }
+
+    ui.next.className = "primary";
+    ui.next.textContent = "Next puzzle";
+    ui.prompt.textContent = `Puzzle ${puzzle.rating} — solved.`;
+    saveState();
+    render();
+    updateStats();
+    ui.next.focus({ preventScroll: true });
+  }
+
+  async function revealSolution() {
+    if (!current || current.done || busy) return;
+    busy = true;
+    selected = null;
+    if (current.wrong === 0) {
+      current.wrong = 1;
+      markMiss(current.puzzle);
+    }
+    while (current.cursor < current.moves.length) {
+      game.move(uciToMove(current.moves[current.cursor]));
+      current.cursor += 1;
+      render();
+      await sleep(560);
+    }
+    busy = false;
+    finish(true, true);
+  }
+
+  function onSquare(square) {
+    if (!game || !current || current.done || busy) return;
+    const piece = game.get(square);
+
+    if (selected) {
+      const targets = legalTargets(game, selected);
+      if (targets.has(square)) {
+        playUserMove(selected, square);
+        return;
+      }
+    }
+
+    if (piece && piece.color === current.solver) {
+      selected = selected === square ? null : square;
+    } else {
+      selected = null;
+    }
+    render();
+  }
+
+  function markMiss(puzzle) {
+    const s = state();
+    const existing = s.review.find((item) => item.id === puzzle.id);
+    if (existing) {
+      existing.due = Date.now() + REVIEW_STEPS[0];
+      existing.misses = (existing.misses || 0) + 1;
+    } else {
+      s.review.push({ ...puzzle, box: 0, due: Date.now() + REVIEW_STEPS[0], misses: 1 });
+      if (s.review.length > 80) {
+        s.review.sort((a, b) => b.due - a.due);
+        s.review.length = 80;
+      }
+    }
+    saveState();
+    updateStats();
+  }
+
+  function markReviewSuccess(puzzle) {
+    const s = state();
+    const index = s.review.findIndex((item) => item.id === puzzle.id);
+    if (index === -1) return;
+    const item = s.review[index];
+    item.box = (item.box || 0) + 1;
+    if (item.box >= REVIEW_STEPS.length - 1) s.review.splice(index, 1);
+    else item.due = Date.now() + REVIEW_STEPS[item.box];
+    saveState();
+  }
+
+  function updateStats() {
+    const s = state();
+    const pending = s.review.length;
+    ui.rating.textContent = s.rating;
+    ui.streak.textContent = s.streak;
+    ui.today.textContent = `${s.today.count} / ${DAILY_GOAL}`;
+    ui.todayLine.textContent = `${s.today.count} of ${DAILY_GOAL} puzzles today. Keep going while it is fun.`;
+    ui.todayBar.style.width = `${Math.min(100, (s.today.count / DAILY_GOAL) * 100)}%`;
+    ui.statSolved.textContent = s.solved;
+    ui.statClean.textContent = s.attempts ? `${Math.round((s.clean / s.attempts) * 100)}%` : "—";
+    ui.statBest.textContent = s.bestStreak;
+    ui.statReview.textContent = pending;
+    ui.reviewBtn.disabled = pending === 0;
+    ui.reviewBtn.textContent = pending
+      ? `Practice ${pending} mistake${pending === 1 ? "" : "s"} now`
+      : "Nothing to review";
+  }
+
+  function buildChips() {
+    ui.themes.innerHTML = "";
+    const options = [{ key: "all", label: "All tactics", count: puzzles.length }];
+    for (const key of CHIP_THEMES) {
+      const count = puzzles.filter((puzzle) => puzzle.themes.includes(key)).length;
+      if (count >= 20) options.push({ key, label: THEMES[key].chip, count });
+    }
+    for (const option of options) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip";
+      chip.textContent = option.label;
+      chip.title = `${option.count} puzzles`;
+      chip.setAttribute("aria-pressed", String(state().filter === option.key));
+      chip.addEventListener("click", () => {
+        state().filter = option.key;
+        saveState();
+        buildChips();
+        startPuzzle(true);
+      });
+      ui.themes.appendChild(chip);
+    }
+  }
+
+  return {
+    setPuzzles(list) {
+      puzzles = list;
+      buildChips();
+      updateStats();
+      if (!current) startPuzzle();
+    },
+    start: startPuzzle,
+    get current() {
+      return current;
+    },
+    refresh() {
+      updateStats();
+      render();
+    },
+  };
+}

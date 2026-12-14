@@ -1,0 +1,17 @@
+{
+  "name": "knight-school",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Chess tactics trainer with unlimited puzzles and spaced review.",
+  "scripts": {
+    "start": "node tools/serve.mjs"
+  },
+  "dependencies": {
+    "@freebuff/auth": "^0.1.0",
+    "chess.js": "^1.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

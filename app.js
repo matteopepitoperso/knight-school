@@ -1,0 +1,205 @@
+// Knight School: puzzles, full games against bots, a league, and a saved profile.
+
+import { createPuzzlesView } from "./js/puzzles.js";
+import { createPlayView } from "./js/play.js";
+import { createLeagueView, DIVISIONS } from "./js/league.js";
+import { createProfileView, fetchSession, pullCloud, pushCloud } from "./js/profile.js";
+import { getState, loadState, replaceState, setCloudPush, subscribe } from "./js/store.js";
+
+const $ = (id) => document.getElementById(id);
+
+const puzzleView = createPuzzlesView({
+  board: $("board"),
+  promo: $("promo"),
+  turn: $("turnText"),
+  flip: $("flipBtn"),
+  reveal: $("revealBtn"),
+  puzzleRating: $("puzzleRating"),
+  puzzleTheme: $("puzzleTheme"),
+  reviewBadge: $("reviewBadge"),
+  prompt: $("prompt"),
+  feedback: $("feedback"),
+  next: $("nextBtn"),
+  themes: $("themes"),
+  todayLine: $("todayLine"),
+  todayBar: $("todayBar"),
+  statSolved: $("statSolved"),
+  statClean: $("statClean"),
+  statBest: $("statBest"),
+  statReview: $("statReview"),
+  reviewBtn: $("reviewBtn"),
+  reset: $("resetBtn"),
+  rating: $("ratingValue"),
+  streak: $("streakValue"),
+  today: $("todayValue"),
+});
+
+const playView = createPlayView({
+  board: $("playBoard"),
+  promo: $("playPromo"),
+  turn: $("playTurn"),
+  flip: $("playFlip"),
+  newBtn: $("playNew"),
+  hint: $("playHint"),
+  undo: $("playUndo"),
+  resign: $("playResign"),
+  again: $("playAgain"),
+  setup: $("playSetup"),
+  setupBack: $("playSetupBack"),
+  panel: $("playPanel"),
+  botList: $("botList"),
+  status: $("playStatus"),
+  moves: $("playMoves"),
+  botAvatar: $("botAvatar"),
+  botName: $("botName"),
+  botSub: $("botSub"),
+  botClock: $("botClock"),
+  botMaterial: $("botMaterial"),
+  meAvatar: $("meAvatar"),
+  meName: $("meName"),
+  meSub: $("meSub"),
+  meClock: $("meClock"),
+  meMaterial: $("meMaterial"),
+  result: $("playResult"),
+});
+
+const leagueView = createLeagueView(
+  {
+    division: $("leagueDivision"),
+    blurb: $("leagueBlurb"),
+    seasonLine: $("leagueSeason"),
+    table: $("leagueTable"),
+    status: $("leagueStatus"),
+    playBtn: $("leaguePlay"),
+    nextSeasonBtn: $("leagueNext"),
+  },
+  {
+    play: (setup) => {
+      setView("play");
+      playView.startGame({ ...setup, onExit: () => setView("league") });
+    },
+    refresh: updateAll,
+  }
+);
+
+const profileView = createProfileView({
+  avatar: $("profileAvatar"),
+  name: $("profileName"),
+  email: $("profileEmail"),
+  signInBox: $("signInBox"),
+  accountBox: $("accountBox"),
+  syncNote: $("syncNote"),
+  statPuzzle: $("profPuzzle"),
+  statPlay: $("profPlay"),
+  statGames: $("profGames"),
+  statLeague: $("profLeague"),
+  historyList: $("historyList"),
+  clearHistory: $("clearHistory"),
+});
+
+/* ---------- tabs ---------- */
+
+const VIEWS = ["puzzles", "play", "league", "profile"];
+let activeView = "puzzles";
+
+function setView(name) {
+  if (!VIEWS.includes(name)) name = "puzzles";
+  activeView = name;
+  for (const view of VIEWS) {
+    $(`view-${view}`).classList.toggle("hidden", view !== name);
+  }
+  for (const tab of document.querySelectorAll(".tab")) {
+    tab.setAttribute("aria-current", tab.dataset.view === name ? "page" : "false");
+  }
+  if (location.hash !== `#${name}`) history.replaceState(null, "", `#${name}`);
+  updateAll();
+}
+
+for (const tab of document.querySelectorAll(".tab")) {
+  tab.addEventListener("click", () => setView(tab.dataset.view));
+}
+
+$("accountBtn").addEventListener("click", () => setView("profile"));
+
+window.addEventListener("hashchange", () => {
+  const name = location.hash.replace("#", "");
+  if (name && name !== activeView) setView(name);
+});
+
+/* ---------- numbers ---------- */
+
+function updateMeters() {
+  const state = getState();
+  $("ratingValue").textContent = state.puzzles.rating;
+  $("playRatingValue").textContent = state.play.rating;
+  $("todayValue").textContent = `${state.puzzles.today.count} / 5`;
+  $("streakValue").textContent = state.puzzles.streak;
+  const user = profileView.getUser();
+  $("accountBtn").textContent = user ? user.name || "Account" : "Sign in";
+}
+
+function updatePlayRecord() {
+  const play = getState().play;
+  $("playStatRating").textContent = play.rating;
+  $("playStatGames").textContent = play.games;
+  $("playStatWins").textContent = play.wins;
+  $("playStatDraws").textContent = play.draws;
+  $("playStatLosses").textContent = play.losses;
+}
+
+function updateAll() {
+  updateMeters();
+  updatePlayRecord();
+  leagueView.render();
+  profileView.render();
+}
+
+subscribe(updateAll);
+
+/* ---------- boot ---------- */
+
+async function boot() {
+  loadState();
+  updateAll();
+  setView(location.hash.replace("#", "") || "puzzles");
+
+  let puzzles = [];
+  try {
+    puzzles = await fetch("data/puzzles.json").then((response) => response.json());
+  } catch {
+    $("prompt").textContent = "Puzzles did not load.";
+    $("feedback").className = "feedback bad";
+    $("feedback").textContent = "Open the page from the app server, not as a file, so the puzzle data can load.";
+  }
+  if (puzzles.length) puzzleView.setPuzzles(puzzles);
+
+  // Sign in and sync, when the site has a server. Without one, keep local data.
+  const user = await fetchSession();
+  if (user) {
+    const cloud = await pullCloud();
+    if (cloud && cloud.state && (cloud.updatedAt || 0) > (getState().updatedAt || 0)) {
+      replaceState(cloud.state, { push: false });
+    } else {
+      await pushCloud(getState());
+    }
+    setCloudPush(pushCloud);
+  }
+  profileView.setUser(user);
+  updateAll();
+}
+
+// Read-only view of the app state, handy in the browser console.
+window.knightSchool = {
+  get state() {
+    return getState();
+  },
+  get played() {
+    return playView.meta;
+  },
+  get current() {
+    return puzzleView.current;
+  },
+  divisions: DIVISIONS,
+};
+
+boot();

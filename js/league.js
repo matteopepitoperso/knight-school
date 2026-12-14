@@ -1,0 +1,225 @@
+// A league season: you plus five bots. Five rounds, a table, promotion and relegation.
+
+import { levelForRating } from "./engine.js";
+import { getState, saveState } from "./store.js";
+
+export const DIVISIONS = [
+  {
+    name: "Bronze",
+    blurb: "You just started. Win here to move up.",
+    bots: [
+      { name: "Pip", face: "🐣", rating: 650 },
+      { name: "Nib", face: "🐭", rating: 780 },
+      { name: "Rook", face: "🛡️", rating: 900 },
+      { name: "Tam", face: "🦊", rating: 1000 },
+      { name: "Bella", face: "🐰", rating: 1080 },
+    ],
+  },
+  {
+    name: "Silver",
+    blurb: "Bots that see one move ahead.",
+    bots: [
+      { name: "Knight", face: "♞", rating: 1120 },
+      { name: "Otto", face: "🦉", rating: 1180 },
+      { name: "Vera", face: "🦅", rating: 1240 },
+      { name: "Sol", face: "🐺", rating: 1300 },
+      { name: "Mira", face: "🐈", rating: 1360 },
+    ],
+  },
+  {
+    name: "Gold",
+    blurb: "Sharp tactics. Watch your loose pieces.",
+    bots: [
+      { name: "Bishop", face: "⛪", rating: 1380 },
+      { name: "Ilya", face: "🐯", rating: 1440 },
+      { name: "Noor", face: "🦁", rating: 1500 },
+      { name: "Pax", face: "🦌", rating: 1560 },
+      { name: "Zeta", face: "🐉", rating: 1620 },
+    ],
+  },
+  {
+    name: "Diamond",
+    blurb: "The top table. Every mistake costs a game.",
+    bots: [
+      { name: "Queen", face: "♛", rating: 1650 },
+      { name: "Ada", face: "🎓", rating: 1700 },
+      { name: "Rex", face: "🦂", rating: 1760 },
+      { name: "Kai", face: "🐲", rating: 1820 },
+      { name: "Nyx", face: "🌙", rating: 1900 },
+    ],
+  },
+];
+
+// Round robin for six players: five rounds, each with three pairings.
+function schedule(count = 6) {
+  const players = [...Array(count).keys()];
+  const rounds = [];
+  for (let r = 0; r < count - 1; r++) {
+    const pairs = [];
+    for (let i = 0; i < count / 2; i++) pairs.push([players[i], players[count - 1 - i]]);
+    rounds.push(pairs);
+    players.splice(1, 0, players.pop());
+  }
+  return rounds;
+}
+
+const ROUNDS = schedule(6);
+
+function random01(seed) {
+  let h = 2166136261;
+  let value = seed;
+  for (let i = 0; i < 4; i++) {
+    value = Math.imul(value ^ (value >>> 13), 1274126177);
+    h ^= value;
+  }
+  return (h >>> 0) / 4294967296;
+}
+
+function simulatedPoints(ratingA, ratingB, seed) {
+  const chance = 1 / (1 + Math.pow(10, (ratingB - ratingA) / 400));
+  const roll = random01(seed);
+  if (roll < 0.28) return 0.5;
+  return roll < 0.28 + 0.72 * chance ? 1 : 0;
+}
+
+function divisionOf(league) {
+  const index = Math.max(0, Math.min(DIVISIONS.length - 1, league.division || 0));
+  return { index, division: DIVISIONS[index] };
+}
+
+function standings(league, playRating) {
+  const { index, division } = divisionOf(league);
+  const rows = [{ id: 0, name: "You", face: "🧑", rating: playRating, points: 0, played: 0 }];
+  division.bots.forEach((bot, i) => {
+    rows.push({ id: i + 1, name: bot.name, face: bot.face, rating: bot.rating, points: 0, played: 0 });
+  });
+
+  const done = Math.min(league.round || 0, ROUNDS.length);
+  for (let r = 0; r < done; r++) {
+    for (const [a, b] of ROUNDS[r]) {
+      const seedSource = index * 977 + (league.season || 1) * 131 + r * 17 + a * 3 + b;
+      let pointsForA;
+      if (a === 0 || b === 0) {
+        const you = league.yourResults[r] || "d";
+        const yourPoints = you === "w" ? 1 : you === "d" ? 0.5 : 0;
+        pointsForA = a === 0 ? yourPoints : 1 - yourPoints;
+      } else {
+        pointsForA = simulatedPoints(division.bots[a - 1].rating, division.bots[b - 1].rating, seedSource);
+      }
+      rows[a].points += pointsForA;
+      rows[b].points += 1 - pointsForA;
+      rows[a].played += 1;
+      rows[b].played += 1;
+    }
+  }
+
+  rows.sort((x, y) => y.points - x.points || y.rating - x.rating || x.name.localeCompare(y.name));
+  return { rows, division, index };
+}
+
+export function createLeagueView(ui, hooks) {
+  buildStaticText();
+
+  function buildStaticText() {
+    ui.playBtn.addEventListener("click", () => {
+      const state = getState();
+      const { rows: _rows, division } = standings(state.league, state.play.rating);
+      const league = state.league;
+      if (league.round >= ROUNDS.length) return;
+      const pair = ROUNDS[league.round].find((p) => p[0] === 0 || p[1] === 0);
+      const opponentId = pair[0] === 0 ? pair[1] : pair[0];
+      const bot = division.bots[opponentId - 1];
+      hooks.play({
+        key: levelForRating(bot.rating).id,
+        level: levelForRating(bot.rating),
+        botRating: bot.rating,
+        botName: bot.name,
+        face: bot.face,
+        mode: "league",
+        onEnd: ({ result }) => recordResult(result),
+      });
+    });
+
+    ui.nextSeasonBtn.addEventListener("click", () => {
+      const state = getState();
+      const { rows } = standings(state.league, state.play.rating);
+      const position = rows.findIndex((row) => row.id === 0) + 1;
+      const league = state.league;
+      if (position <= 2) league.division = Math.min(DIVISIONS.length - 1, (league.division || 0) + 1);
+      else if (position >= 5) league.division = Math.max(0, (league.division || 0) - 1);
+      league.season = (league.season || 1) + 1;
+      league.round = 0;
+      league.yourResults = [];
+      saveState();
+      render();
+      hooks.refresh?.();
+    });
+  }
+
+  function recordResult(result) {
+    const state = getState();
+    const league = state.league;
+    if (league.round >= ROUNDS.length) return;
+    league.yourResults[league.round] = result === "win" ? "w" : result === "draw" ? "d" : "l";
+    league.round += 1;
+    // The play view already saved the state; save again with the league result.
+    saveState();
+    render();
+  }
+
+  function render() {
+    const state = getState();
+    const league = state.league;
+    const { rows, division } = standings(league, state.play.rating);
+    const seasonOver = league.round >= ROUNDS.length;
+    const position = rows.findIndex((row) => row.id === 0) + 1;
+
+    ui.division.textContent = `${division.name} League`;
+    ui.blurb.textContent = division.blurb;
+    ui.seasonLine.textContent = `Season ${league.season || 1} · Round ${Math.min(league.round, ROUNDS.length)} of ${ROUNDS.length}`;
+
+    ui.table.innerHTML = "";
+    rows.forEach((row, index) => {
+      const tr = document.createElement("tr");
+      if (row.id === 0) tr.className = "you";
+      const pos = document.createElement("td");
+      pos.textContent = String(index + 1);
+      const name = document.createElement("td");
+      name.innerHTML = `<span class="table-face">${row.face}</span> ${row.name}`;
+      const played = document.createElement("td");
+      played.textContent = String(row.played);
+      const points = document.createElement("td");
+      points.className = "points";
+      points.textContent = row.points.toFixed(1).replace(".0", "");
+      tr.append(pos, name, played, points);
+      ui.table.appendChild(tr);
+    });
+
+    if (seasonOver) {
+      const top = position <= 2;
+      const down = position >= 5;
+      ui.status.className = "league-status " + (top ? "good" : down ? "bad" : "warn");
+      ui.status.innerHTML = top
+        ? `<b>Season over. You finished ${position}${position === 1 ? "st" : position === 2 ? "nd" : "th"}.</b> You move up to ${DIVISIONS[Math.min(DIVISIONS.length - 1, (league.division || 0) + 1)].name}.`
+        : down
+          ? `<b>Season over. You finished ${position}th.</b> You drop to ${DIVISIONS[Math.max(0, (league.division || 0) - 1)].name}.`
+          : `<b>Season over. You finished ${position}th.</b> You stay in ${division.name}.`;
+      ui.playBtn.classList.add("hidden");
+      ui.nextSeasonBtn.classList.remove("hidden");
+      return;
+    }
+
+    const pair = ROUNDS[league.round].find((p) => p[0] === 0 || p[1] === 0);
+    const opponentId = pair[0] === 0 ? pair[1] : pair[0];
+    const bot = division.bots[opponentId - 1];
+    const botLevel = levelForRating(bot.rating);
+
+    ui.status.className = "league-status";
+    ui.status.innerHTML = `<b>Next: ${bot.face} ${bot.name} (${bot.rating})</b><span>Level ${botLevel.id} bot. Win to move up the table.</span>`;
+    ui.playBtn.classList.remove("hidden");
+    ui.playBtn.textContent = `Play round ${league.round + 1}`;
+    ui.nextSeasonBtn.classList.add("hidden");
+  }
+
+  return { render };
+}
