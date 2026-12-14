@@ -64,6 +64,7 @@ export function drawBoard(root, options) {
     if (piece) {
       const img = document.createElement("img");
       img.src = `assets/pieces/${piece.color}${piece.type.toUpperCase()}.svg`;
+      img.className = piece.color === "w" ? "pw" : "pb";
       img.alt = "";
       img.draggable = false;
       cell.appendChild(img);

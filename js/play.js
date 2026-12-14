@@ -262,7 +262,7 @@ export function createPlayView(ui) {
       : meta.thinking
         ? `${meta.botName} is thinking…`
         : isPlayerTurn()
-          ? `Your move — ${colorName(meta.playerColor)}`
+          ? `Your move - ${colorName(meta.playerColor)}`
           : `${meta.botName} to move`;
 
     renderMoves();
@@ -413,7 +413,7 @@ export function createPlayView(ui) {
       <b>${verb}</b>
       <span>${reason} · ${meta.botName} ${meta.botRating ? `(${meta.botRating})` : ""} · rating ${delta >= 0 ? "+" : ""}${delta}</span>
     `;
-    ui.status.textContent = `${verb} — ${reason}`;
+    ui.status.textContent = `${verb} - ${reason}`;
 
     addHistory({
       kind: meta.mode,

@@ -155,7 +155,7 @@ export function createPuzzlesView(ui) {
     ui.prompt.textContent = `Find the best move for ${colorName(current.solver)}.`;
     feedback(
       review
-        ? "This one came back from your review list. You missed it before — take your time."
+        ? "This one came back from your review list. You missed it before - take your time."
         : "Click a piece, then click the square you want."
     );
     ui.next.className = "ghost";
@@ -283,7 +283,7 @@ export function createPuzzlesView(ui) {
 
     ui.next.className = "primary";
     ui.next.textContent = "Next puzzle";
-    ui.prompt.textContent = `Puzzle ${puzzle.rating} — solved.`;
+    ui.prompt.textContent = `Puzzle ${puzzle.rating} - solved.`;
     saveState();
     render();
     updateStats();
@@ -365,7 +365,7 @@ export function createPuzzlesView(ui) {
     ui.todayLine.textContent = `${s.today.count} of ${DAILY_GOAL} puzzles today. Keep going while it is fun.`;
     ui.todayBar.style.width = `${Math.min(100, (s.today.count / DAILY_GOAL) * 100)}%`;
     ui.statSolved.textContent = s.solved;
-    ui.statClean.textContent = s.attempts ? `${Math.round((s.clean / s.attempts) * 100)}%` : "—";
+    ui.statClean.textContent = s.attempts ? `${Math.round((s.clean / s.attempts) * 100)}%` : "-";
     ui.statBest.textContent = s.bestStreak;
     ui.statReview.textContent = pending;
     ui.reviewBtn.disabled = pending === 0;
