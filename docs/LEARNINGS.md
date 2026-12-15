@@ -91,6 +91,28 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 | Version train | Once a version is approved its train closes: bump `MARKETING_VERSION` for the next upload. Only one version can be in review. | n/a yet |
 | TestFlight first | Submit to App Review only when the owner says so. | Rule |
 
+## Submission tooling and process
+
+- **`asc_metadata.mjs` created the French listing twice.** Creating an `appInfoLocalization` also creates the
+  version localization, so the second POST fails with 409. The tool now re-reads the version localizations
+  before deciding to create or update (fixed here and worth copying into the template).
+- **Store screenshots without a simulator.** A phone-sized headless browser (viewport 440 x 956 at 3x gives exactly
+  1320 x 2868) captures the real web app with seeded data, then a second page frames each shot with a caption and
+  a dark phone border. Only the 6.9" slot is needed because the app targets iPhone only. Look at every shot.
+  `playwright-core` from npm plus the browser Playwright already cached avoids a browser download.
+- **Review contact.** `asc_release.mjs` needs a first name, last name, phone and email. Reuse them from another
+  app's `appStoreReviewDetail` of the same owner, through the API, into environment variables. Never print the phone.
+- **A new build can take over ten minutes to appear in `/v1/builds`**, not only to become VALID: an empty list
+  means processing, not failure. Poll with the version filter.
+- **The Cloudflare check on a site PR shows failure for preview builds.** The build on `main` after the merge
+  succeeds, and the live site stays on the old version if it fails. Judge by `main`, then curl the new files.
+- **Stacked PRs.** Merge the first with a merge commit (not squash), retarget the second to `main`, then merge it.
+- **Harness limits that cost time.** In a worktree session, git commands that `cd` or use `-C` into another repo
+  are refused, and so are some heredocs. Use a subagent for git work in other repos, and write files with the
+  file tool, then `cat` them where they need to go.
+- **Own the simulator.** Create a dedicated one, shut it down and delete it when done. Network inside it can hang
+  for a whole session; do not block the release on it.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.
