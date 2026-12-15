@@ -56,7 +56,32 @@
   </div>
 </header>
 
-<main id="view-puzzles" class="view">
+<main id="view-learn" class="view single">
+  <section id="learnStart" class="learn-start hidden" aria-label="Choose your level">
+    <h2>Welcome to the Academy</h2>
+    <p class="muted">A free chess school, chapter by chapter. Everything is open and there is no limit. Where should we start?</p>
+    <button class="level-card" type="button" data-level="beginner"><span class="level-icon">1</span><span><b>I am a complete beginner</b><small>Start with the board and how the pieces move.</small></span></button>
+    <button class="level-card" type="button" data-level="casual"><span class="level-icon">2</span><span><b>I play casually</b><small>I know the rules. Start with checkmates.</small></span></button>
+    <button class="level-card" type="button" data-level="advanced"><span class="level-icon">3</span><span><b>I know my way around</b><small>I want to get much better. Start with tactics.</small></span></button>
+  </section>
+  <section id="learnHome" class="hidden">
+    <div class="learn-hero">
+      <span id="learnCrest" class="crest big tier-gold"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-crest"/></svg><b id="learnLetter">P</b></span>
+      <div class="learn-hero-text">
+        <h2 id="learnLevel">Pawn</h2>
+        <p id="learnXp" class="muted">0 XP</p>
+        <div class="meter"><i id="learnMeter"></i></div>
+      </div>
+    </div>
+    <div class="learn-actions">
+      <button id="learnContinue" class="primary big" type="button">Continue learning</button>
+      <button id="learnLevelBtn" class="link center-link" type="button">Change my starting level</button>
+    </div>
+    <div id="learnPath" class="path"></div>
+  </section>
+</main>
+
+<main id="view-puzzles" class="view hidden">
   <section class="intro" data-tip="puzzles">
     <span class="intro-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
     <div class="intro-text"><b>What are puzzles?</b><p>Each one is a real game position with a winning move for you. Find it. Solve it on the first try to raise your puzzle rating. Missed ones come back later.</p></div>
@@ -353,6 +378,61 @@
   </section>
 </main>
 
+<!-- A lesson: full screen, one step at a time. -->
+<div id="lessonView" class="lesson hidden" role="dialog" aria-label="Lesson">
+  <header class="lesson-top">
+    <button id="lessonClose" class="round" type="button" aria-label="Leave lesson">&times;</button>
+    <div class="lesson-bar"><i id="lessonFill"></i></div>
+    <span id="lessonCount" class="lesson-count"></span>
+  </header>
+  <div id="lessonBody" class="lesson-body">
+    <h2 id="lessonPrompt" class="lesson-prompt"></h2>
+    <p id="lessonText" class="lesson-text"></p>
+    <div id="lessonWrap" class="board-wrap lesson-board">
+      <div id="lessonBoard" class="board" role="grid" aria-label="Lesson position"></div>
+      <div id="lessonPromo" class="promo hidden" role="dialog" aria-label="Choose a piece to promote to"></div>
+    </div>
+    <div id="lessonOptions" class="lesson-options"></div>
+  </div>
+  <footer id="lessonFoot" class="lesson-foot">
+    <div id="lessonBanner" class="lesson-banner hidden" aria-live="polite"><b id="bannerTitle"></b><p id="bannerText"></p></div>
+    <div class="lesson-buttons">
+      <button id="lessonSecond" class="ghost hidden" type="button">Hint</button>
+      <button id="lessonAction" class="primary big" type="button">Continue</button>
+    </div>
+  </footer>
+  <section id="lessonDone" class="lesson-done hidden">
+    <div class="done-stars" id="doneStars" aria-label="Stars earned"></div>
+    <h2 id="doneTitle">Lesson complete</h2>
+    <p id="doneLesson" class="muted"></p>
+    <div class="done-stats">
+      <div><b id="doneXp">+0</b><small>XP</small></div>
+      <div><b id="doneMistakes">0</b><small>mistakes</small></div>
+      <div><b id="doneSteps">0</b><small>steps</small></div>
+    </div>
+    <p id="doneMore" class="done-more hidden"></p>
+    <button id="doneNext" class="primary big" type="button">Next lesson</button>
+    <button id="doneBack" class="ghost wide" type="button">Back to the path</button>
+    <button id="doneAgain" class="link center-link" type="button">Play this lesson again</button>
+  </section>
+</div>
+
+<!-- Start a lesson from the path. -->
+<div id="startSheet" class="sheet hidden" role="dialog" aria-label="Lesson">
+  <div class="sheet-backdrop" id="startBackdrop"></div>
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <span id="startIcon" class="lesson-icon" aria-hidden="true"></span>
+      <div class="who"><b id="startTitle">Lesson</b><small id="startMeta" class="muted"></small></div>
+      <button id="startClose" class="round" type="button" aria-label="Close">&times;</button>
+    </div>
+    <p id="startGoal" class="start-goal"></p>
+    <div id="startStars" class="start-stars"></div>
+    <button id="startGo" class="primary big" type="button">Start lesson</button>
+  </div>
+</div>
+
 <!-- Your picture: a preset face or a photo. -->
 <div id="avatarSheet" class="sheet hidden" role="dialog" aria-label="Your picture">
   <div class="sheet-backdrop" id="avatarBackdrop"></div>
@@ -425,7 +505,11 @@
 </div>
 
 <nav class="tabbar" aria-label="Sections">
-  <button class="tab" type="button" data-view="puzzles" aria-current="page">
+  <button class="tab" type="button" data-view="learn" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2.4 9 2.4 12 0v-5"/></svg>
+    <span>Learn</span>
+  </button>
+  <button class="tab" type="button" data-view="puzzles">
     <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
     <span>Puzzles</span>
   </button>
