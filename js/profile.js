@@ -231,6 +231,38 @@ export function createProfileView(ui) {
     ui.onReview({ moves: item.moves.split(" "), color: item.color, opponent: item.opponent || "Opponent", result: item.result });
   });
 
+  /* ---------- your name: tap it to change ---------- */
+
+  ui.name.classList.add("editable-name");
+  ui.name.addEventListener("click", () => {
+    if (ui.name.querySelector("input")) return;
+    const input = document.createElement("input");
+    input.className = "name-input";
+    input.type = "text";
+    input.maxLength = 20;
+    input.placeholder = "Your name";
+    input.value = getState().profile.name || "";
+    ui.name.textContent = "";
+    ui.name.appendChild(input);
+    input.focus();
+    input.select();
+    let done = false;
+    const finish = (save) => {
+      if (done) return;
+      done = true;
+      if (save) {
+        getState().profile.name = input.value.trim().slice(0, 20);
+        saveState();
+      }
+      render();
+    };
+    input.addEventListener("blur", () => finish(true));
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") input.blur();
+      if (event.key === "Escape") finish(false);
+    });
+  });
+
   /* ---------- your picture: a preset face or a photo ---------- */
 
   const avatarSheet = document.getElementById("avatarSheet");
@@ -299,7 +331,7 @@ export function createProfileView(ui) {
 
   function render() {
     const state = getState();
-    const displayName = user?.name || user?.email || state.profile.name || "Guest";
+    const displayName = state.profile.name || user?.name || user?.email || "Guest";
 
     ui.name.textContent = displayName;
     ui.email.textContent = user
