@@ -22,6 +22,7 @@ command -v xcodegen >/dev/null || { echo "install xcodegen: brew install xcodege
 
 AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY_PATH" -authenticationKeyID $KEY_ID -authenticationKeyIssuerID $ISSUER)
 
+scripts/sync-web.sh
 cd $APP_DIR
 sed -i '' -E "s/CURRENT_PROJECT_VERSION: \"[0-9]+\"/CURRENT_PROJECT_VERSION: \"$BUILD\"/" project.yml
 xcodegen generate

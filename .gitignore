@@ -22,3 +22,6 @@ AuthKey_*.p8
 *.p12
 *.mobileprovision
 .env
+
+# The web app copied into the iOS app at build time (scripts/sync-web.sh)
+App/Web/

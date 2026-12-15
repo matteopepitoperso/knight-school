@@ -3,7 +3,7 @@ import AuthenticationServices
 import SwiftUI
 import WebKit
 
-private let fallbackURL = URL(string: "https://matteomajnoni.com/knightschool/play/")!
+private let fallbackURL = AppSchemeHandler.home
 
 @main
 struct KnightSchool: App {
@@ -43,11 +43,16 @@ struct WebView: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         // The page asks for Sign in with Apple through the "apple" message handler.
+        // The web app is bundled in the app and served here, so everything works offline.
+        config.setURLSchemeHandler(AppSchemeHandler(), forURLScheme: AppSchemeHandler.scheme)
         config.userContentController.add(context.coordinator, name: "apple")
         config.userContentController.add(context.coordinator, name: "notify")
         config.userContentController.add(context.coordinator, name: "haptic")
         config.userContentController.addScriptMessageHandler(context.coordinator.cloud, contentWorld: .page, name: "cloud")
-        let boot = "window.__appleUser = \(AppleAccount.json(AppleAccount.load()));"
+        var boot = "window.__appleUser = \(AppleAccount.json(AppleAccount.load()));"
+        #if DEBUG
+        boot += " window.__errs = []; window.addEventListener('error', e => window.__errs.push(String(e.message) + ' @' + e.filename + ':' + e.lineno)); window.addEventListener('unhandledrejection', e => window.__errs.push('rejection: ' + String(e.reason)));"
+        #endif
         config.userContentController.addUserScript(
             WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let view = WKWebView(frame: .zero, configuration: config)
@@ -81,6 +86,29 @@ struct WebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             loading.wrappedValue = false
+            #if DEBUG
+            // Debug builds log what the page really contains, so offline loading can be checked without a screen.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+                let probe = """
+                JSON.stringify({ url: location.href, title: document.title, tabbar: !!document.querySelector('.tabbar'),
+                  welcome: !document.getElementById('welcome')?.classList.contains('hidden'),
+                  bodyHeight: document.body.scrollHeight, worker: typeof Worker, errors: window.__errs || [] })
+                """
+                webView.evaluateJavaScript(probe) { result, error in
+                    NSLog("KS-PROBE %@ %@", String(describing: result), String(describing: error))
+                }
+                // Does Stockfish (a WebAssembly worker, bundled in the app) start and answer?
+                let stockfish = """
+                const m = await import('./js/analysis.js');
+                const started = Date.now();
+                const a = await m.analyzeFen('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', { sfDepth: 12, sfTime: 300 });
+                return JSON.stringify({ analysis: a, ms: Date.now() - started });
+                """
+                webView.callAsyncJavaScript(stockfish, arguments: [:], in: nil, in: .page) { outcome in
+                    NSLog("KS-SF %@", String(describing: outcome))
+                }
+            }
+            #endif
             // Sign out if the user revoked Sign in with Apple for this app in Settings.
             guard let account = AppleAccount.load() else { return }
             Task { @MainActor in

@@ -88,11 +88,15 @@ function divisionOf(league) {
   return { index, division: DIVISIONS[index] };
 }
 
+// What a league bot really plays at: Stockfish at exactly its rating from 1320 up, the nearest measured
+// built-in level below that. The table shows this number, so a bot is never rated higher than it plays.
+const trueRating = (bot) => levelForRating(bot.rating).rating;
+
 function standings(league, playRating) {
   const { index, division } = divisionOf(league);
   const rows = [{ id: 0, name: "You", face: "🧑", rating: playRating, points: 0, played: 0 }];
   division.bots.forEach((bot, i) => {
-    rows.push({ id: i + 1, name: bot.name, face: bot.face, rating: bot.rating, points: 0, played: 0 });
+    rows.push({ id: i + 1, name: bot.name, face: bot.face, rating: trueRating(bot), points: 0, played: 0 });
   });
 
   const done = Math.min(league.round || 0, ROUNDS.length);
@@ -133,7 +137,7 @@ export function createLeagueView(ui, hooks) {
       hooks.play({
         key: levelForRating(bot.rating).id,
         level: levelForRating(bot.rating),
-        botRating: bot.rating,
+        botRating: trueRating(bot),
         botName: bot.name,
         face: bot.face,
         mode: "league",
@@ -216,7 +220,7 @@ export function createLeagueView(ui, hooks) {
     const botLevel = levelForRating(bot.rating);
 
     ui.status.className = "league-status";
-    ui.status.innerHTML = `<b>${faceImg(bot.name)} Next: ${bot.name} (${bot.rating})</b><span>Level ${botLevel.id} bot. Win to move up the table.</span>`;
+    ui.status.innerHTML = `<b>${faceImg(bot.name)} Next: ${bot.name} (${trueRating(bot)})</b><span>${botLevel.engine === "stockfish" ? `Plays at ${botLevel.rating}` : `Level ${botLevel.id} bot`}. Win to move up the table.</span>`;
     ui.playBtn.classList.remove("hidden");
     ui.playBtn.textContent = `Play round ${league.round + 1}`;
     ui.nextSeasonBtn.classList.add("hidden");

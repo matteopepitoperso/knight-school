@@ -13,5 +13,12 @@
   },
   "devDependencies": {
     "esbuild": "^0.28.2"
-  }
+  },
+  "main": "app.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-3.0-or-later"
 }

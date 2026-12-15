@@ -376,7 +376,7 @@ export function createPuzzlesView(ui) {
     ui.rating.textContent = s.rating;
     ui.streak.textContent = s.streak;
     ui.today.textContent = `${s.today.count} / ${DAILY_GOAL}`;
-    ui.todayLine.textContent = `${s.today.count} of ${DAILY_GOAL} puzzles today. Keep going while it is fun.`;
+    ui.todayLine.textContent = s.today.count >= DAILY_GOAL ? `Daily goal reached: ${s.today.count} puzzles` : `${s.today.count} of ${DAILY_GOAL} puzzles today`;
     ui.todayBar.style.width = `${Math.min(100, (s.today.count / DAILY_GOAL) * 100)}%`;
     ui.statSolved.textContent = s.solved;
     ui.statClean.textContent = s.attempts ? `${Math.round((s.clean / s.attempts) * 100)}%` : "-";

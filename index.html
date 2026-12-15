@@ -66,7 +66,7 @@
       <h3>Progress</h3>
       <p id="todayLine" class="muted">0 of 5 puzzles today.</p>
       <div class="bar"><div id="todayBar" class="bar-fill"></div></div>
-      <dl class="stats">
+      <dl class="stats four">
         <div><dt>Solved</dt><dd id="statSolved">0</dd></div>
         <div><dt>First try</dt><dd id="statClean">-</dd></div>
         <div><dt>Best run</dt><dd id="statBest">0</dd></div>
@@ -78,7 +78,8 @@
 
     <footer class="credit">
       Puzzles from the Lichess puzzle database (CC0). Pieces by Cburnett (CC BY-SA 3.0).
-      Faces by Lisa Wischofsky, DiceBear Lorelei (CC0).
+      Faces by Lisa Wischofsky, DiceBear Lorelei (CC0). Analysis by Stockfish (GPL-3.0).
+      Knight School is free software (GPL-3.0): github.com/matteopepitoperso/knight-school
     </footer>
   </aside>
 </main>
@@ -116,6 +117,7 @@
     <section id="playSetup" class="card">
       <h2>Play a full game</h2>
       <p class="muted">Pick an opponent. There is no clock to run out. Take your time.</p>
+      <p class="muted small">Ratings were measured by playing each bot against Stockfish (~ means about). From Ilya up, the bot is Stockfish itself, set to that exact rating.</p>
       <div id="botList" class="bot-list"></div>
     </section>
 
@@ -138,7 +140,7 @@
 
     <section class="card">
       <h3>Your record</h3>
-      <dl class="stats">
+      <dl class="stats four">
         <div><dt>Play rating</dt><dd id="playStatRating">1000</dd></div>
         <div><dt>Games</dt><dd id="playStatGames">0</dd></div>
         <div><dt>Won</dt><dd id="playStatWins">0</dd></div>
@@ -184,11 +186,9 @@
 <main id="view-league" class="view single hidden">
   <section class="card">
     <div class="league-head">
-      <div>
-        <h2 id="leagueDivision">Bronze League</h2>
-        <p id="leagueBlurb" class="muted">Win here to move up.</p>
-      </div>
-      <span id="leagueSeason" class="badge soft">Season 1</span>
+      <h2 id="leagueDivision">Bronze League</h2>
+      <p class="season-line" id="leagueSeason">Season 1</p>
+      <p id="leagueBlurb" class="muted">Win here to move up.</p>
     </div>
 
     <table class="table">
@@ -223,7 +223,7 @@
     </div>
 
     <div id="accountBox" class="hidden">
-      <p id="syncNote" class="muted">Profile and history saved to your account.</p>
+      <p id="syncNote" class="chip-row"></p>
     </div>
   </section>
 
@@ -233,7 +233,7 @@
       <button class="ghost wide" type="submit">Sign out</button>
     </form>
     <button id="deleteAccount" class="ghost wide danger hidden" type="button">Delete account and data</button>
-    <p class="muted small">Deleting removes your progress, streak and rating history from this device and from your iCloud. It cannot be undone.</p>
+    <p class="muted small center">Delete removes your progress, streak and ratings from this device and iCloud. It cannot be undone.</p>
   </section>
 
   <section class="card streak-card" id="streakCard">
@@ -264,7 +264,7 @@
 
   <section class="card">
     <h3>Your numbers</h3>
-    <dl class="stats">
+    <dl class="stats four">
       <div><dt>Puzzle rating</dt><dd id="profPuzzle">1200</dd></div>
       <div><dt>Play rating</dt><dd id="profPlay">1000</dd></div>
       <div><dt>Games played</dt><dd id="profGames">0</dd></div>

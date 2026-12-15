@@ -148,7 +148,8 @@ function orderMoves(moves) {
 
 function outOfTime(ctx) {
   if (ctx.stop) return true;
-  if (Date.now() > ctx.deadline) {
+  // A node limit gives the same strength on every device. The clock is only a safety net.
+  if ((ctx.maxNodes && ctx.nodes >= ctx.maxNodes) || Date.now() > ctx.deadline) {
     ctx.stop = true;
     return true;
   }
@@ -209,7 +210,7 @@ export const LEVELS = [
     id: 1,
     name: "Pip",
     title: "Learns the rules",
-    rating: 650,
+    rating: 350,
     depth: 1,
     qdepth: 0,
     noise: 400,
@@ -222,7 +223,7 @@ export const LEVELS = [
     id: 2,
     name: "Rook",
     title: "Sees one move",
-    rating: 900,
+    rating: 500,
     depth: 1,
     qdepth: 0,
     noise: 90,
@@ -235,7 +236,7 @@ export const LEVELS = [
     id: 3,
     name: "Knight",
     title: "Sees your replies",
-    rating: 1150,
+    rating: 700,
     depth: 2,
     qdepth: 0,
     noise: 40,
@@ -245,10 +246,36 @@ export const LEVELS = [
     note: "Looks one move ahead. Punishes loose pieces.",
   },
   {
+    id: 6,
+    name: "Nib",
+    title: "Spots simple tactics",
+    rating: 950,
+    depth: 2,
+    qdepth: 2,
+    noise: 120,
+    blunder: 0.15,
+    budget: 1000,
+    face: "🐭",
+    note: "Sees captures and basic threats, but still blunders now and then.",
+  },
+  {
+    id: 7,
+    name: "Tam",
+    title: "Steady and careful",
+    rating: 1050,
+    depth: 2,
+    qdepth: 2,
+    noise: 40,
+    blunder: 0.04,
+    budget: 1100,
+    face: "🦊",
+    note: "Rarely hangs a piece. Beat it by setting small traps.",
+  },
+  {
     id: 4,
     name: "Bishop",
     title: "Plays tactics",
-    rating: 1400,
+    rating: 1300,
     depth: 2,
     qdepth: 2,
     noise: 15,
@@ -261,7 +288,7 @@ export const LEVELS = [
     id: 5,
     name: "Queen",
     title: "Club level",
-    rating: 1650,
+    rating: 1500,
     depth: 3,
     qdepth: 2,
     noise: 0,
@@ -272,6 +299,9 @@ export const LEVELS = [
   },
 ];
 
+// Shown weakest first. The last one is the strongest built-in level (the fallback when Stockfish is unavailable).
+LEVELS.sort((a, b) => a.rating - b.rating);
+
 export const ADAPTIVE = {
   id: "adaptive",
   name: "Coach Ada",
@@ -280,18 +310,37 @@ export const ADAPTIVE = {
   note: "Changes its strength every game to match you.",
 };
 
+// Stronger bots are Stockfish, limited to a fixed Elo (its own UCI_Elo setting, 1320 and up). The strength is the
+// engine's own, calibrated by the Stockfish developers, so these ratings are exact on that scale.
+export const STRONG_BOTS = [
+  { id: "sf1700", name: "Ilya", title: "Solid club player", rating: 1700, engine: "stockfish", note: "Plays sound chess and rarely hangs a piece." },
+  { id: "sf1950", name: "Noor", title: "Strong club player", rating: 1950, engine: "stockfish", note: "Calculates well. You need a plan." },
+  { id: "sf2250", name: "Rex", title: "Expert", rating: 2250, engine: "stockfish", note: "Few mistakes, strong tactics." },
+  { id: "sf2550", name: "Nyx", title: "Master level", rating: 2550, engine: "stockfish", note: "Almost never wrong. Learn from every loss." },
+];
+
 export function levelById(id) {
   if (id === "adaptive") return ADAPTIVE;
+  const strong = STRONG_BOTS.find((level) => level.id === id);
+  if (strong) return strong;
   return LEVELS.find((level) => level.id === Number(id)) || LEVELS[2];
 }
 
-// Pick the bot level that best fits a player rating, for the adaptive bot.
+// Stockfish at an exact Elo, for league opponents and the adaptive coach.
+export function stockfishLevel(rating) {
+  const elo = Math.max(1320, Math.min(3190, Math.round(rating / 10) * 10));
+  return { id: `sf${elo}`, name: "Stockfish", rating: elo, engine: "stockfish" };
+}
+
+// The opponent that best fits a rating: the built-in engine below 1320 (nearest measured level),
+// Stockfish at exactly that Elo from 1320 up.
 export function levelForRating(rating) {
-  if (rating < 800) return LEVELS[0];
-  if (rating < 1050) return LEVELS[1];
-  if (rating < 1300) return LEVELS[2];
-  if (rating < 1550) return LEVELS[3];
-  return LEVELS[4];
+  if (rating >= 1320) return stockfishLevel(rating);
+  let best = LEVELS[0];
+  for (const level of LEVELS) {
+    if (Math.abs(level.rating - rating) < Math.abs(best.rating - rating)) best = level;
+  }
+  return best;
 }
 
 // Search all root moves at one depth. Keeps every score so weak levels can pick.
@@ -342,7 +391,7 @@ export function chooseMove(fen, options = {}) {
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
-  const ctx = { deadline: Date.now() + budget, nodes: 0, stop: false, qdepth };
+  const ctx = { deadline: Date.now() + budget, nodes: 0, stop: false, qdepth, maxNodes: options.nodes ?? level.nodes ?? 0 };
 
   // Search one depth more each time. Keep the last finished depth on a timeout.
   let scored = orderMoves(moves).map((move) => ({ move, score: 0 }));
