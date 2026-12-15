@@ -1,6 +1,9 @@
 1. SCREEN RECORDING
-A screen recording from app launch is attached. It shows: solving a puzzle, playing a game against a bot,
-the league screen, and the Profile tab with Sign in with Apple, sign out and "Delete account and data".
+A 40 second screen recording is attached. It is a capture of the app's interface at iPhone size (the pages the app
+displays). It shows: the puzzle screen, playing a game against a bot, the league table, and the Profile tab with
+the daily streak, rating chart, eight board styles and the daily reminder switch. The native parts (the Sign in
+with Apple sheet, iCloud sync, sign out, "Delete account and data" and the notification permission prompt) are
+system UI and are not in the recording; they are in the Profile tab on a device signed in to an Apple ID.
 
 2. PURPOSE AND AUDIENCE
 Knight School is a chess trainer for people who know the rules and want to improve. The user solves tactics
@@ -13,7 +16,8 @@ Chess pieces are by Cburnett (CC BY-SA 3.0) and puzzle positions come from the L
 (CC0). Both are credited in the app.
 
 3. HOW TO ACCESS THE MAIN FEATURES
-- No account or demo login is needed: the app opens straight into a puzzle. Progress stays on the device.
+- No account or demo login is needed. The first screen offers "Sign in with Apple" or "Continue without an
+  account"; choosing the second opens the app straight into a puzzle. Progress stays on the device.
 - Puzzles tab: pick a theme chip to train one kind of tactic.
 - Play tab: pick a bot to start a full game.
 - League tab: four divisions, one point for a win.
