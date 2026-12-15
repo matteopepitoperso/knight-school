@@ -4,7 +4,7 @@ import { createPuzzlesView } from "./js/puzzles.js";
 import { createPlayView } from "./js/play.js";
 import { createLeagueView, DIVISIONS } from "./js/league.js";
 import { createProfileView, fetchSession, pullCloud, pushCloud } from "./js/profile.js";
-import { getState, loadState, replaceState, setCloudPush, subscribe } from "./js/store.js";
+import { defaultState, getState, loadState, replaceState, setCloudPush, subscribe } from "./js/store.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -173,19 +173,22 @@ async function boot() {
   }
   if (puzzles.length) puzzleView.setPuzzles(puzzles);
 
-  // Sign in and sync, when the site has a server. Without one, keep local data.
+  // Sign in and sync: Freebuff when the site has a server, iCloud inside the iOS app.
   const user = await fetchSession();
-  if (user) {
-    const cloud = await pullCloud();
-    if (cloud && cloud.state && (cloud.updatedAt || 0) > (getState().updatedAt || 0)) {
-      replaceState(cloud.state, { push: false });
-    } else {
-      await pushCloud(getState());
-    }
-    setCloudPush(pushCloud);
-  }
+  if (user || window.__appleUser) await startSync();
   profileView.setUser(user || appleUser(window.__appleUser));
   updateAll();
+}
+
+// Pull the saved progress (newest wins), push ours, and keep pushing from now on.
+async function startSync() {
+  const cloud = await pullCloud();
+  if (cloud && cloud.state && (cloud.updatedAt || 0) > (getState().updatedAt || 0)) {
+    replaceState(cloud.state, { push: false });
+  } else {
+    await pushCloud(getState());
+  }
+  setCloudPush(pushCloud);
 }
 
 // Sign in with Apple. Only the iOS app offers it: the shell exposes the "apple" message handler.
@@ -204,7 +207,29 @@ if (appleBridge) {
     event.preventDefault();
     appleBridge.postMessage("signOut");
   });
-  window.onAppleUser = (account) => profileView.setUser(appleUser(account));
+  $("deleteAccount").classList.toggle("hidden", !window.__appleUser);
+  $("deleteAccount").addEventListener("click", () => {
+    if (!window.confirm("Delete your account? Your progress is removed from this device and from iCloud. This cannot be undone.")) return;
+    setCloudPush(null);
+    replaceState(defaultState(), { push: false });
+    appleBridge.postMessage("deleteAccount");
+  });
+  window.onAppleUser = async (account) => {
+    if (account) await startSync();
+    else setCloudPush(null);
+    profileView.setUser(appleUser(account));
+    $("deleteAccount").classList.toggle("hidden", !account);
+    updateAll();
+  };
+  // Another device changed the progress in iCloud.
+  window.onCloudChange = async () => {
+    if (!profileView.getUser()?.apple) return;
+    const cloud = await pullCloud();
+    if (cloud?.state && (cloud.updatedAt || 0) > (getState().updatedAt || 0)) {
+      replaceState(cloud.state, { push: false });
+      updateAll();
+    }
+  };
   window.onAppleError = () => $("appleError").classList.remove("hidden");
 }
 

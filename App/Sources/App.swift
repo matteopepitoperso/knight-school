@@ -3,7 +3,7 @@ import AuthenticationServices
 import SwiftUI
 import WebKit
 
-private let fallbackURL = URL(string: "https://knight-school-lln15x-preview.freebuff.site/")!
+private let fallbackURL = URL(string: "https://matteomajnoni.com/knightschool/play/")!
 
 @main
 struct KnightSchool: App {
@@ -43,6 +43,7 @@ struct WebView: UIViewRepresentable {
         config.allowsInlineMediaPlayback = true
         // The page asks for Sign in with Apple through the "apple" message handler.
         config.userContentController.add(context.coordinator, name: "apple")
+        config.userContentController.addScriptMessageHandler(context.coordinator.cloud, contentWorld: .page, name: "cloud")
         let boot = "window.__appleUser = \(AppleAccount.json(AppleAccount.load()));"
         config.userContentController.addUserScript(
             WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
@@ -61,8 +62,15 @@ struct WebView: UIViewRepresentable {
         ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
         private let loading: Binding<Bool>
         weak var webView: WKWebView?
+        let cloud = CloudBridge()
 
-        init(loading: Binding<Bool>) { self.loading = loading }
+        init(loading: Binding<Bool>) {
+            self.loading = loading
+            super.init()
+            cloud.onExternalChange = { [weak self] in
+                self?.webView?.evaluateJavaScript("window.onCloudChange && window.onCloudChange()")
+            }
+        }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             loading.wrappedValue = false
@@ -90,6 +98,10 @@ struct WebView: UIViewRepresentable {
             case "signOut":
                 AppleAccount.clear()
                 push(nil)
+            case "deleteAccount":
+                if let account = AppleAccount.load() { cloud.deleteAll(userID: account.userID) }
+                AppleAccount.clear()
+                push(nil)
             default:
                 break
             }
@@ -97,8 +109,14 @@ struct WebView: UIViewRepresentable {
 
         func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
             guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential else { return }
-            let account = AppleAccount.from(credential)
+            var account = AppleAccount.from(credential)
+            // Apple sends name and email only once: reuse what another device saved in iCloud.
+            if let saved = cloud.savedAccount(userID: account.userID) {
+                if account.name.isEmpty { account.name = saved.name }
+                if account.email.isEmpty { account.email = saved.email }
+            }
             account.save()
+            cloud.saveAccount(account)
             push(account)
         }
 

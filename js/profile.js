@@ -19,7 +19,18 @@ export async function fetchSession() {
   }
 }
 
+// In the iOS app, progress syncs through iCloud (the "cloud" message handler of the shell).
+const iCloud = () => window.webkit?.messageHandlers?.cloud;
+
 export async function pullCloud() {
+  if (iCloud()) {
+    try {
+      const raw = await iCloud().postMessage({ action: "pull" });
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
   try {
     const response = await fetch("/api/state", {
       credentials: "same-origin",
@@ -33,6 +44,14 @@ export async function pullCloud() {
 }
 
 export async function pushCloud(state) {
+  if (iCloud()) {
+    try {
+      await iCloud().postMessage({ action: "push", payload: JSON.stringify({ state, updatedAt: state.updatedAt || 0 }) });
+      return true;
+    } catch {
+      return false;
+    }
+  }
   try {
     const response = await fetch("/api/state", {
       method: "PUT",
@@ -110,7 +129,7 @@ export function createProfileView(ui) {
       ui.signInBox.classList.add("hidden");
       ui.accountBox.classList.remove("hidden");
       ui.syncNote.textContent = user.apple
-        ? `Signed in with Apple · progress is saved on this device · league ${DIVISIONS[Math.min(DIVISIONS.length - 1, state.league.division || 0)].name}`
+        ? `Signed in with Apple · progress syncs through iCloud · league ${DIVISIONS[Math.min(DIVISIONS.length - 1, state.league.division || 0)].name}`
         : `Signed in · profile and history saved to your account · league ${DIVISIONS[Math.min(DIVISIONS.length - 1, state.league.division || 0)].name}`;
     } else {
       ui.avatar.textContent = "🧑";
