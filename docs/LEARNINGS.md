@@ -228,6 +228,27 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **Hidden help really hides.** With help off the hint and take back buttons are removed, and with the evaluation bar
   off the board takes the full width (the width helper ignores hidden bars).
 
+## Owner feedback after build 10 (seventh round)
+
+- **Header is a shortcut.** The shield, rating, streak and daily ring are buttons that open Profile, where the
+  rating graph and streak live. Anything that looks like a stat on a phone gets tapped.
+- **No zoom on an app.** Viewport `maximum-scale=1, user-scalable=no`, `touch-action: manipulation`, no text
+  selection or callout, `gesturestart` and `dblclick` prevented. Do NOT block a second `touchend` within 350 ms:
+  it swallows fast legitimate taps on the board (select piece, tap target).
+- **Legal and credit text lives in Profile**, not under the main screen. Footnotes about ratings ("~ is
+  measured") are noise: remove them, keep the `~` only where a number is an estimate.
+- **A label over a face is invisible.** The Stockfish tag was an absolutely positioned `::after` hidden by the
+  avatar. Put labels in the flow, next to the name.
+- **Profile picture.** Preset faces plus a photo: crop square, draw to a 160 px canvas, `toDataURL("image/jpeg",
+  .82)` (about 8 KB), stored in `profile.avatar` so it syncs. The iOS file input offers "Take Photo", which crashes
+  without `NSCameraUsageDescription` (and add `NSPhotoLibraryUsageDescription`): set both in `project.yml`.
+- **Ongoing games.** Every game is saved after each move (`state.ongoing`: SAN moves, colour, clock, rules, opponent
+  and level object, never just a level id, because Stockfish levels are built on the fly). The Play tab lists them,
+  Resume replays the moves. League games carry `round` and `season`, so a stale one is hidden and the league
+  button reads "Resume round N". A game with no move yet is not saved. "Play again" must not carry the `resume`
+  field. State is loaded after the views are built, so render lists from the subscribe/updateAll path, not only at
+  construction.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

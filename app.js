@@ -97,6 +97,9 @@ const playView = createPlayView({
   evalNum: $("evalNum"),
   evalText: $("evalText"),
   reviewBtn: $("playReviewBtn"),
+  ongoingBox: $("ongoingBox"),
+  ongoingList: $("ongoingList"),
+  onResumeLeague: (entry) => leagueView.resume(entry),
   onReview: (game) => review.open(game),
 });
 
@@ -181,6 +184,18 @@ for (const tab of document.querySelectorAll(".tab")) {
 
 $("accountBtn").addEventListener("click", () => setView("profile"));
 
+// The shield, rating, streak and daily ring all open your profile, where the rating graph and streak live.
+for (const item of document.querySelectorAll(".go-profile")) {
+  item.addEventListener("click", () => {
+    sound.tap();
+    setView("profile");
+  });
+}
+
+// An app does not zoom or select on a double tap.
+document.addEventListener("dblclick", (event) => event.preventDefault());
+document.addEventListener("gesturestart", (event) => event.preventDefault());
+
 window.addEventListener("hashchange", () => {
   const name = location.hash.replace("#", "");
   if (name && name !== activeView) setView(name);
@@ -223,6 +238,7 @@ function updateAll() {
   updateMeters();
   updatePlayRecord();
   leagueView.render();
+  playView.refresh();
   profileView.render();
 }
 

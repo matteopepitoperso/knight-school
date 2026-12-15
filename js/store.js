@@ -20,7 +20,10 @@ export function defaultState() {
       // Last choices in the new game sheet, and which tip cards you have dismissed.
       game: { color: "r", time: "none", help: true, evalBar: true },
       tips: [],
+      avatar: null, // { face: "bella" } or { photo: "data:image/jpeg..." }; null is the default face
     },
+    // Games you have started and not finished, so you can leave and come back to them.
+    ongoing: [],
     // Days you played in a row. `days` keeps the last 60 played dates (YYYY-MM-DD).
     daily: { streak: 0, best: 0, last: "", days: [] },
     // Rating over time: { at, kind: "puzzle" | "play", rating }.
@@ -89,6 +92,7 @@ export function loadState() {
     };
     if (!Array.isArray(state.history)) state.history = [];
     if (!Array.isArray(state.ratingLog)) state.ratingLog = [];
+    if (!Array.isArray(state.ongoing)) state.ongoing = [];
     if (!Array.isArray(state.daily.days)) state.daily.days = [];
     if (!Array.isArray(state.league.yourResults)) state.league.yourResults = [];
   }
@@ -110,6 +114,7 @@ export function replaceState(next, { push = true, silent = false } = {}) {
     daily: { ...fresh.daily, ...(next.daily || {}) },
     history: Array.isArray(next.history) ? next.history : [],
     ratingLog: Array.isArray(next.ratingLog) ? next.ratingLog : [],
+    ongoing: Array.isArray(next.ongoing) ? next.ongoing : [],
   };
   if (!Array.isArray(state.daily.days)) state.daily.days = [];
   if (state.puzzles.today.date !== todayKey()) state.puzzles.today = { date: todayKey(), count: 0 };

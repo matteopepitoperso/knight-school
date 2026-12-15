@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0e1522">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="Chess tactics, full games against bots, and a league. No XP limit, no paywall.">
@@ -32,20 +32,20 @@
 </svg>
 
 <header class="topbar">
-  <div class="rank" title="Your league">
+  <button class="rank go-profile" type="button" title="Your profile" aria-label="Open your profile">
     <span id="rankCrest" class="crest tier-bronze"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-crest"/></svg><b id="rankLetter">B</b></span>
     <span class="rank-text"><b id="ratingValue">1200</b><small>puzzle rating</small></span>
-  </div>
+  </button>
 
   <div class="top-stats" aria-label="Your numbers">
-    <span class="stat-chip flame" title="Days played in a row">
+    <button class="stat-chip flame go-profile" type="button" title="Days played in a row" aria-label="Your streak">
       <svg class="flame-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flame"/></svg>
       <b id="streakValue">0</b>
-    </span>
-    <span class="ring" id="dailyRing" title="Today's puzzles">
+    </button>
+    <button class="ring go-profile" id="dailyRing" type="button" title="Today's puzzles" aria-label="Today's puzzles">
       <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-bg" cx="18" cy="18" r="15"/><circle id="ringFill" class="ring-fill" cx="18" cy="18" r="15" pathLength="100"/></svg>
       <b id="ringCount">0</b>
-    </span>
+    </button>
   </div>
 
   <!-- Kept for the scripts that update them. -->
@@ -110,11 +110,6 @@
       <button id="resetBtn" class="link center-link" type="button">Reset puzzle progress</button>
     </section>
 
-    <footer class="credit">
-      Puzzles from the Lichess puzzle database (CC0). Pieces by Cburnett (CC BY-SA 3.0).
-      Faces by Lisa Wischofsky, DiceBear Lorelei (CC0). Analysis by Stockfish (GPL-3.0).
-      Knight School is free software (GPL-3.0): github.com/matteopepitoperso/knight-school
-    </footer>
   </aside>
 </main>
 
@@ -160,10 +155,13 @@
       </div>
       <div class="setup-head">
         <h2>Choose your opponent</h2>
-        <p class="muted">No clock. Take your time.</p>
+        <p class="muted">Tap one to set up your game.</p>
+      </div>
+      <div id="ongoingBox" class="ongoing hidden">
+        <h3 class="label">Ongoing games</h3>
+        <div id="ongoingList" class="ongoing-list"></div>
       </div>
       <div id="botList" class="bot-list"></div>
-      <p class="setup-note">~ is a measured estimate. Ilya and up are Stockfish itself, set to that exact rating.</p>
     </section>
 
     <section id="playPanel" class="card hidden">
@@ -259,7 +257,7 @@
 
 <main id="view-profile" class="view single hidden">
   <section class="hero">
-    <span id="profileAvatar" class="avatar big" aria-hidden="true"></span>
+    <button id="profileAvatar" class="avatar big editable" type="button" aria-label="Change your picture"></button>
     <div class="hero-text">
       <h2 id="profileName">Guest</h2>
       <p id="profileEmail" class="muted">Your progress is saved on this device only.</p>
@@ -332,6 +330,11 @@
       <input id="remindToggle" class="switch" type="checkbox" role="switch">
     </label>
     <button id="resetTips" class="link center-link" type="button">Show the tips again</button>
+    <p class="credit">
+      Puzzles from the Lichess puzzle database (CC0). Pieces by Cburnett (CC BY-SA 3.0).
+      Faces by Lisa Wischofsky, DiceBear Lorelei (CC0). Analysis by Stockfish (GPL-3.0).
+      Knight School is free software (GPL-3.0): github.com/matteopepitoperso/knight-school
+    </p>
   </section>
 
   <section class="card">
@@ -349,6 +352,23 @@
     <p class="muted small center">Delete removes your progress, streak and ratings from this device and iCloud. It cannot be undone.</p>
   </section>
 </main>
+
+<!-- Your picture: a preset face or a photo. -->
+<div id="avatarSheet" class="sheet hidden" role="dialog" aria-label="Your picture">
+  <div class="sheet-backdrop" id="avatarBackdrop"></div>
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <span id="avatarPreview" class="avatar big" aria-hidden="true"></span>
+      <div class="who"><b>Your picture</b><small class="muted">Pick a face or use your own photo.</small></div>
+      <button id="avatarClose" class="round" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div id="avatarGrid" class="avatar-grid"></div>
+    <input id="avatarFile" type="file" accept="image/*" class="hidden">
+    <button id="avatarPhoto" class="ghost wide" type="button">Choose a photo</button>
+    <button id="avatarReset" class="link center-link" type="button">Back to the default</button>
+  </div>
+</div>
 
 <!-- New game: colour, clock and help, chosen after tapping an opponent. -->
 <div id="gameSheet" class="sheet hidden" role="dialog" aria-label="New game">

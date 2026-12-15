@@ -678,3 +678,42 @@ img.welcome-logo { display: block; width: 112px; height: 112px; margin: 0 auto 1
 .clock.low { color: var(--red); background: rgba(255, 93, 108, 0.16); }
 .clock.active { box-shadow: inset 0 0 0 1.5px var(--gold); }
 .clock.low.active { box-shadow: inset 0 0 0 1.5px var(--red); }
+
+/* ---------- app feel: no zoom, no text selection, taps instead of links ---------- */
+
+html, body, button, a, .tab, .bot-card, .board { touch-action: manipulation; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea { -webkit-user-select: text; user-select: text; }
+img { -webkit-user-drag: none; }
+button.rank, button.stat-chip, button.ring { text-align: left; }
+button.rank { padding: 0; }
+.avatar.editable { position: relative; padding: 0; cursor: pointer; overflow: visible; }
+.avatar.editable::after { content: ""; position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--surface); background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161006' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") center / 13px no-repeat; }
+.avatar.editable img { border-radius: 50%; }
+.credit { margin: 6px 4px 0; text-align: center; font-size: 11px; line-height: 1.5; color: var(--faint); }
+
+/* ---------- picture picker ---------- */
+
+.avatar-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 6px 0 16px; }
+.avatar-opt { aspect-ratio: 1; padding: 0; border-radius: 50%; overflow: hidden; border: 2px solid var(--line-strong); background: var(--surface-3); }
+.avatar-opt[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(242, 180, 65, 0.25); }
+.avatar-opt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#avatarPhoto { margin-bottom: 4px; }
+
+/* ---------- ongoing games ---------- */
+
+.ongoing { margin-bottom: 18px; }
+.ongoing-list { display: grid; gap: 8px; }
+.ongoing-card { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-strong); text-align: left; }
+.ongoing-card .avatar { width: 44px; height: 44px; }
+.ongoing-card .ongoing-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ongoing-card b { font-size: 15px; }
+.ongoing-card small { color: var(--muted); font-size: 12px; }
+.ongoing-card .tag { padding: 3px 8px; border-radius: 8px; background: var(--surface-3); font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold-light); }
+.ongoing-card .go { font-weight: 800; color: var(--gold); font-size: 13px; }
+.ongoing-card.turn { border-color: var(--gold); }
+
+/* ---------- Stockfish label on opponent cards, in the flow instead of over the face ---------- */
+
+.bot-card.engine::after { content: none; }
+.engine-tag { display: inline-block; margin-top: 3px; padding: 2px 7px; border-radius: 7px; background: rgba(120, 190, 255, 0.14); color: var(--tier-diamond); font-size: 9.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }

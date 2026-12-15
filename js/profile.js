@@ -2,7 +2,7 @@
 
 import { currentStreak, getState, saveState, setCloudPush, todayKey } from "./store.js";
 import { DIVISIONS } from "./league.js";
-import { faceImg } from "./faces.js";
+import { faceImg, myFaceImg, PRESET_FACES } from "./faces.js";
 import { applyBoardTheme, DEFAULT_BOARD, renderBoardPicker } from "./themes.js";
 
 /* ---------- server ---------- */
@@ -231,6 +231,67 @@ export function createProfileView(ui) {
     ui.onReview({ moves: item.moves.split(" "), color: item.color, opponent: item.opponent || "Opponent", result: item.result });
   });
 
+  /* ---------- your picture: a preset face or a photo ---------- */
+
+  const avatarSheet = document.getElementById("avatarSheet");
+  const avatarGrid = document.getElementById("avatarGrid");
+
+  function renderAvatarSheet() {
+    const avatar = getState().profile.avatar;
+    document.getElementById("avatarPreview").innerHTML = myFaceImg();
+    avatarGrid.innerHTML = PRESET_FACES.map((face) => {
+      const on = avatar && !avatar.photo ? avatar.face === face : !avatar && face === "you";
+      return `<button class="avatar-opt" type="button" data-face="${face}" aria-pressed="${on}" aria-label="${face}">${faceImg(face)}</button>`;
+    }).join("");
+  }
+
+  function setAvatar(avatar) {
+    getState().profile.avatar = avatar;
+    saveState();
+    renderAvatarSheet();
+    render();
+  }
+
+  // A photo is cropped to a square and shrunk, so it stays small enough to sync.
+  function photoToAvatar(file) {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      const size = 160;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const side = Math.min(image.width, image.height);
+      canvas.getContext("2d").drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      setAvatar({ photo: canvas.toDataURL("image/jpeg", 0.82) });
+    };
+    image.onerror = () => URL.revokeObjectURL(url);
+    image.src = url;
+  }
+
+  ui.avatar.addEventListener("click", () => {
+    renderAvatarSheet();
+    avatarSheet.classList.remove("hidden");
+  });
+  const closeAvatarSheet = () => avatarSheet.classList.add("hidden");
+  document.getElementById("avatarClose").addEventListener("click", closeAvatarSheet);
+  document.getElementById("avatarBackdrop").addEventListener("click", closeAvatarSheet);
+  avatarGrid.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-face]");
+    if (button) setAvatar({ face: button.dataset.face });
+  });
+  document.getElementById("avatarPhoto").addEventListener("click", () => document.getElementById("avatarFile").click());
+  document.getElementById("avatarFile").addEventListener("change", (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (file) photoToAvatar(file);
+    event.target.value = "";
+  });
+  document.getElementById("avatarReset").addEventListener("click", () => {
+    setAvatar(null);
+    closeAvatarSheet();
+  });
+
   function setUser(next) {
     user = next;
     render();
@@ -248,13 +309,13 @@ export function createProfileView(ui) {
     const division = DIVISIONS[Math.min(DIVISIONS.length - 1, state.league.division || 0)].name;
     if (user) {
       ui.avatar.innerHTML = "";
-      if (user.picture) {
+      if (user.picture && !state.profile.avatar) {
         const img = document.createElement("img");
         img.src = user.picture;
         img.alt = "";
         ui.avatar.appendChild(img);
       } else {
-        ui.avatar.innerHTML = faceImg("you");
+        ui.avatar.innerHTML = myFaceImg();
       }
       ui.signInBox.classList.add("hidden");
       ui.accountBox.classList.remove("hidden");
@@ -262,7 +323,7 @@ export function createProfileView(ui) {
       const tags = user.apple ? ["Apple ID", "iCloud sync", `${division} league`] : ["Signed in", "Saved online", `${division} league`];
       ui.syncNote.innerHTML = tags.map((tag) => `<span class="mini-chip">${tag}</span>`).join("");
     } else {
-      ui.avatar.innerHTML = faceImg("you");
+      ui.avatar.innerHTML = myFaceImg();
       ui.signInBox.classList.remove("hidden");
       ui.accountBox.classList.add("hidden");
       $("accountActions").classList.add("hidden");
