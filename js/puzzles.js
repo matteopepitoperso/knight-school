@@ -3,6 +3,8 @@
 import { Chess } from "../vendor/chess.js";
 import { bindBoard, drawBoard, legalTargets, askPromotion, colorName, findKing } from "./board.js";
 import { addHistory, defaultState, getState, saveState } from "./store.js";
+import { moveSound, sound } from "./sound.js";
+import { confetti } from "./fx.js";
 
 const DAILY_GOAL = 5;
 const MINUTE = 60 * 1000;
@@ -190,6 +192,8 @@ export function createPuzzlesView(ui) {
     void ui.board.offsetWidth;
     ui.board.classList.add("shake");
     setTimeout(() => ui.board.classList.remove("shake"), 400);
+    sound.wrong();
+    window.webkit?.messageHandlers?.haptic?.postMessage("error");
     feedback(
       current.wrong === 1
         ? "<strong>Not that move.</strong> The position is still the same. Look for a check, a capture, or a threat. This puzzle is now in your review list."
@@ -213,19 +217,21 @@ export function createPuzzlesView(ui) {
     if (uci !== current.moves[current.cursor]) return wrongMove();
 
     selected = null;
-    game.move(uciToMove(uci));
+    const played = game.move(uciToMove(uci));
     current.cursor += 1;
     render();
+    moveSound(played, game.inCheck());
 
     if (current.cursor >= current.moves.length) return finish(true);
 
     busy = true;
     render();
     await sleep(340);
-    game.move(uciToMove(current.moves[current.cursor]));
+    const reply = game.move(uciToMove(current.moves[current.cursor]));
     current.cursor += 1;
     busy = false;
     render();
+    moveSound(reply, game.inCheck());
 
     if (current.cursor >= current.moves.length) return finish(true);
     if (game.isCheckmate()) return finish(true);
@@ -246,6 +252,14 @@ export function createPuzzlesView(ui) {
     const puzzle = current.puzzle;
     const s = state();
     const clean = current.wrong === 0 && !revealed;
+    // A bell for every solved puzzle; confetti when it was solved on the first try.
+    if (solved && !revealed) {
+      setTimeout(() => sound.correct(), 220);
+      if (clean) {
+        confetti({ count: 36, duration: 1300 });
+        window.webkit?.messageHandlers?.haptic?.postMessage("success");
+      }
+    }
     if (clean) {
       s.clean += 1;
       s.streak += 1;

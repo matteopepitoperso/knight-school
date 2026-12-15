@@ -5,6 +5,9 @@ import { bindBoard, drawBoard, legalTargets, askPromotion, colorName, findKing, 
 import { chooseMove, levelById, levelForRating, LEVELS, ADAPTIVE } from "./engine.js";
 import { addHistory, eloDelta, getState, saveState } from "./store.js";
 import { faceImg } from "./faces.js";
+import { moveSound, sound } from "./sound.js";
+import { confetti } from "./fx.js";
+import { analyzeFen, describeEval, evalNumber, whiteShare } from "./analysis.js";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -69,6 +72,11 @@ export function createPlayView(ui) {
     if (!meta) return;
     meta.flip = !meta.flip;
     render();
+    paintEval();
+  });
+  ui.reviewBtn.addEventListener("click", () => {
+    if (!game || !meta || !ui.onReview) return;
+    ui.onReview({ moves: game.history(), color: meta.playerColor, opponent: meta.botName, result: meta.result });
   });
   ui.newBtn.addEventListener("click", showSetup);
   ui.hint.addEventListener("click", giveHint);
@@ -146,6 +154,32 @@ export function createPlayView(ui) {
     drawBoard(ui.board, { game: new Chess(), locked: true, lastMove: null });
   }
 
+  /* ---------- who is ahead ---------- */
+
+  let evalToken = 0;
+
+  async function updateEval() {
+    if (!game || !meta) return;
+    const mine = ++evalToken;
+    const session = meta;
+    const analysis = await analyzeFen(game.fen(), { depth: 3, budget: 220 });
+    if (mine !== evalToken || session !== meta || !analysis) return;
+    meta.lastEval = analysis;
+    paintEval();
+  }
+
+  function paintEval() {
+    if (!meta || !meta.lastEval) return;
+    const analysis = meta.lastEval;
+    const bottom = orientation();
+    const share = whiteShare(analysis.score);
+    ui.evalFill.style.height = `${Math.round((bottom === "w" ? share : 1 - share) * 100)}%`;
+    ui.evalFill.classList.toggle("fill-black", bottom === "b");
+    ui.evalBar.classList.toggle("bar-white", bottom === "b");
+    ui.evalNum.textContent = analysis.over ? (analysis.score === 0 ? "½" : "#") : evalNumber(analysis, bottom);
+    ui.evalText.textContent = analysis.over ? "" : describeEval(analysis, meta.playerColor, meta.botName);
+  }
+
   function startGame(setup) {
     lastSetup = setup;
     game = new Chess();
@@ -175,10 +209,12 @@ export function createPlayView(ui) {
     ui.result.className = "result hidden";
     ui.moves.innerHTML = "";
     ui.again.classList.add("hidden");
+    ui.reviewBtn.classList.add("hidden");
     ui.resign.classList.remove("hidden");
     ui.setupBack.textContent = meta.mode === "league" ? "Back to league" : "Change opponent";
     startClock();
     render();
+    updateEval();
 
     if (game.turn() !== playerColor) botTurn();
   }
@@ -334,6 +370,8 @@ export function createPlayView(ui) {
     meta.lastMove = { from: move.from, to: move.to };
     selected = null;
     render();
+    moveSound(move, game.inCheck());
+    updateEval();
 
     if (checkEnd()) return;
     botTurn();
@@ -358,10 +396,12 @@ export function createPlayView(ui) {
       render();
       return;
     }
-    game.move(move);
+    const played = game.move(move);
     meta.lastMove = { from: move.from, to: move.to };
     meta.thinking = false;
     render();
+    moveSound(played, game.inCheck());
+    updateEval();
     checkEnd();
   }
 
@@ -416,6 +456,20 @@ export function createPlayView(ui) {
     `;
     ui.status.textContent = `${verb} - ${reason}`;
 
+    setTimeout(() => {
+      if (result === "win") {
+        sound.win();
+        confetti();
+        window.webkit?.messageHandlers?.haptic?.postMessage("success");
+      } else if (result === "loss") {
+        sound.loss();
+        window.webkit?.messageHandlers?.haptic?.postMessage("error");
+      } else sound.draw();
+    }, 350);
+
+    ui.reviewBtn.textContent = result === "loss" ? "See where it went wrong" : "Review this game";
+    ui.reviewBtn.classList.toggle("hidden", game.history().length < 4);
+
     addHistory({
       kind: meta.mode,
       result,
@@ -427,6 +481,7 @@ export function createPlayView(ui) {
       ratingAfter: rating,
       moves: game.history().join(" "),
       plies: game.history().length,
+      color: meta.playerColor,
     });
     saveState();
     render();
@@ -460,6 +515,7 @@ export function createPlayView(ui) {
     meta.lastMove = last ? { from: last.from, to: last.to } : null;
     selected = null;
     render();
+    updateEval();
   }
 
   function refresh() {

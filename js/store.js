@@ -15,7 +15,7 @@ export function defaultState() {
   return {
     version: 2,
     updatedAt: 0,
-    profile: { name: "", board: "classic", remind: true },
+    profile: { name: "", board: "classic", remind: true, sfx: true, music: true },
     // Days you played in a row. `days` keeps the last 60 played dates (YYYY-MM-DD).
     daily: { streak: 0, best: 0, last: "", days: [] },
     // Rating over time: { at, kind: "puzzle" | "play", rating }.

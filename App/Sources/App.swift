@@ -45,6 +45,7 @@ struct WebView: UIViewRepresentable {
         // The page asks for Sign in with Apple through the "apple" message handler.
         config.userContentController.add(context.coordinator, name: "apple")
         config.userContentController.add(context.coordinator, name: "notify")
+        config.userContentController.add(context.coordinator, name: "haptic")
         config.userContentController.addScriptMessageHandler(context.coordinator.cloud, contentWorld: .page, name: "cloud")
         let boot = "window.__appleUser = \(AppleAccount.json(AppleAccount.load()));"
         config.userContentController.addUserScript(
@@ -119,6 +120,10 @@ struct WebView: UIViewRepresentable {
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
             if message.name == "notify" {
                 Reminders.handle(message.body)
+                return
+            }
+            if message.name == "haptic" {
+                Haptics.play(message.body as? String)
                 return
             }
             switch message.body as? String {

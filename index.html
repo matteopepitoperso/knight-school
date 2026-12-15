@@ -91,7 +91,11 @@
       <span id="botMaterial" class="material"></span>
       <span id="botClock" class="clock">0:00</span>
     </div>
-    <div id="playBoard" class="board" role="grid" aria-label="Chess game"></div>
+    <div class="board-row">
+      <div id="evalBar" class="eval-bar" role="img" aria-label="Who is ahead"><div id="evalFill" class="eval-fill"></div><span id="evalNum" class="eval-num">0.0</span></div>
+      <div id="playBoard" class="board" role="grid" aria-label="Chess game"></div>
+    </div>
+    <p id="evalText" class="eval-text" aria-live="polite"></p>
     <div id="playPromo" class="promo hidden" role="dialog" aria-label="Choose a piece to promote to"></div>
     <div class="player-strip me">
       <span id="meAvatar" class="avatar small" aria-hidden="true"></span>
@@ -124,6 +128,7 @@
         <button id="playHint" class="ghost" type="button">Hint</button>
         <button id="playUndo" class="ghost" type="button">Take back</button>
       </div>
+      <button id="playReviewBtn" class="primary wide hidden" type="button">Review this game</button>
       <div class="row">
         <button id="playAgain" class="primary" type="button">Play again</button>
         <button id="playResign" class="ghost" type="button">Resign</button>
@@ -142,6 +147,38 @@
       <p class="muted">Lost: <span id="playStatLosses">0</span>. Your rating moves up when you win, and down when you lose.</p>
     </section>
   </aside>
+
+  <section id="reviewWrap" class="board-wrap hidden" aria-label="Game review">
+    <div class="board-row">
+      <div id="reviewEvalBar" class="eval-bar" role="img" aria-label="Who was ahead"><div id="reviewEvalFill" class="eval-fill"></div><span id="reviewEvalNum" class="eval-num">0.0</span></div>
+      <div id="reviewBoard" class="board" role="grid" aria-label="Reviewed position"></div>
+    </div>
+    <p id="reviewCaption" class="review-caption"></p>
+    <div class="review-nav">
+      <button id="reviewFirst" class="ghost small" type="button" aria-label="Start of the game">&laquo;</button>
+      <button id="reviewPrev" class="ghost small" type="button" aria-label="Previous move">&lsaquo;</button>
+      <span id="reviewCursor" class="review-cursor">Start</span>
+      <button id="reviewNext" class="ghost small" type="button" aria-label="Next move">&rsaquo;</button>
+      <button id="reviewLast" class="ghost small" type="button" aria-label="End of the game">&raquo;</button>
+    </div>
+  </section>
+  <section id="reviewPanel" class="card hidden">
+    <div id="reviewProgress" class="review-progress">
+      <h2>Reviewing your game</h2>
+      <p id="reviewProgressText" class="muted">Getting ready…</p>
+      <div class="bar"><div id="reviewProgressBar" class="bar-fill"></div></div>
+    </div>
+    <div id="reviewBody" class="hidden">
+      <div id="reviewSummary"></div>
+      <h3>Who was ahead</h3>
+      <div id="reviewGraph" class="chart"></div>
+      <h3>Turning points</h3>
+      <div id="reviewMoments"></div>
+      <h3>All your moves</h3>
+      <div id="reviewList" class="move-list review-list"></div>
+    </div>
+    <button id="reviewBack" class="ghost wide" type="button">Back to the game</button>
+  </section>
 </main>
 
 <main id="view-league" class="view single hidden">
@@ -238,6 +275,21 @@
   <section class="card">
     <h3>Board</h3>
     <div id="boardThemes" class="themes" role="group" aria-label="Board style"></div>
+    <h3 class="spaced">Sound</h3>
+    <label class="switch-row">
+      <span>
+        <b>Sound effects</b>
+        <small class="muted">Moves, captures, wins and puzzle bells.</small>
+      </span>
+      <input id="sfxToggle" class="switch" type="checkbox" role="switch">
+    </label>
+    <label class="switch-row">
+      <span>
+        <b>Music</b>
+        <small class="muted">Soft background music while you play.</small>
+      </span>
+      <input id="musicToggle" class="switch" type="checkbox" role="switch">
+    </label>
     <h3 class="spaced">Reminders</h3>
     <label class="switch-row">
       <span>

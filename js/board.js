@@ -38,6 +38,7 @@ export function drawBoard(root, options) {
     locked = false,
     onTargets = true,
     hint = null,
+    animate = true,
   } = options;
 
   root.innerHTML = "";
@@ -86,6 +87,53 @@ export function drawBoard(root, options) {
     }
 
     root.appendChild(cell);
+  }
+
+  // Slide the piece that just moved, but only when exactly one move was added since the last draw
+  // (not for selections, take backs or a new puzzle).
+  // A later draw (the bot starts thinking) rebuilds the squares, so a running slide is resumed where it was.
+  const length = game.history().length;
+  const previous = root._ply;
+  root._ply = length;
+  if (animate && lastMove) {
+    if (previous !== undefined && length === previous + 1) root._slide = { ply: length, move: lastMove, start: performance.now() };
+    const slide = root._slide;
+    if (slide && slide.ply === length && slide.move.from === lastMove.from && slide.move.to === lastMove.to) {
+      animateMove(root, game, lastMove, performance.now() - slide.start);
+    }
+  }
+}
+
+// About 200 to 300 ms: slow enough to follow the move, fast enough to feel smooth. Longer moves take a little longer.
+const SLIDE_BASE_MS = 210;
+const SLIDE_PER_SQUARE_MS = 20;
+
+function animateMove(root, game, move, elapsed = 0) {
+  const moving = [{ from: move.from, to: move.to }];
+  const piece = game.get(move.to);
+  if (piece && piece.type === "k" && Math.abs(FILES.indexOf(move.from[0]) - FILES.indexOf(move.to[0])) === 2) {
+    const rank = move.from[1];
+    moving.push(move.to[0] === "g" ? { from: `h${rank}`, to: `f${rank}` } : { from: `a${rank}`, to: `d${rank}` });
+  }
+  for (const { from, to } of moving) {
+    const image = root.querySelector(`[data-square="${to}"] img`);
+    const origin = root.querySelector(`[data-square="${from}"]`);
+    if (!image || !origin || !image.animate) continue;
+    const a = origin.getBoundingClientRect();
+    const b = image.parentElement.getBoundingClientRect();
+    const dx = a.left - b.left;
+    const dy = a.top - b.top;
+    const squares = Math.max(Math.abs(dx), Math.abs(dy)) / (b.width || 1);
+    const duration = Math.round(SLIDE_BASE_MS + Math.min(squares, 7) * SLIDE_PER_SQUARE_MS);
+    if (elapsed >= duration) continue;
+    image.style.zIndex = "6";
+    const slide = image.animate(
+      [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0, 0)" }],
+      { duration, delay: -elapsed, easing: "cubic-bezier(0.25, 0.8, 0.3, 1)" },
+    );
+    slide.onfinish = slide.oncancel = () => {
+      image.style.zIndex = "";
+    };
   }
 }
 

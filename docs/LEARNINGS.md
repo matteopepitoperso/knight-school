@@ -137,6 +137,30 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **A walkthrough video can be recorded headless** (Playwright `recordVideo`, then `ffmpeg` to H.264 mp4). Say in
   the notes how it was captured and which native parts it does not show.
 
+## Audio, animation, evaluation bar and game review (third round)
+
+- **Sound without files.** `js/sound.js` synthesises everything with the Web Audio API (a wooden knock plus a low
+  thud for moves, heavier for captures, bells, a win arpeggio, a soft buzz for a wrong puzzle move, a streak fanfare)
+  and a quiet generative ambient loop (slow chords and sparse bells). No licences, nothing to download, a few KB.
+  Audio only starts after a tap, so the first tap unlocks it; it stops when the app goes to the background.
+  I could not listen on this Mac in the headless browser: the sounds are checked for errors, not for taste.
+  Both are switches in Profile (sound effects, music). Haptics go through a `haptic` message to the shell.
+- **Piece animation.** The board is rebuilt on every draw, so a slide started on the new piece was wiped by the next
+  draw (the bot starts "thinking" a few ms after your move). Fix: remember the slide's start time and resume it on the
+  rebuilt squares with a negative `delay`. Timing: 210 ms plus 20 ms per square (about 250 ms for a knight, 350 ms
+  at most), ease-out, castling slides the rook too. Slow enough to follow, fast enough to feel smooth.
+- **Who is ahead.** A bar next to the board plus one plain sentence ("You are slightly ahead"). It comes from the
+  app's own alpha-beta engine (`analyze` in `js/engine.js`) in a second Web Worker, so the bot is never slowed down.
+  Not Stockfish: it is strong enough to see hung pieces, captures and mates a few moves deep. Stockfish is GPL, which
+  does not fit the App Store, so do not bundle it.
+- **Game review.** `js/review.js` analyses every position once (about 0.3 s each, with a progress bar), grades each of
+  your moves by centipawns lost (best, good, inaccuracy, mistake, blunder), shows an accuracy score, a graph of who was
+  ahead, the three biggest turning points with the recommended move and a reason (allows a mate, allows a capture,
+  misses a mate), and lets you step through the game. Games keep their moves and your colour, so History rows are
+  tappable to review older games.
+- **Rebuilding the DOM kills running animations.** Any feature that animates elements which are re-rendered needs a
+  way to resume the animation. Check with `element.getAnimations()` right after the action.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

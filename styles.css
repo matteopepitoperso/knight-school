@@ -599,7 +599,7 @@ button:focus-visible { outline: 3px solid rgba(88, 204, 2, 0.45); outline-offset
 }
 
 /* Before a game starts the play tab is only the opponent list. */
-#view-play:has(#playSetup:not(.hidden)) .board-wrap { display: none; }
+#view-play:has(#playSetup:not(.hidden)) .board-wrap:not(#reviewWrap) { display: none; }
 
 /* ---------- bot picker ---------- */
 
@@ -821,6 +821,7 @@ button:focus-visible { outline: 3px solid rgba(88, 204, 2, 0.45); outline-offset
 .swatch i { display: block; }
 
 .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.switch-row + .switch-row { margin-top: 14px; }
 .switch-row b { display: block; font-size: 15px; }
 .switch-row small { display: block; margin: 2px 0 0; font-size: 12.5px; }
 .switch {
@@ -864,6 +865,8 @@ button:focus-visible { outline: 3px solid rgba(88, 204, 2, 0.45); outline-offset
 .history-item b { display: block; font-size: 13px; }
 .history-item small { color: var(--muted); font-size: 11.5px; }
 .history-empty { padding: 8px 0; color: var(--muted); font-size: 13px; }
+.history-item[data-review] { cursor: pointer; }
+.history-item[data-review]:active { background: #e6eaef; }
 .pill { text-align: center; padding: 3px 8px; border-radius: 999px; background: #e6eaef; font-size: 11px; font-weight: 700; }
 .pill.win, .pill.solved { color: var(--accent-deep); background: var(--accent-soft); }
 .pill.loss, .pill.missed { color: var(--bad); background: #ffe9e9; }
@@ -884,3 +887,140 @@ button:focus-visible { outline: 3px solid rgba(88, 204, 2, 0.45); outline-offset
 @media (min-width: 700px) {
   .tabbar { left: 50%; right: auto; width: 520px; transform: translateX(-50%); border-radius: 22px 22px 0 0; border: 1px solid var(--line); border-bottom: 0; }
 }
+
+/* ---------- evaluation bar ---------- */
+
+.board-row { display: flex; justify-content: center; align-items: stretch; gap: 6px; }
+.board-row .board { flex: 0 0 auto; margin: 0; }
+
+.eval-bar {
+  position: relative;
+  flex: 0 0 24px;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #2b2f36;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.eval-bar.bar-white { background: #ffffff; }
+.eval-fill { width: 100%; height: 50%; background: #ffffff; transition: height 0.45s cubic-bezier(0.3, 0.8, 0.3, 1); }
+.eval-fill.fill-black { background: #2b2f36; }
+.eval-num {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3px;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #2b2f36;
+}
+.eval-fill.fill-black ~ .eval-num { color: #ffffff; }
+.eval-text { margin: 8px 2px 0; color: var(--muted); font-size: 13px; min-height: 1.3em; }
+.eval-text:empty { display: none; }
+
+/* ---------- game review ---------- */
+
+#view-play.reviewing > .board-wrap:not(#reviewWrap),
+#view-play.reviewing > aside { display: none; }
+
+.wide { width: 100%; margin-bottom: 10px; }
+.primary.wide { padding: 14px 16px; }
+
+.review-caption { margin: 10px 2px 0; font-size: 13.5px; min-height: 1.4em; }
+.review-caption:empty { display: none; }
+.review-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.review-nav .ghost { min-width: 46px; font-size: 18px; line-height: 1; padding: 9px 12px; }
+.review-cursor { flex: 1; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); }
+
+.review-progress h2 { margin: 4px 0 6px; }
+.review-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.review-head h2 { margin: 0 0 2px; font-size: 18px; }
+.review-head p { margin: 0; }
+.accuracy {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 3px solid var(--accent);
+  color: var(--accent-deep);
+  line-height: 1;
+}
+.accuracy b { font-size: 28px; }
+.accuracy small { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; margin-top: -10px; }
+
+.grade-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 16px; }
+.grade-row .grade-chip { flex-direction: column; gap: 2px; padding: 8px 2px; text-align: center; font-size: 10px; }
+.grade-row .grade-chip b { font-size: 17px; }
+.grade-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--panel-2);
+  color: var(--muted);
+}
+.grade-chip.best { background: #e3f8d0; color: #3d8f00; }
+.grade-chip.good { background: #eef8e6; color: #5a9a28; }
+.grade-chip.inaccuracy { background: #fff3d6; color: #a97400; }
+.grade-chip.mistake { background: #ffe5cc; color: #c25f00; }
+.grade-chip.blunder { background: #ffdede; color: #d62d2d; }
+.grade-row .grade-chip { border-radius: 14px; }
+
+.moment { padding: 12px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel-2); }
+.moment-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.moment p { margin: 4px 0; font-size: 13.5px; }
+.moment .better { color: var(--accent-deep); }
+.moment button { margin-top: 6px; }
+
+.review-list .move-row { grid-template-columns: 28px 1fr 1fr; }
+.review-list .mv {
+  text-align: left;
+  padding: 3px 8px;
+  margin: 1px 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.review-list .mv.inaccuracy { background: #fff3d6; }
+.review-list .mv.mistake { background: #ffe5cc; }
+.review-list .mv.blunder { background: #ffdede; }
+.review-list .mv.current { box-shadow: inset 0 0 0 2px var(--blue); }
+
+/* ---------- celebrations ---------- */
+
+.confetti { position: fixed; inset: 0; z-index: 200; pointer-events: none; overflow: hidden; }
+.confetti i { position: absolute; top: 0; border-radius: 2px; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--safe-top) + 64px);
+  z-index: 210;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: #2b2f36;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  transform: translate(-50%, -14px) scale(0.95);
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.toast svg { width: 20px; height: 20px; fill: #ff9d1c; }
