@@ -1,4 +1,5 @@
 // Knight School for iOS: a small native shell that shows the web app.
+import AuthenticationServices
 import SwiftUI
 import WebKit
 
@@ -40,7 +41,13 @@ struct WebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
+        // The page asks for Sign in with Apple through the "apple" message handler.
+        config.userContentController.add(context.coordinator, name: "apple")
+        let boot = "window.__appleUser = \(AppleAccount.json(AppleAccount.load()));"
+        config.userContentController.addUserScript(
+            WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let view = WKWebView(frame: .zero, configuration: config)
+        context.coordinator.webView = view
         view.navigationDelegate = context.coordinator
         view.isOpaque = false
         view.backgroundColor = .clear
@@ -50,13 +57,63 @@ struct WebView: UIViewRepresentable {
 
     func updateUIView(_ view: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler,
+        ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
         private let loading: Binding<Bool>
+        weak var webView: WKWebView?
 
         init(loading: Binding<Bool>) { self.loading = loading }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             loading.wrappedValue = false
+            // Sign out if the user revoked Sign in with Apple for this app in Settings.
+            guard let account = AppleAccount.load() else { return }
+            Task { @MainActor in
+                if await AppleAccount.stillAuthorized(account) == false {
+                    AppleAccount.clear()
+                    push(nil)
+                }
+            }
+        }
+
+        // MARK: Sign in with Apple
+
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            switch message.body as? String {
+            case "signIn":
+                let request = ASAuthorizationAppleIDProvider().createRequest()
+                request.requestedScopes = [.fullName, .email]
+                let auth = ASAuthorizationController(authorizationRequests: [request])
+                auth.delegate = self
+                auth.presentationContextProvider = self
+                auth.performRequests()
+            case "signOut":
+                AppleAccount.clear()
+                push(nil)
+            default:
+                break
+            }
+        }
+
+        func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
+            guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential else { return }
+            let account = AppleAccount.from(credential)
+            account.save()
+            push(account)
+        }
+
+        func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+            // A cancelled sheet is not an error. Tell the page about real failures.
+            if (error as? ASAuthorizationError)?.code == .canceled { return }
+            webView?.evaluateJavaScript("window.onAppleError && window.onAppleError()")
+        }
+
+        func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+            webView?.window ?? ASPresentationAnchor()
+        }
+
+        private func push(_ account: AppleAccount?) {
+            webView?.evaluateJavaScript("window.onAppleUser && window.onAppleUser(\(AppleAccount.json(account)))")
         }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {

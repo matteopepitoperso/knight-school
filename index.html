@@ -181,12 +181,14 @@
 
     <div id="signInBox" class="signin-box">
       <p>Sign in to keep your profile, ratings and history on every device.</p>
-      <a class="primary linkbtn" href="/auth/freebuff/signin?returnTo=/">Sign in with Freebuff</a>
+      <button id="appleSignIn" class="apple-btn hidden" type="button"> Sign in with Apple</button>
+      <p id="appleError" class="muted hidden">Sign in with Apple did not complete. Try again.</p>
+      <a id="freebuffSignIn" class="primary linkbtn" href="/auth/freebuff/signin?returnTo=/">Sign in with Freebuff</a>
     </div>
 
     <div id="accountBox" class="hidden">
       <p id="syncNote" class="muted">Profile and history saved to your account.</p>
-      <form method="post" action="/auth/freebuff/signout">
+      <form id="signOutForm" method="post" action="/auth/freebuff/signout">
         <button class="ghost" type="submit">Sign out</button>
       </form>
     </div>

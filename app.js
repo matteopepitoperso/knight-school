@@ -184,8 +184,28 @@ async function boot() {
     }
     setCloudPush(pushCloud);
   }
-  profileView.setUser(user);
+  profileView.setUser(user || appleUser(window.__appleUser));
   updateAll();
+}
+
+// Sign in with Apple. Only the iOS app offers it: the shell exposes the "apple" message handler.
+const appleBridge = window.webkit?.messageHandlers?.apple;
+const appleUser = (account) => (account ? { ...account, apple: true } : null);
+
+if (appleBridge) {
+  $("freebuffSignIn").classList.add("hidden");
+  $("appleSignIn").classList.remove("hidden");
+  $("appleSignIn").addEventListener("click", () => {
+    $("appleError").classList.add("hidden");
+    appleBridge.postMessage("signIn");
+  });
+  $("signOutForm").addEventListener("submit", (event) => {
+    if (!profileView.getUser()?.apple) return;
+    event.preventDefault();
+    appleBridge.postMessage("signOut");
+  });
+  window.onAppleUser = (account) => profileView.setUser(appleUser(account));
+  window.onAppleError = () => $("appleError").classList.remove("hidden");
 }
 
 // Read-only view of the app state, handy in the browser console.

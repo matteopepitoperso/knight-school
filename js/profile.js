@@ -94,7 +94,7 @@ export function createProfileView(ui) {
 
     ui.name.textContent = displayName;
     ui.email.textContent = user
-      ? user.email || "Signed in with Freebuff"
+      ? user.email || (user.apple ? "Signed in with Apple" : "Signed in with Freebuff")
       : "Your progress is saved in this browser only.";
 
     if (user) {
@@ -109,7 +109,9 @@ export function createProfileView(ui) {
       }
       ui.signInBox.classList.add("hidden");
       ui.accountBox.classList.remove("hidden");
-      ui.syncNote.textContent = `Signed in · profile and history saved to your account · league ${DIVISIONS[Math.min(DIVISIONS.length - 1, state.league.division || 0)].name}`;
+      ui.syncNote.textContent = user.apple
+        ? `Signed in with Apple · progress is saved on this device · league ${DIVISIONS[Math.min(DIVISIONS.length - 1, state.league.division || 0)].name}`
+        : `Signed in · profile and history saved to your account · league ${DIVISIONS[Math.min(DIVISIONS.length - 1, state.league.division || 0)].name}`;
     } else {
       ui.avatar.textContent = "🧑";
       ui.signInBox.classList.remove("hidden");
