@@ -38,6 +38,7 @@ export function drawBoard(root, options) {
     locked = false,
     onTargets = true,
     hint = null,
+    marks = null, // lessons: { squares: [{ sq, color }], arrows: [{ from, to, color }] }
     animate = true,
   } = options;
 
@@ -61,6 +62,10 @@ export function drawBoard(root, options) {
     if (onTargets && targets.has(square)) cell.classList.add(piece ? "cap" : "dot");
     if (hint && hint.from === square) cell.classList.add("hint-from");
     if (hint && hint.to === square) cell.classList.add("hint-to");
+    if (marks && marks.squares) {
+      const mark = marks.squares.find((entry) => entry.sq === square);
+      if (mark) cell.classList.add("mk", `mk-${mark.color || "gold"}`);
+    }
 
     if (piece) {
       const img = document.createElement("img");
@@ -88,6 +93,8 @@ export function drawBoard(root, options) {
 
     root.appendChild(cell);
   }
+
+  if (marks && marks.arrows && marks.arrows.length) root.appendChild(arrowLayer(marks.arrows, orientation));
 
   // Slide the piece that just moved, but only when exactly one move was added since the last draw
   // (not for selections, take backs or a new puzzle).
@@ -202,4 +209,46 @@ export function materialBalance(game) {
     score += (piece.color === "w" ? 1 : -1) * values[piece.type];
   }
   return score;
+}
+
+const ARROW_COLORS = { gold: "#f2b441", green: "#35d3b0", red: "#ff5d6c", blue: "#5b8cff" };
+
+// Arrows drawn over the board for lessons. Coordinates are in squares, so the layer scales with the board.
+function arrowLayer(arrows, orientation) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 8 8");
+  svg.setAttribute("class", "board-arrows");
+  svg.setAttribute("aria-hidden", "true");
+  const center = (square) => {
+    const file = FILES.indexOf(square[0]);
+    const rank = Number(square[1]) - 1;
+    return orientation === "w" ? [file + 0.5, 7 - rank + 0.5] : [7 - file + 0.5, rank + 0.5];
+  };
+  for (const arrow of arrows) {
+    const color = ARROW_COLORS[arrow.color || "gold"] || ARROW_COLORS.gold;
+    const [x1, y1] = center(arrow.from);
+    const [x2, y2] = center(arrow.to);
+    const length = Math.hypot(x2 - x1, y2 - y1) || 1;
+    const ux = (x2 - x1) / length;
+    const uy = (y2 - y1) / length;
+    const head = 0.42;
+    const bx = x2 - ux * head;
+    const by = y2 - uy * head;
+    const line = document.createElementNS(ns, "line");
+    line.setAttribute("x1", x1 + ux * 0.12);
+    line.setAttribute("y1", y1 + uy * 0.12);
+    line.setAttribute("x2", bx);
+    line.setAttribute("y2", by);
+    line.setAttribute("stroke", color);
+    line.setAttribute("stroke-width", "0.17");
+    line.setAttribute("stroke-linecap", "round");
+    line.setAttribute("opacity", "0.9");
+    const tip = document.createElementNS(ns, "polygon");
+    tip.setAttribute("points", `${x2},${y2} ${bx - uy * 0.26},${by + ux * 0.26} ${bx + uy * 0.26},${by - ux * 0.26}`);
+    tip.setAttribute("fill", color);
+    tip.setAttribute("opacity", "0.9");
+    svg.append(line, tip);
+  }
+  return svg;
 }
