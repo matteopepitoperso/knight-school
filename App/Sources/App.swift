@@ -1,8 +1,9 @@
 // Knight School for iOS: a small native shell that shows the web app.
+import AuthenticationServices
 import SwiftUI
 import WebKit
 
-private let fallbackURL = URL(string: "https://knight-school-lln15x-preview.freebuff.site/")!
+private let fallbackURL = URL(string: "https://matteomajnoni.com/knightschool/play/")!
 
 @main
 struct KnightSchool: App {
@@ -40,7 +41,14 @@ struct WebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
+        // The page asks for Sign in with Apple through the "apple" message handler.
+        config.userContentController.add(context.coordinator, name: "apple")
+        config.userContentController.addScriptMessageHandler(context.coordinator.cloud, contentWorld: .page, name: "cloud")
+        let boot = "window.__appleUser = \(AppleAccount.json(AppleAccount.load()));"
+        config.userContentController.addUserScript(
+            WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let view = WKWebView(frame: .zero, configuration: config)
+        context.coordinator.webView = view
         view.navigationDelegate = context.coordinator
         view.isOpaque = false
         view.backgroundColor = .clear
@@ -50,13 +58,80 @@ struct WebView: UIViewRepresentable {
 
     func updateUIView(_ view: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler,
+        ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
         private let loading: Binding<Bool>
+        weak var webView: WKWebView?
+        let cloud = CloudBridge()
 
-        init(loading: Binding<Bool>) { self.loading = loading }
+        init(loading: Binding<Bool>) {
+            self.loading = loading
+            super.init()
+            cloud.onExternalChange = { [weak self] in
+                self?.webView?.evaluateJavaScript("window.onCloudChange && window.onCloudChange()")
+            }
+        }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             loading.wrappedValue = false
+            // Sign out if the user revoked Sign in with Apple for this app in Settings.
+            guard let account = AppleAccount.load() else { return }
+            Task { @MainActor in
+                if await AppleAccount.stillAuthorized(account) == false {
+                    AppleAccount.clear()
+                    push(nil)
+                }
+            }
+        }
+
+        // MARK: Sign in with Apple
+
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            switch message.body as? String {
+            case "signIn":
+                let request = ASAuthorizationAppleIDProvider().createRequest()
+                request.requestedScopes = [.fullName, .email]
+                let auth = ASAuthorizationController(authorizationRequests: [request])
+                auth.delegate = self
+                auth.presentationContextProvider = self
+                auth.performRequests()
+            case "signOut":
+                AppleAccount.clear()
+                push(nil)
+            case "deleteAccount":
+                if let account = AppleAccount.load() { cloud.deleteAll(userID: account.userID) }
+                AppleAccount.clear()
+                push(nil)
+            default:
+                break
+            }
+        }
+
+        func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
+            guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential else { return }
+            var account = AppleAccount.from(credential)
+            // Apple sends name and email only once: reuse what another device saved in iCloud.
+            if let saved = cloud.savedAccount(userID: account.userID) {
+                if account.name.isEmpty { account.name = saved.name }
+                if account.email.isEmpty { account.email = saved.email }
+            }
+            account.save()
+            cloud.saveAccount(account)
+            push(account)
+        }
+
+        func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+            // A cancelled sheet is not an error. Tell the page about real failures.
+            if (error as? ASAuthorizationError)?.code == .canceled { return }
+            webView?.evaluateJavaScript("window.onAppleError && window.onAppleError()")
+        }
+
+        func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+            webView?.window ?? ASPresentationAnchor()
+        }
+
+        private func push(_ account: AppleAccount?) {
+            webView?.evaluateJavaScript("window.onAppleUser && window.onAppleUser(\(AppleAccount.json(account)))")
         }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
@@ -65,6 +140,15 @@ struct WebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             loading.wrappedValue = false
+            // No connection: show a message with a retry link instead of a blank page.
+            let retry = Bundle.main.object(forInfoDictionaryKey: "AppURL") as? String ?? fallbackURL.absoluteString
+            let page = """
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <body style="font-family:-apple-system;text-align:center;padding:30vh 24px 0;color:#223;background:#f7fafa">
+            <h2>You are offline</h2><p>Knight School needs a connection to load.</p>
+            <p><a href="\(retry)" style="font-size:20px">Try again</a></p></body>
+            """
+            webView.loadHTMLString(page, baseURL: nil)
         }
     }
 }

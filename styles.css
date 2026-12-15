@@ -628,6 +628,7 @@ button:focus-visible { outline: 3px solid rgba(88, 204, 2, 0.45); outline-offset
 
 .signin-box { padding: 12px; border: 2px dashed var(--line); border-radius: 16px; }
 .signin-box p { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; }
+.apple-btn { width: 100%; height: 48px; border: 0; border-radius: 14px; background: #000; color: #fff; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
 .linkbtn { display: inline-block; text-decoration: none; border-radius: 14px; }
 
 .history { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
