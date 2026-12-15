@@ -1,5 +1,5 @@
 1. SCREEN RECORDING
-A screen recording captured on an iPhone running the latest iOS is attached (about 1 minute, build 12). The device was
+A screen recording captured on an iPhone running the latest iOS is attached (about 1 minute, made on the previous build). This build adds a Learn tab (the Academy, see section 3), which the recording does not show; everything else shown is unchanged. The device was
 already signed in with Apple when recording started, so the sign-in itself is not shown; it is the first screen of the
 app ("Sign in with Apple" or "Continue without an account") and is visible again at the end of the recording. The
 recording shows: a puzzle, including a wrong move that is played out with the opponent's reply followed by a hint;
