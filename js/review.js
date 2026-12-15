@@ -206,13 +206,13 @@ export function createReview(ui) {
     const area = `${line} L${x(n)} ${H / 2} L${x(0)} ${H / 2} Z`;
     const dots = data.entries
       .filter((entry) => entry.yours && (entry.grade.id === "mistake" || entry.grade.id === "blunder"))
-      .map((entry) => `<circle cx="${x(entry.ply + 1)}" cy="${y(pov[entry.ply + 1])}" r="4.5" fill="#ff4b4b" stroke="#fff" stroke-width="1.5"/>`)
+      .map((entry) => `<circle cx="${x(entry.ply + 1)}" cy="${y(pov[entry.ply + 1])}" r="4.5" fill="#ff4b4b" stroke="#172033" stroke-width="2"/>`)
       .join("");
     ui.graph.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Who was ahead during the game">
-        <line x1="8" x2="${W - 8}" y1="${H / 2}" y2="${H / 2}" stroke="#d5dbe2" stroke-dasharray="3 4"/>
-        <path d="${area}" fill="rgba(88,204,2,0.18)"/>
-        <path d="${line}" fill="none" stroke="#46a302" stroke-width="2.5" stroke-linejoin="round"/>
+        <line x1="8" x2="${W - 8}" y1="${H / 2}" y2="${H / 2}" stroke="rgba(255,255,255,0.12)" stroke-dasharray="3 5"/>
+        <path d="${area}" fill="rgba(53,211,176,0.16)"/>
+        <path d="${line}" fill="none" stroke="#35d3b0" stroke-width="2.5" stroke-linejoin="round"/>
         ${dots}
         <line id="graphCursor" x1="${x(cur)}" x2="${x(cur)}" y1="4" y2="${H - 4}" stroke="#4f8cff" stroke-width="2"/>
         <text x="10" y="14" font-size="10" fill="#8a94a0">You ahead</text>

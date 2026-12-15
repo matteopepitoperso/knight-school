@@ -179,8 +179,8 @@ export function createPuzzlesView(ui) {
       checkSquare: game.inCheck() ? findKing(game, game.turn()) : null,
       locked: !current || current.done || busy,
     });
-    ui.turn.textContent = current && !current.done
-      ? `${colorName(current.solver)} to move`
+    ui.turn.innerHTML = current && !current.done
+      ? `<i class="side-dot ${current.solver}"></i>${colorName(current.solver)} to move`
       : "Puzzle finished";
   }
 

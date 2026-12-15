@@ -180,6 +180,8 @@ export function createLeagueView(ui, hooks) {
     const position = rows.findIndex((row) => row.id === 0) + 1;
 
     ui.division.textContent = `${division.name} League`;
+    document.getElementById("leagueCrest").className = `crest big tier-${division.name.toLowerCase()}`;
+    document.getElementById("leagueLetter").textContent = division.name[0];
     ui.blurb.textContent = division.blurb;
     ui.seasonLine.textContent = `Season ${league.season || 1} · Round ${Math.min(league.round, ROUNDS.length)} of ${ROUNDS.length}`;
 
@@ -203,12 +205,12 @@ export function createLeagueView(ui, hooks) {
     if (seasonOver) {
       const top = position <= 2;
       const down = position >= 5;
-      ui.status.className = "league-status " + (top ? "good" : down ? "bad" : "warn");
+      ui.status.className = "versus done " + (top ? "good" : down ? "bad" : "warn");
       ui.status.innerHTML = top
-        ? `<b>Season over. You finished ${position}${position === 1 ? "st" : position === 2 ? "nd" : "th"}.</b> You move up to ${DIVISIONS[Math.min(DIVISIONS.length - 1, (league.division || 0) + 1)].name}.`
+        ? `<b>Season over. You finished ${position}${position === 1 ? "st" : position === 2 ? "nd" : "th"}.</b><span>You move up to ${DIVISIONS[Math.min(DIVISIONS.length - 1, (league.division || 0) + 1)].name}.</span>`
         : down
-          ? `<b>Season over. You finished ${position}th.</b> You drop to ${DIVISIONS[Math.max(0, (league.division || 0) - 1)].name}.`
-          : `<b>Season over. You finished ${position}th.</b> You stay in ${division.name}.`;
+          ? `<b>Season over. You finished ${position}th.</b><span>You drop to ${DIVISIONS[Math.max(0, (league.division || 0) - 1)].name}.</span>`
+          : `<b>Season over. You finished ${position}th.</b><span>You stay in ${division.name}.</span>`;
       ui.playBtn.classList.add("hidden");
       ui.nextSeasonBtn.classList.remove("hidden");
       return;
@@ -219,8 +221,14 @@ export function createLeagueView(ui, hooks) {
     const bot = division.bots[opponentId - 1];
     const botLevel = levelForRating(bot.rating);
 
-    ui.status.className = "league-status";
-    ui.status.innerHTML = `<b>${faceImg(bot.name)} Next: ${bot.name} (${trueRating(bot)})</b><span>${botLevel.engine === "stockfish" ? `Plays at ${botLevel.rating}` : `Level ${botLevel.id} bot`}. Win to move up the table.</span>`;
+    // Face to face: you on the left, the next opponent on the right.
+    const mine = state.play.rating;
+    const theirs = trueRating(bot);
+    ui.status.className = "versus";
+    ui.status.innerHTML = `
+      <div class="side"><span class="avatar big">${faceImg("you")}</span><b>You</b><small>${mine}</small></div>
+      <div class="vs"><b>VS</b><small>Round ${league.round + 1} of ${ROUNDS.length}</small></div>
+      <div class="side"><span class="avatar big">${faceImg(bot.name)}</span><b>${bot.name}</b><small>${botLevel.engine === "stockfish" ? theirs : `~${theirs}`}</small></div>`;
     ui.playBtn.classList.remove("hidden");
     ui.playBtn.textContent = `Play round ${league.round + 1}`;
     ui.nextSeasonBtn.classList.add("hidden");
