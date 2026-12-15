@@ -1,8 +1,11 @@
 1. SCREEN RECORDING
-A screen recording of the app is attached. It shows the puzzle screen, a game against a bot with the evaluation bar,
-the game review, the league table, and the Profile tab with the daily streak, rating chart, board styles, sound and
-reminder switches. The native parts (the Sign in with Apple sheet, iCloud sync, sign out, "Delete account and data"
-and the notification permission prompt) are system UI; they are in the Profile tab on a device signed in to an Apple ID.
+A screen recording captured on an iPhone running the latest iOS is attached (about 1 minute, build 12). The device was
+already signed in with Apple when recording started, so the sign-in itself is not shown; it is the first screen of the
+app ("Sign in with Apple" or "Continue without an account") and is visible again at the end of the recording. The
+recording shows: a puzzle, including a wrong move that is played out with the opponent's reply followed by a hint;
+the new-game sheet (colour, clock, hints) and a game against the adaptive coach with the evaluation bar; the league
+table; the Profile tab with the daily streak, rating chart and settings; and finally "Delete account and data", which
+returns the app to the first screen.
 
 2. PURPOSE AND AUDIENCE
 Knight School is a chess trainer for people who know the rules and want to improve. The user solves tactics puzzles
