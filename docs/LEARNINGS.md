@@ -261,6 +261,21 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **Name is editable in place.** Tap the name on Profile, type, Enter. A name you set beats the Apple or sign-in
   name. Capped at 20 characters.
 
+## Replacing the build in review (ninth round)
+
+- **Swap without the release script.** `asc_release.mjs` needs the review contact in env vars and resets content
+  rights. To swap a build on a version that is waiting: PATCH the review submission `canceled: true`, wait until
+  the version is `DEVELOPER_REJECTED` (about 20 s), PATCH `/relationships/build`, run `asc_screenshots.mjs`,
+  delete the old review attachment (Apple keeps one) and run `asc_review.mjs <ver> <notes> <mp4>`, then
+  `asc_submit.mjs <ver>`. Contact details and content rights stay as they were.
+- **Screenshots from headless Chrome.** A 440x956 viewport at device scale 3 gives exactly 1320x2868 (the 6.9"
+  slot). Dismiss tip cards and wait out toasts and confetti before each shot; browser-only buttons (a web sign-in)
+  must not appear, scroll past them.
+- **The owner's phone recording**: 1126x2436 HEVC, 79 MB, compressed to 3 MB with
+  `ffmpeg -vf scale=720:-2 -c:v libx264 -crf 27 -c:a aac -b:a 96k -movflags +faststart`. Check a contact sheet
+  (`fps=1/5,tile`) for personal details first. Say in the notes if it starts already signed in.
+- **macOS file names** can contain a narrow no-break space before AM/PM; find the file with `ls | grep`.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.
