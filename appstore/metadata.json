@@ -1,7 +1,7 @@
 {
   "_comment": "App Store listing for Knight School. Apply with: node tools/asc_metadata.mjs [--dry-run]. Limits: name 30, subtitle 30, keywords 100, promotionalText 170, description 4000.",
   "en-US": {
-    "name": "Knight School: Learn Chess",
+    "name": "Knight School Chess Academy",
     "subtitle": "Free chess lessons & puzzles",
     "keywords": "tactics,opening,endgame,checkmate,trainer,coach,course,beginner,improve,bots,stockfish,offline,study",
     "promotionalText": "A free chess school: 190+ lessons, 2,000+ puzzles and 12 opponents up to Stockfish. Works offline. No ads, no paywall, no energy limits.",
@@ -11,7 +11,7 @@
     "privacyPolicyUrl": "https://matteomajnoni.com/knightschool/privacy"
   },
   "fr-FR": {
-    "name": "Knight School : cours d'échecs",
+    "name": "Knight School Académie échecs",
     "subtitle": "Leçons et puzzles gratuits",
     "keywords": "tactique,ouverture,finale,mat,entraînement,coach,débutant,progresser,étude,stockfish,offline",
     "promotionalText": "Une école d'échecs gratuite : plus de 190 leçons, 2 000 puzzles et 12 adversaires jusqu'à Stockfish. Fonctionne hors ligne. Sans pub ni paywall.",
