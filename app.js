@@ -2,10 +2,13 @@
 
 import { createPuzzlesView } from "./js/puzzles.js";
 import { createPlayView } from "./js/play.js";
+import { createReview } from "./js/review.js";
 import { createLeagueView, DIVISIONS } from "./js/league.js";
 import { createProfileView, fetchSession, pullCloud, pushCloud } from "./js/profile.js";
 import { currentStreak, defaultState, getState, loadState, replaceState, saveState, setCloudPush, subscribe, todayKey } from "./js/store.js";
 import { applyBoardTheme, DEFAULT_BOARD } from "./js/themes.js";
+import { setMusic, setSfx, sound, unlockAudio } from "./js/sound.js";
+import { confetti, toast } from "./js/fx.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -35,6 +38,33 @@ const puzzleView = createPuzzlesView({
   today: $("todayValue"),
 });
 
+const review = createReview({
+  root: $("view-play"),
+  wrap: $("reviewWrap"),
+  panel: $("reviewPanel"),
+  body: $("reviewBody"),
+  progress: $("reviewProgress"),
+  progressText: $("reviewProgressText"),
+  progressBar: $("reviewProgressBar"),
+  board: $("reviewBoard"),
+  evalBar: $("reviewEvalBar"),
+  evalFill: $("reviewEvalFill"),
+  evalNum: $("reviewEvalNum"),
+  caption: $("reviewCaption"),
+  cursor: $("reviewCursor"),
+  first: $("reviewFirst"),
+  prev: $("reviewPrev"),
+  next: $("reviewNext"),
+  last: $("reviewLast"),
+  back: $("reviewBack"),
+  summary: $("reviewSummary"),
+  moments: $("reviewMoments"),
+  list: $("reviewList"),
+  graph: $("reviewGraph"),
+  onClose: () => fitBoards(),
+  onShow: () => fitBoards(),
+});
+
 const playView = createPlayView({
   board: $("playBoard"),
   promo: $("playPromo"),
@@ -62,6 +92,12 @@ const playView = createPlayView({
   meClock: $("meClock"),
   meMaterial: $("meMaterial"),
   result: $("playResult"),
+  evalBar: $("evalBar"),
+  evalFill: $("evalFill"),
+  evalNum: $("evalNum"),
+  evalText: $("evalText"),
+  reviewBtn: $("playReviewBtn"),
+  onReview: (game) => review.open(game),
 });
 
 const leagueView = createLeagueView(
@@ -84,6 +120,10 @@ const leagueView = createLeagueView(
 );
 
 const profileView = createProfileView({
+  onReview: (game) => {
+    setView("play");
+    review.open(game);
+  },
   avatar: $("profileAvatar"),
   name: $("profileName"),
   email: $("profileEmail"),
@@ -123,7 +163,8 @@ function fitBoards() {
   for (const wrap of document.querySelectorAll(".board-wrap")) {
     const board = wrap.querySelector(".board");
     const style = getComputedStyle(wrap);
-    const inner = wrap.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const bar = wrap.querySelector(".eval-bar") ? 30 : 0; // the evaluation bar and its gap
+    const inner = wrap.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - bar;
     if (inner > 0) board.style.width = `${Math.floor(inner / 8) * 8}px`;
   }
 }
@@ -132,7 +173,10 @@ window.addEventListener("resize", fitBoards);
 new ResizeObserver(fitBoards).observe(document.body);
 
 for (const tab of document.querySelectorAll(".tab")) {
-  tab.addEventListener("click", () => setView(tab.dataset.view));
+  tab.addEventListener("click", () => {
+    sound.tap();
+    setView(tab.dataset.view);
+  });
 }
 
 $("accountBtn").addEventListener("click", () => setView("profile"));
@@ -179,6 +223,8 @@ subscribe(updateAll);
 async function boot() {
   loadState();
   applyBoardTheme(getState().profile.board || DEFAULT_BOARD);
+  applySound();
+  celebrateStreak(); // sets the baseline before anything is played
   updateAll();
   setView(location.hash.replace("#", "") || "puzzles");
 
@@ -279,6 +325,61 @@ if (appleBridge) {
     $("welcomeError").classList.remove("hidden");
   };
 }
+
+/* ---------- sound and celebrations ---------- */
+
+function applySound() {
+  const profile = getState().profile;
+  setSfx(profile.sfx !== false);
+  setMusic(profile.music !== false);
+}
+
+// Browsers only start audio after a tap: the first one unlocks it.
+const UNLOCK_EVENTS = ["pointerdown", "touchend", "click"];
+function unlockOnce() {
+  unlockAudio();
+  for (const name of UNLOCK_EVENTS) window.removeEventListener(name, unlockOnce, true);
+}
+for (const name of UNLOCK_EVENTS) window.addEventListener(name, unlockOnce, true);
+
+for (const [id, key] of [["sfxToggle", "sfx"], ["musicToggle", "music"]]) {
+  $(id).addEventListener("change", (event) => {
+    getState().profile[key] = event.target.checked;
+    saveState();
+    unlockAudio();
+    applySound();
+    if (key === "sfx" && event.target.checked) sound.tap();
+  });
+}
+
+// The day's first activity raises the streak: a short fanfare after the game or puzzle sound.
+const FLAME_PATH = "M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z";
+let seenStreak = null;
+let seenActivity = null;
+
+function celebrateStreak() {
+  const state = getState();
+  const streak = currentStreak(state);
+  const activity = state.history[0]?.id || null;
+  if (seenStreak === null) {
+    seenStreak = streak;
+    seenActivity = activity;
+    return;
+  }
+  const justPlayed = activity !== seenActivity;
+  const raised = state.daily.last === todayKey() && streak > seenStreak;
+  seenStreak = streak;
+  seenActivity = activity;
+  if (!justPlayed || !raised) return;
+  setTimeout(() => {
+    sound.streak();
+    confetti({ count: 90, duration: 2200 });
+    toast(`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FLAME_PATH}"/></svg>${streak}-day streak!`);
+    window.webkit?.messageHandlers?.haptic?.postMessage("success");
+  }, 1400);
+}
+
+subscribe(celebrateStreak);
 
 // Daily reminder. The iOS app schedules a local notification (no server). The permission prompt appears
 // after your first puzzle or game, or when you switch the reminder on, never at launch.

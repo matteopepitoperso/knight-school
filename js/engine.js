@@ -365,3 +365,35 @@ export function bestMoveFor(fen) {
   if (!move) return null;
   return { san: move.san, from: move.from, to: move.to, promotion: move.promotion };
 }
+
+// Evaluate a position without any randomness. `score` is in centipawns from White's point of view,
+// `best` is the engine's preferred move, `mate` is set when a forced mate is found (positive: White mates).
+export function analyze(fen, options = {}) {
+  const game = new Chess(fen);
+  const moves = game.moves({ verbose: true });
+  if (!moves.length) {
+    const mated = game.isCheckmate();
+    return { score: mated ? (game.turn() === "w" ? -MATE : MATE) : 0, best: null, mate: null, over: true };
+  }
+  const ctx = { deadline: Date.now() + (options.budget ?? 350), nodes: 0, stop: false, qdepth: options.qdepth ?? 4 };
+  let scored = orderMoves(moves).map((move) => ({ move, score: 0 }));
+  for (let depth = 1; depth <= (options.depth ?? 4); depth++) {
+    const result = searchRoot(game, depth, ctx, scored[0]?.move, 0);
+    if (result.scored.length) scored = result.scored;
+    if (!result.complete) break;
+  }
+  const top = scored[0];
+  const white = game.turn() === "w" ? top.score : -top.score;
+  let mate = null;
+  if (Math.abs(top.score) > MATE - 200) {
+    const plies = MATE - Math.abs(top.score);
+    const moves = Math.max(1, Math.ceil(plies / 2));
+    mate = (white > 0 ? 1 : -1) * moves;
+  }
+  return {
+    score: Math.max(-MATE, Math.min(MATE, white)),
+    best: { san: top.move.san, from: top.move.from, to: top.move.to, promotion: top.move.promotion },
+    mate,
+    over: false,
+  };
+}

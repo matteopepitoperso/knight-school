@@ -222,6 +222,13 @@ export function createProfileView(ui) {
     render();
   });
 
+  ui.historyList.addEventListener("click", (event) => {
+    const row = event.target.closest("[data-review]");
+    const item = row ? getState().history[Number(row.dataset.review)] : null;
+    if (!item || !ui.onReview) return;
+    ui.onReview({ moves: item.moves.split(" "), color: item.color, opponent: item.opponent || "Opponent", result: item.result });
+  });
+
   function setUser(next) {
     user = next;
     render();
@@ -278,6 +285,8 @@ export function createProfileView(ui) {
       });
     }
     $("remindToggle").checked = state.profile.remind !== false;
+    $("sfxToggle").checked = state.profile.sfx !== false;
+    $("musicToggle").checked = state.profile.music !== false;
 
     ui.historyList.innerHTML = "";
     if (!state.history.length) {
@@ -292,11 +301,14 @@ export function createProfileView(ui) {
       const row = document.createElement("li");
       row.className = "history-item";
       const delta = (item.ratingAfter ?? 0) - (item.ratingBefore ?? 0);
+      // Games played from now on keep their moves and your colour, so they can be reviewed.
+      const reviewable = item.kind !== "puzzle" && item.color && item.moves && item.plies >= 4;
+      if (reviewable) row.dataset.review = String(state.history.indexOf(item));
       row.innerHTML = `
         <span class="pill ${item.result}">${RESULT_LABEL[item.result] || item.result}</span>
         <span class="history-text">
           <b>${KIND_LABEL[item.kind] || "Game"} · ${item.opponent || "bot"}</b>
-          <small>${timeAgo(item.at)}${item.reason ? " · " + item.reason : ""}</small>
+          <small>${timeAgo(item.at)}${item.reason ? " · " + item.reason : ""}${reviewable ? " · tap to review" : ""}</small>
         </span>
         <span class="history-delta ${delta >= 0 ? "up" : "down"}">${delta >= 0 ? "+" : ""}${delta || 0}</span>
       `;
