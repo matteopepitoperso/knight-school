@@ -209,6 +209,25 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   App Store would break the licence's source offer (it must stay available for at least three years after the last
   distribution), and forks already made stay public. To close it later: ship a version without Stockfish first.
 
+## Game rules and first-run tips (sixth round)
+
+- **The owner asked: is it understandable, and can I set the rules?** Honest audit: nothing explained puzzles or
+  the league, tapping a bot started a game at once, the colour was random, "clocks" only counted up, and hints
+  were always on.
+- **New game sheet.** Tapping an opponent opens a bottom sheet: colour (white, random, black), clock (no clock,
+  bullet 1+0 and 2+1, blitz 3+2 and 5+0, rapid 10+0 and 15+10) and help (hints and take backs, the evaluation
+  bar). It remembers the last choice in `profile.game`. League games keep fixed rules.
+- **A real clock.** Countdown per side, increment added after each move, tenths of a second under ten seconds,
+  red when low, the side to move outlined. A flag fall ends the game. The bot thinks for about 1/30 of its remaining
+  time, so a one-minute game stays fast (own engine: `budget`; Stockfish: `movetime`).
+  Test it by making `performance.now` run 40 times faster in the page, not by waiting a minute.
+- **Rated or casual.** Using a hint or a take back marks the game casual: it counts in the record, not the rating.
+  The sheet says so, and the player strip shows "casual".
+- **Tips.** A short card on Puzzles, Play and League the first time, dismissed with "Got it" (`profile.tips`),
+  brought back from Profile.
+- **Hidden help really hides.** With help off the hint and take back buttons are removed, and with the evaluation bar
+  off the board takes the full width (the width helper ignores hidden bars).
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.
