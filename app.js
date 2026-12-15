@@ -2,6 +2,7 @@
 
 import { createPuzzlesView } from "./js/puzzles.js";
 import { createPlayView } from "./js/play.js";
+import { createAcademyView } from "./js/academy/academy.js";
 import { createReview } from "./js/review.js";
 import { createLeagueView, DIVISIONS } from "./js/league.js";
 import { createProfileView, fetchSession, pullCloud, pushCloud } from "./js/profile.js";
@@ -122,6 +123,8 @@ const leagueView = createLeagueView(
   }
 );
 
+const academyView = createAcademyView({ refresh: () => updateAll() });
+
 const profileView = createProfileView({
   onReview: (game) => {
     setView("play");
@@ -143,8 +146,8 @@ const profileView = createProfileView({
 
 /* ---------- tabs ---------- */
 
-const VIEWS = ["puzzles", "play", "league", "profile"];
-let activeView = "puzzles";
+const VIEWS = ["learn", "puzzles", "play", "league", "profile"];
+let activeView = "learn";
 
 function setView(name) {
   if (!VIEWS.includes(name)) name = "puzzles";
@@ -157,6 +160,8 @@ function setView(name) {
   }
   if (location.hash !== `#${name}`) history.replaceState(null, "", `#${name}`);
   updateAll();
+  if (name === "learn") academyView.render();
+  if (name === "puzzles") puzzleView.refresh();
   fitBoards();
   window.scrollTo(0, 0);
 }
@@ -253,7 +258,7 @@ async function boot() {
   renderTips();
   celebrateStreak(); // sets the baseline before anything is played
   updateAll();
-  setView(location.hash.replace("#", "") || "puzzles");
+  setView(location.hash.replace("#", "") || "learn");
 
   let puzzles = [];
   try {

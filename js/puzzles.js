@@ -6,6 +6,7 @@ import { addHistory, defaultState, getState, saveState } from "./store.js";
 import { moveSound, sound } from "./sound.js";
 import { confetti } from "./fx.js";
 import { analyzeFen } from "./analysis.js";
+import { homeworkThemes } from "./academy/homework.js";
 
 const DAILY_GOAL = 5;
 const MINUTE = 60 * 1000;
@@ -99,7 +100,9 @@ export function createPuzzlesView(ui) {
 
   function pickFresh() {
     const s = state();
-    let pool = puzzles.filter((puzzle) => s.filter === "all" || puzzle.themes.includes(s.filter));
+    const homework = s.filter === "homework" ? homeworkThemes(getState(), THEME_ORDER) : null;
+    let pool = puzzles.filter((puzzle) =>
+      homework ? (homework.length ? puzzle.themes.some((theme) => homework.includes(theme)) : true) : s.filter === "all" || puzzle.themes.includes(s.filter));
     if (!pool.length) pool = puzzles;
 
     const seen = new Set(s.seen);
@@ -425,6 +428,9 @@ export function createPuzzlesView(ui) {
   function buildChips() {
     ui.themes.innerHTML = "";
     const options = [{ key: "all", label: "All tactics", count: puzzles.length }];
+    const homework = homeworkThemes(getState(), THEME_ORDER);
+    if (homework.length) options.push({ key: "homework", label: "Homework", count: puzzles.filter((puzzle) => puzzle.themes.some((theme) => homework.includes(theme))).length });
+    renderHomework(homework);
     for (const key of CHIP_THEMES) {
       const count = puzzles.filter((puzzle) => puzzle.themes.includes(key)).length;
       if (count >= 20) options.push({ key, label: THEMES[key].chip, count });
@@ -446,6 +452,25 @@ export function createPuzzlesView(ui) {
     }
   }
 
+  // The homework card: what you studied in the Academy, with one tap to practise it.
+  function renderHomework(themes) {
+    const card = document.getElementById("homeworkCard");
+    if (!card) return;
+    card.classList.toggle("hidden", themes.length === 0);
+    if (!themes.length) return;
+    const names = themes.map((theme) => THEMES[theme].chip);
+    const shown = names.slice(0, 3).join(", ") + (names.length > 3 ? ` and ${names.length - 3} more` : "");
+    document.getElementById("homeworkText").textContent = `From your lessons and your misses: ${shown}.`;
+    const button = document.getElementById("homeworkGo");
+    button.onclick = () => {
+      state().filter = "homework";
+      saveState();
+      buildChips();
+      startPuzzle(true);
+      document.getElementById("board").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+  }
+
   return {
     setPuzzles(list) {
       puzzles = list;
@@ -458,6 +483,7 @@ export function createPuzzlesView(ui) {
       return current;
     },
     refresh() {
+      if (puzzles.length) buildChips();
       updateStats();
       render();
     },

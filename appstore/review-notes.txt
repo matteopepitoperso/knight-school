@@ -21,6 +21,8 @@ code is published under the GPL-3.0 (see NOTICE.md in the repository).
 3. HOW TO ACCESS THE MAIN FEATURES
 - No account or demo login is needed. The first screen offers "Sign in with Apple" or "Continue without an
   account"; choosing the second opens the app straight into a puzzle. Progress stays on the device.
+- Learn tab (the first tab): the Academy, a free course of chapters, sections and lessons with explanations, short
+  exercises and puzzles. The first time, the app asks for the starting level. Everything is open; there are no limits.
 - Puzzles tab: pick a theme chip to train one kind of tactic.
 - Play tab: pick a bot to start a full game. When it ends, "Review this game" opens the analysis.
 - League tab: four divisions, one point for a win.

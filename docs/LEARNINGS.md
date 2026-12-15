@@ -276,6 +276,34 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   (`fps=1/5,tile`) for personal details first. Say in the notes if it starts already signed in.
 - **macOS file names** can contain a narrow no-break space before AM/PM; find the file with `ls | grep`.
 
+## The Academy (tenth round)
+
+- **What it is.** A free, unlimited, Duolingo-style course in a new first tab, Learn: 6 chapters, 36 sections,
+  about 190 lessons, 1,260 steps (`js/academy/content/c1.js` to `c6.js`, format in `docs/ACADEMY.md`). No energy, no
+  lives, no paywall: a wrong answer explains itself and you retry. Everything is open; the app only marks a
+  recommended next lesson from your chosen level (complete beginner, casual, advanced).
+- **Learning by doing.** The owner's rule: everything is a puzzle or a series of moves. At least 80% of a lesson's
+  steps are interactive, at most one text card and one multiple-choice step, and the teaching text sits on the step
+  you must do (`text`). Rules lessons are made of moves too.
+- **Puzzles are homework.** Lessons carry `themes`; finished lessons make those puzzle themes "Homework" in the
+  Puzzles tab, plus the two themes you miss most. One tap serves real puzzles on them.
+- **Content is checked by the engine.** `tools/academy-validate.mjs` checks structure, legal positions and moves,
+  and that every answer is Stockfish's best move (or within 0.3 pawns), that mates exist within `maxMoves`, and that
+  `squares` targets match the real moves. It caught illegal positions (chess.js accepts a position where the side
+  not to move is in check, the engine rejects it) and a wrong "fork" that loses the knight. Engine scores vary a
+  little between runs: when two moves both win by a wide margin, set `check: "legal"` on the teaching move.
+- **Writing 1,200 steps took six parallel authors** (one chapter each, a written brief, the validator as the
+  referee, about 25 to 35 minutes each). Send a design change to running authors with SendMessage; validate their
+  work yourself, do not trust the report. Cap parallelism so the Mac stays responsive (`nice -n 10` for engine runs).
+- **Stockfish under Node.** The bundled `assets/engine/stockfish-19-lite-single.js` runs as a UCI process if copied
+  to a folder with `{"type":"commonjs"}` next to its `.wasm`. Do not send `setoption Hash` or `Threads`, the wasm
+  build exits.
+- **Testing a course through the UI.** A robot that answers every step from the data caught nothing the validator
+  missed but proves the player: for `play` steps, let a second Stockfish choose the player's moves and mirror the
+  in-app engine's reply from the highlighted squares. Mate and promotion both ended correctly.
+- **Board marks.** `drawBoard` takes `marks: { squares: [{ sq, color }], arrows: [{ from, to, color }] }`;
+  arrows are an SVG layer scaled to the board (squares as units).
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

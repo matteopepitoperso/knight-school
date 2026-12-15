@@ -22,6 +22,8 @@ export function defaultState() {
       tips: [],
       avatar: null, // { face: "bella" } or { photo: "data:image/jpeg..." }; null is the default face
     },
+    // The Academy: your chosen level, XP, and the stars you earned on each lesson.
+    academy: { level: null, xp: 0, lessons: {}, seen: [] },
     // Games you have started and not finished, so you can leave and come back to them.
     ongoing: [],
     // Days you played in a row. `days` keeps the last 60 played dates (YYYY-MM-DD).
@@ -89,6 +91,7 @@ export function loadState() {
       league: { ...fresh.league, ...(saved.league || {}) },
       profile: { ...fresh.profile, ...(saved.profile || {}) },
       daily: { ...fresh.daily, ...(saved.daily || {}) },
+      academy: { ...fresh.academy, ...(saved.academy || {}) },
     };
     if (!Array.isArray(state.history)) state.history = [];
     if (!Array.isArray(state.ratingLog)) state.ratingLog = [];
@@ -112,6 +115,7 @@ export function replaceState(next, { push = true, silent = false } = {}) {
     league: { ...fresh.league, ...(next.league || {}) },
     profile: { ...fresh.profile, ...(next.profile || {}) },
     daily: { ...fresh.daily, ...(next.daily || {}) },
+    academy: { ...fresh.academy, ...(next.academy || {}) },
     history: Array.isArray(next.history) ? next.history : [],
     ratingLog: Array.isArray(next.ratingLog) ? next.ratingLog : [],
     ongoing: Array.isArray(next.ongoing) ? next.ongoing : [],
@@ -174,7 +178,7 @@ function dayBefore(key) {
   return todayKey(new Date(y, m - 1, d - 1));
 }
 
-function markPlayedToday() {
+export function markPlayedToday() {
   const daily = state.daily;
   const today = todayKey();
   if (daily.last === today) return;
