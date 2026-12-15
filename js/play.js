@@ -5,7 +5,7 @@ import { bindBoard, drawBoard, legalTargets, askPromotion, colorName, findKing, 
 import { chooseMove, levelById, levelForRating, LEVELS, STRONG_BOTS, ADAPTIVE } from "./engine.js";
 import { searchStockfish } from "./stockfish.js";
 import { addHistory, eloDelta, getState, saveState } from "./store.js";
-import { faceImg } from "./faces.js";
+import { faceImg, myFaceImg } from "./faces.js";
 import { moveSound, sound } from "./sound.js";
 import { confetti } from "./fx.js";
 import { analyzeFen, describeEval, evalNumber, whiteShare } from "./analysis.js";
@@ -125,6 +125,7 @@ export function createPlayView(ui) {
   });
 
   buildBotCards();
+  renderOngoing();
 
   // Opponents as character cards: the adaptive coach on top, then Beginner, Club and Stockfish groups.
   function buildBotCards() {
@@ -176,6 +177,7 @@ export function createPlayView(ui) {
       <span class="bot-face" aria-hidden="true">${faceImg(name)}</span>
       <span class="bot-text">
         <b>${name}</b>
+        ${engine ? '<span class="engine-tag">Stockfish</span>' : ""}
         <small>${sub}</small>
         <em>${note}</em>
       </span>
@@ -291,6 +293,7 @@ export function createPlayView(ui) {
     ui.panel.classList.add("hidden");
     ui.turn.textContent = "Pick an opponent";
     drawBoard(ui.board, { game: new Chess(), locked: true, lastMove: null });
+    renderOngoing();
   }
 
   /* ---------- who is ahead ---------- */
@@ -322,17 +325,21 @@ export function createPlayView(ui) {
   }
 
   function startGame(setup) {
-    lastSetup = setup;
+    lastSetup = { ...setup, resume: null };
     game = new Chess();
-    const playerColor = setup.color === "w" || setup.color === "b" ? setup.color : Math.random() < 0.5 ? "w" : "b";
-    const control = TIME_CONTROLS.find((entry) => entry.id === setup.time && entry.base) || null;
+    const resume = setup.resume || null;
+    if (resume) for (const san of resume.moves) game.move(san);
+    const playerColor = resume ? resume.color : setup.color === "w" || setup.color === "b" ? setup.color : Math.random() < 0.5 ? "w" : "b";
+    const control = TIME_CONTROLS.find((entry) => entry.id === (resume ? resume.time : setup.time) && entry.base) || null;
+    const last = game.history({ verbose: true }).slice(-1)[0];
     meta = {
+      id: resume ? resume.id : `g${Date.now()}${Math.random().toString(36).slice(2, 6)}`,
       control,
-      clock: control ? { w: control.base * 1000, b: control.base * 1000 } : null,
+      clock: control ? (resume && resume.clock ? { ...resume.clock } : { w: control.base * 1000, b: control.base * 1000 }) : null,
       lastTick: performance.now(),
-      help: setup.help !== false,
-      evalBar: setup.evalBar !== false,
-      casual: false,
+      help: resume ? resume.help !== false : setup.help !== false,
+      evalBar: resume ? resume.evalBar !== false : setup.evalBar !== false,
+      casual: resume ? !!resume.casual : false,
       mode: setup.mode || "play",
       level: setup.level,
       adaptive: !!setup.adaptive,
@@ -340,16 +347,18 @@ export function createPlayView(ui) {
       botName: setup.botName,
       face: setup.face,
       playerColor,
-      lastMove: null,
+      lastMove: last ? { from: last.from, to: last.to } : null,
       thinking: false,
       result: null,
       hint: null,
       flip: false,
-      hintUsed: 0,
-      elapsed: { w: 0, b: 0 }, // milliseconds, for games without a clock
+      hintUsed: resume ? resume.hintUsed || 0 : 0,
+      elapsed: resume && resume.elapsed ? { ...resume.elapsed } : { w: 0, b: 0 }, // milliseconds, for games without a clock
+      round: setup.round,
+      season: setup.season,
       onEnd: setup.onEnd || null,
       onExit: setup.onExit || null,
-      startedAt: Date.now(),
+      startedAt: resume ? resume.startedAt : Date.now(),
     };
     selected = null;
     ui.setup.classList.add("hidden");
@@ -370,8 +379,85 @@ export function createPlayView(ui) {
     startClock();
     render();
     if (meta.evalBar) updateEval();
+    saveOngoing();
 
     if (game.turn() !== playerColor) botTurn();
+  }
+
+  /* ---------- ongoing games: saved after every move, so you can leave and come back ---------- */
+
+  function saveOngoing() {
+    if (!meta || meta.result || !game.history().length) return; // nothing to come back to yet
+    const list = getState().ongoing;
+    const entry = {
+      id: meta.id,
+      mode: meta.mode,
+      round: meta.round,
+      season: meta.season,
+      level: meta.level,
+      adaptive: meta.adaptive,
+      botRating: meta.botRating,
+      botName: meta.botName,
+      face: meta.face,
+      color: meta.playerColor,
+      time: meta.control ? meta.control.id : "none",
+      help: meta.help,
+      evalBar: meta.evalBar,
+      casual: meta.casual,
+      hintUsed: meta.hintUsed,
+      clock: meta.clock,
+      elapsed: meta.elapsed,
+      startedAt: meta.startedAt,
+      moves: game.history(),
+      turn: game.turn(),
+      at: Date.now(),
+    };
+    const index = list.findIndex((item) => item.id === entry.id);
+    if (index >= 0) list[index] = entry;
+    else list.unshift(entry);
+    saveState({ silent: true });
+  }
+
+  function dropOngoing(id) {
+    const state = getState();
+    const next = state.ongoing.filter((item) => item.id !== id);
+    if (next.length !== state.ongoing.length) {
+      state.ongoing = next;
+      saveState({ silent: true });
+    }
+  }
+
+  function resumeGame(entry) {
+    if (entry.mode === "league") {
+      if (ui.onResumeLeague) ui.onResumeLeague(entry);
+      return;
+    }
+    startGame({ ...entry, time: entry.time, resume: entry, mode: "play" });
+  }
+
+  function renderOngoing() {
+    const list = getState().ongoing.filter((item) => item.mode !== "league" || leagueEntryIsCurrent(item));
+    ui.ongoingBox.classList.toggle("hidden", list.length === 0);
+    ui.ongoingList.innerHTML = "";
+    for (const item of list) {
+      const mine = item.turn === item.color;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ongoing-card" + (mine ? " turn" : "");
+      const rated = item.botRating ? ` · ${item.botRating}` : "";
+      button.innerHTML = `
+        <span class="avatar">${faceImg(item.botName)}</span>
+        <span class="ongoing-text"><b>${item.botName}${rated}</b><small>${mine ? "Your move" : "Their move"} · ${Math.ceil(item.moves.length / 2)} moves${item.time !== "none" ? " · " + item.time : ""}</small></span>
+        <span class="tag">${item.mode === "league" ? "League" : "Bot"}</span>
+        <span class="go">Resume</span>`;
+      button.addEventListener("click", () => resumeGame(item));
+      ui.ongoingList.appendChild(button);
+    }
+  }
+
+  function leagueEntryIsCurrent(item) {
+    const league = getState().league;
+    return item.round === league.round && (item.season || 1) === (league.season || 1);
   }
 
   function tick() {
@@ -464,7 +550,7 @@ export function createPlayView(ui) {
       : meta.level.engine === "stockfish"
         ? `Stockfish · rated ${meta.level.rating}`
         : `Level ${meta.level.id} · rated about ${meta.level.rating}`;
-    ui.meAvatar.innerHTML = faceImg("you");
+    ui.meAvatar.innerHTML = myFaceImg();
     ui.meName.textContent = getState().profile.name || "You";
     ui.meSub.textContent = `${colorName(meta.playerColor)} · ${getState().play.rating} play rating${meta.casual ? " · casual" : ""}`;
 
@@ -560,6 +646,7 @@ export function createPlayView(ui) {
     render();
     moveSound(move, game.inCheck());
     if (meta.evalBar) updateEval();
+    saveOngoing();
 
     if (checkEnd()) return;
     botTurn();
@@ -594,6 +681,7 @@ export function createPlayView(ui) {
     render();
     moveSound(played, game.inCheck());
     if (meta.evalBar) updateEval();
+    saveOngoing();
     checkEnd();
   }
 
@@ -627,6 +715,7 @@ export function createPlayView(ui) {
     meta.result = result;
     stopClock();
     selected = null;
+    dropOngoing(meta.id);
 
     const play = getState().play;
     const score = result === "win" ? 1 : result === "draw" ? 0.5 : 0;
@@ -716,10 +805,12 @@ export function createPlayView(ui) {
     selected = null;
     render();
     updateEval();
+    saveOngoing();
   }
 
   function refresh() {
     render();
+    renderOngoing();
   }
 
   return {

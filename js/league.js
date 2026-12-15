@@ -2,7 +2,7 @@
 
 import { levelForRating } from "./engine.js";
 import { getState, saveState } from "./store.js";
-import { faceImg } from "./faces.js";
+import { faceImg, myFaceImg } from "./faces.js";
 
 export const DIVISIONS = [
   {
@@ -127,22 +127,11 @@ export function createLeagueView(ui, hooks) {
 
   function buildStaticText() {
     ui.playBtn.addEventListener("click", () => {
-      const state = getState();
-      const { rows: _rows, division } = standings(state.league, state.play.rating);
-      const league = state.league;
+      const league = getState().league;
       if (league.round >= ROUNDS.length) return;
-      const pair = ROUNDS[league.round].find((p) => p[0] === 0 || p[1] === 0);
-      const opponentId = pair[0] === 0 ? pair[1] : pair[0];
-      const bot = division.bots[opponentId - 1];
-      hooks.play({
-        key: levelForRating(bot.rating).id,
-        level: levelForRating(bot.rating),
-        botRating: trueRating(bot),
-        botName: bot.name,
-        face: bot.face,
-        mode: "league",
-        onEnd: ({ result }) => recordResult(result),
-      });
+      const saved = currentGame();
+      if (saved) resume(saved);
+      else hooks.play(roundSetup());
     });
 
     ui.nextSeasonBtn.addEventListener("click", () => {
@@ -159,6 +148,39 @@ export function createLeagueView(ui, hooks) {
       render();
       hooks.refresh?.();
     });
+  }
+
+  // The opponent of your current round, ready to hand to the play view.
+  function roundSetup() {
+    const state = getState();
+    const { division } = standings(state.league, state.play.rating);
+    const league = state.league;
+    const pair = ROUNDS[league.round].find((p) => p[0] === 0 || p[1] === 0);
+    const opponentId = pair[0] === 0 ? pair[1] : pair[0];
+    const bot = division.bots[opponentId - 1];
+    return {
+      key: levelForRating(bot.rating).id,
+      level: levelForRating(bot.rating),
+      botRating: trueRating(bot),
+      botName: bot.name,
+      face: bot.face,
+      mode: "league",
+      round: league.round,
+      season: league.season || 1,
+      onEnd: ({ result }) => recordResult(result),
+    };
+  }
+
+  // The unfinished game of this round, if you left it.
+  function currentGame() {
+    const league = getState().league;
+    return getState().ongoing.find(
+      (item) => item.mode === "league" && item.round === league.round && (item.season || 1) === (league.season || 1),
+    );
+  }
+
+  function resume(entry) {
+    hooks.play({ ...roundSetup(), resume: entry });
   }
 
   function recordResult(result) {
@@ -226,13 +248,13 @@ export function createLeagueView(ui, hooks) {
     const theirs = trueRating(bot);
     ui.status.className = "versus";
     ui.status.innerHTML = `
-      <div class="side"><span class="avatar big">${faceImg("you")}</span><b>You</b><small>${mine}</small></div>
+      <div class="side"><span class="avatar big">${myFaceImg()}</span><b>You</b><small>${mine}</small></div>
       <div class="vs"><b>VS</b><small>Round ${league.round + 1} of ${ROUNDS.length}</small></div>
       <div class="side"><span class="avatar big">${faceImg(bot.name)}</span><b>${bot.name}</b><small>${botLevel.engine === "stockfish" ? theirs : `~${theirs}`}</small></div>`;
     ui.playBtn.classList.remove("hidden");
-    ui.playBtn.textContent = `Play round ${league.round + 1}`;
+    ui.playBtn.textContent = currentGame() ? `Resume round ${league.round + 1}` : `Play round ${league.round + 1}`;
     ui.nextSeasonBtn.classList.add("hidden");
   }
 
-  return { render };
+  return { render, resume };
 }
