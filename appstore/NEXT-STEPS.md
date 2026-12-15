@@ -4,7 +4,7 @@ The iOS app is a small native shell that shows the web app. Everything else is t
 
 | Item | Value |
 |---|---|
-| Bundle id | `com.matteopepitoperso.knightschool` |
+| Bundle id | `com.matteomajnoni.knightschool` |
 | Display name | Knight School |
 | Team ID | `PHMYT9RVCR` |
 | Site the app loads | `AppURL` in `App/project.yml` |
@@ -38,7 +38,7 @@ node tools/asc.mjs GET /v1/apps
 3. Register the bundle id, once.
 
 ```bash
-node tools/asc.mjs POST /v1/bundleIds '{"data":{"type":"bundleIds","attributes":{"identifier":"com.matteopepitoperso.knightschool","name":"Knight School","platform":"IOS"}}}'
+node tools/asc.mjs POST /v1/bundleIds '{"data":{"type":"bundleIds","attributes":{"identifier":"com.matteomajnoni.knightschool","name":"Knight School","platform":"IOS"}}}'
 ```
 
 4. Create the app record in the App Store Connect website. The API refuses this call.
