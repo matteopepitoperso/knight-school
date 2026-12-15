@@ -9,7 +9,7 @@ settings:
   base:
     DEVELOPMENT_TEAM: PHMYT9RVCR
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "5"
+    CURRENT_PROJECT_VERSION: "6"
     SWIFT_VERSION: "5.0"
     CODE_SIGN_STYLE: Automatic
 
@@ -20,6 +20,10 @@ targets:
     sources:
       - path: Sources
       - path: Resources
+      - path: Web
+        type: folder
+        buildPhase: resources
+        optional: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.matteomajnoni.knightschool
@@ -47,4 +51,4 @@ targets:
         UIApplicationSupportsIndirectInputEvents: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
-        AppURL: https://matteomajnoni.com/knightschool/play/
+        AppURL: app://local/index.html

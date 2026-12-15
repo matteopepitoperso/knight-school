@@ -2,7 +2,8 @@
 
 import { Chess } from "../vendor/chess.js";
 import { bindBoard, drawBoard, legalTargets, askPromotion, colorName, findKing, materialBalance } from "./board.js";
-import { chooseMove, levelById, levelForRating, LEVELS, ADAPTIVE } from "./engine.js";
+import { chooseMove, levelById, levelForRating, LEVELS, STRONG_BOTS, ADAPTIVE } from "./engine.js";
+import { searchStockfish } from "./stockfish.js";
 import { addHistory, eloDelta, getState, saveState } from "./store.js";
 import { faceImg } from "./faces.js";
 import { moveSound, sound } from "./sound.js";
@@ -42,7 +43,23 @@ function getWorker() {
   return worker;
 }
 
+// A bot driven by Stockfish at a fixed Elo. If Stockfish cannot start, the strongest built-in level plays instead.
+async function stockfishMove(fen, level) {
+  try {
+    const found = await searchStockfish(fen, { elo: level.rating, movetime: 350, depth: 18 });
+    if (found.uci) return { from: found.uci.slice(0, 2), to: found.uci.slice(2, 4), promotion: found.uci[4] };
+  } catch {
+    /* use the built-in engine below */
+  }
+  return null;
+}
+
 function engineMove(fen, options) {
+  if (options.level && options.level.engine === "stockfish") {
+    return stockfishMove(fen, options.level).then(
+      (move) => move || engineMove(fen, { level: LEVELS[LEVELS.length - 1] }),
+    );
+  }
   const active = getWorker();
   if (!active) return Promise.resolve(chooseMove(fen, options));
   return new Promise((resolve) => {
@@ -96,13 +113,14 @@ export function createPlayView(ui) {
 
   function buildBotCards() {
     ui.botList.innerHTML = "";
-    for (const level of LEVELS) {
+    for (const level of [...LEVELS, ...STRONG_BOTS]) {
       ui.botList.appendChild(botCard({
         key: level.id,
         face: level.face,
         name: level.name,
         sub: level.title,
         rating: level.rating,
+        approx: !level.engine, // the built-in levels are measured estimates; Stockfish levels are exact
         note: level.note,
       }));
     }
@@ -117,7 +135,7 @@ export function createPlayView(ui) {
     }));
   }
 
-  function botCard({ key, face, name, sub, rating, note, adaptive }) {
+  function botCard({ key, face, name, sub, rating, note, adaptive, approx }) {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "bot-card" + (adaptive ? " adaptive" : "");
@@ -128,7 +146,7 @@ export function createPlayView(ui) {
         <small>${sub}</small>
         <em>${note}</em>
       </span>
-      <span class="bot-rating">${rating ? rating : "your level"}</span>
+      <span class="bot-rating">${rating ? (approx ? "~" : "") + rating : "your level"}</span>
     `;
     card.addEventListener("click", () => {
       startGame({
@@ -162,7 +180,7 @@ export function createPlayView(ui) {
     if (!game || !meta) return;
     const mine = ++evalToken;
     const session = meta;
-    const analysis = await analyzeFen(game.fen(), { depth: 3, budget: 220 });
+    const analysis = await analyzeFen(game.fen(), { sfDepth: 12, sfTime: 160, depth: 3, budget: 220 });
     if (mine !== evalToken || session !== meta || !analysis) return;
     meta.lastEval = analysis;
     paintEval();
@@ -177,7 +195,9 @@ export function createPlayView(ui) {
     ui.evalFill.classList.toggle("fill-black", bottom === "b");
     ui.evalBar.classList.toggle("bar-white", bottom === "b");
     ui.evalNum.textContent = analysis.over ? (analysis.score === 0 ? "½" : "#") : evalNumber(analysis, bottom);
-    ui.evalText.textContent = analysis.over ? "" : describeEval(analysis, meta.playerColor, meta.botName);
+    const sentence = analysis.over ? "" : describeEval(analysis, meta.playerColor, meta.botName);
+    const number = analysis.over ? "" : evalNumber(analysis, meta.playerColor);
+    ui.evalText.textContent = sentence ? `${sentence.replace(/\.$/, "")} · ${number}` : "";
   }
 
   function startGame(setup) {
@@ -276,7 +296,9 @@ export function createPlayView(ui) {
     ui.botName.textContent = meta.botName;
     ui.botSub.textContent = meta.adaptive
       ? `Adaptive · plays near ${meta.botRating}`
-      : `Level ${meta.level.id} · around ${meta.level.rating}`;
+      : meta.level.engine === "stockfish"
+        ? `Stockfish · rated ${meta.level.rating}`
+        : `Level ${meta.level.id} · rated about ${meta.level.rating}`;
     ui.meAvatar.innerHTML = faceImg("you");
     ui.meName.textContent = getState().profile.name || "You";
     ui.meSub.textContent = `${colorName(meta.playerColor)} · ${getState().play.rating} play rating`;
@@ -489,11 +511,14 @@ export function createPlayView(ui) {
     if (meta.onEnd) meta.onEnd({ result, reason, moves: game.history() });
   }
 
-  function giveHint() {
+  async function giveHint() {
     if (!isPlayerTurn()) return;
     meta.hintUsed += 1;
-    const level = LEVELS[1];
-    const move = chooseMove(game.fen(), { level, budget: 250, noise: 0, blunder: 0 });
+    const session = meta;
+    // The best move, from Stockfish when it is there (the built-in engine otherwise).
+    const analysis = await analyzeFen(game.fen(), { sfDepth: 16, sfTime: 500, depth: 3, budget: 300 });
+    if (session !== meta || !isPlayerTurn()) return;
+    const move = analysis && analysis.best ? analysis.best : chooseMove(game.fen(), { level: LEVELS[1], budget: 250, noise: 0, blunder: 0 });
     if (!move) return;
     meta.hint = { from: move.from, to: move.to };
     ui.status.textContent = "Hint: the highlighted piece has a good move.";

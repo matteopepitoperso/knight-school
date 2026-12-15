@@ -140,7 +140,7 @@ function renderStreak(state) {
   const previous = MILESTONES.filter((m) => m <= streak).pop() || 0;
   $("streakBar").style.width = `${Math.round(((streak - previous) / (next - previous)) * 100)}%`;
   const left = next - streak;
-  $("streakNext").textContent = `${left} more ${left === 1 ? "day" : "days"} to a ${next}-day streak · best ${Math.max(state.daily.best, streak)}`;
+  $("streakNext").textContent = `${left} ${left === 1 ? "day" : "days"} to a ${next}-day streak · best ${Math.max(state.daily.best, streak)}`;
 }
 
 /* ---------- rating chart ---------- */
@@ -194,8 +194,10 @@ function renderChart(state) {
   }
 
   const dateText = (at) => new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-  const axis = `<text x="${L}" y="${H - 6}" font-size="10" fill="#8a94a0">${dateText(points[0].at)}</text>` +
-    `<text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="10" fill="#8a94a0">${dateText(points[last].at)}</text>`;
+  // Same day at both ends: say "Start" and "Now" instead of the same date twice.
+  const sameDay = dateText(points[0].at) === dateText(points[last].at);
+  const axis = `<text x="${L}" y="${H - 6}" font-size="10" fill="#8a94a0">${sameDay ? "Start" : dateText(points[0].at)}</text>` +
+    `<text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="10" fill="#8a94a0">${sameDay ? "Now" : dateText(points[last].at)}</text>`;
 
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Your rating over time">${grid}${axis}${lines}</svg>`;
 }
@@ -257,9 +259,8 @@ export function createProfileView(ui) {
       ui.signInBox.classList.add("hidden");
       ui.accountBox.classList.remove("hidden");
       $("accountActions").classList.remove("hidden");
-      ui.syncNote.textContent = user.apple
-        ? `Signed in with Apple · progress syncs through iCloud · league ${division}`
-        : `Signed in · profile and history saved to your account · league ${division}`;
+      const tags = user.apple ? ["Apple ID", "iCloud sync", `${division} league`] : ["Signed in", "Saved online", `${division} league`];
+      ui.syncNote.innerHTML = tags.map((tag) => `<span class="mini-chip">${tag}</span>`).join("");
     } else {
       ui.avatar.innerHTML = faceImg("you");
       ui.signInBox.classList.remove("hidden");

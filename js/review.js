@@ -62,7 +62,7 @@ export function createReview(ui) {
       if (mine !== token) return;
       ui.progressText.textContent = `Looking at move ${Math.ceil(i / 2)} of ${Math.ceil(played.length / 2)}…`;
       ui.progressBar.style.width = `${Math.round((i / fens.length) * 100)}%`;
-      evals.push(await analyzeFen(fens[i], { depth: 4, budget: 320 }));
+      evals.push(await analyzeFen(fens[i], { sfDepth: 14, sfTime: 300, depth: 4, budget: 320 }));
     }
     if (mine !== token) return;
 
@@ -94,7 +94,11 @@ export function createReview(ui) {
       .slice(0, 3)
       .sort((a, b) => a.ply - b.ply);
 
-    data = { fens, evals, entries, color, opponent, result, accuracy, counts, moments, sign };
+    const stockfish = evals.filter((a) => a && a.engine === "stockfish").length > evals.length / 2;
+    const engineNote = stockfish
+      ? "Analysed by Stockfish on your phone."
+      : "Analysed by the app's own engine.";
+    data = { fens, evals, entries, color, opponent, result, accuracy, counts, moments, sign, engineNote };
     marks = null;
     cur = moments.length ? moments[0].ply : fens.length - 1;
     marks = moments.length ? momentMarks(moments[0]) : null;
@@ -146,7 +150,7 @@ export function createReview(ui) {
           : "Here is how you played.";
     const chips = GRADES.map((grade) => `<span class="grade-chip ${grade.id}"><b>${data.counts[grade.id]}</b>${grade.label}</span>`).join("");
     ui.summary.innerHTML = `
-      <div class="review-head"><div class="accuracy"><b>${data.accuracy}</b><small>accuracy</small></div><div><h2>${headline}</h2><p class="muted">Against ${data.opponent}. Review by the app's own engine, about four moves deep.</p></div></div>
+      <div class="review-head"><div class="accuracy"><b>${data.accuracy}</b><small>accuracy</small></div><div><h2>${headline}</h2><p class="muted">Against ${data.opponent}. ${data.engineNote}</p></div></div>
       <div class="grade-row">${chips}</div>`;
   }
 

@@ -3,7 +3,9 @@
 // slowed down. There is no server and no Stockfish: the review finds hung pieces, missed captures and
 // missed mates at a depth of about four moves, which is right for learning, not for grandmasters.
 
+import { Chess } from "../vendor/chess.js";
 import { analyze } from "./engine.js";
+import { searchStockfish } from "./stockfish.js";
 
 let worker = null;
 let broken = false;
@@ -34,8 +36,33 @@ function getWorker() {
   return worker;
 }
 
-/** Resolves with { score, best, mate, over } (score in centipawns, White's point of view). */
-export function analyzeFen(fen, options = {}) {
+/** UCI move text ("e2e4", "e7e8q") to the { san, from, to, promotion } the rest of the app uses. */
+function toBest(fen, uci) {
+  if (!uci) return null;
+  const game = new Chess(fen);
+  const move = game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  return move ? { san: move.san, from: move.from, to: move.to, promotion: move.promotion } : null;
+}
+
+/**
+ * Resolves with { score, best, mate, over } (score in centipawns, White's point of view).
+ * Stockfish does the work when it is available (options.sfTime ms, depth options.sfDepth); the built-in engine
+ * is the fallback, and it also answers finished positions.
+ */
+export async function analyzeFen(fen, options = {}) {
+  if (!new Chess(fen).isGameOver()) {
+    try {
+      const found = await searchStockfish(fen, { movetime: options.sfTime ?? 250, depth: options.sfDepth ?? 14 });
+      const best = toBest(fen, found.uci);
+      if (best) return { score: found.score, best, mate: found.mate || null, over: false, engine: "stockfish" };
+    } catch {
+      /* fall through to the built-in engine */
+    }
+  }
+  return analyzeOwn(fen, options);
+}
+
+function analyzeOwn(fen, options = {}) {
   const active = getWorker();
   if (!active) return Promise.resolve(analyze(fen, options));
   return new Promise((resolve) => {

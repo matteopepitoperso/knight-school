@@ -161,6 +161,34 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **Rebuilding the DOM kills running animations.** Any feature that animates elements which are re-rendered needs a
   way to resume the animation. Check with `element.getAnimations()` right after the action.
 
+## Offline first, Stockfish and honest bot ratings (fourth round)
+
+- **The owner wants to play on a plane.** So the web app ships inside the iOS app: `scripts/sync-web.sh` copies
+  it to `App/Web` (git-ignored) before every build, and `AppSchemeHandler.swift` serves it under `app://local/`.
+  A custom scheme, not `file://`, because the page uses ES modules, `fetch` and Web Workers. Opening the app, puzzles,
+  bots, the engines and the review all work with no connection. Only Sign in with Apple and iCloud need a network, and
+  iCloud key-value storage queues writes and syncs by itself later, so progress and the streak catch up when the phone
+  is back online. Side effect: the page origin changed from `https://matteomajnoni.com` to `app://local`, so
+  `localStorage` starts empty once (progress for signed-in users comes back from iCloud).
+- **Proving offline without a screen.** The simulator in this session had no network and could not paint web
+  content (even its Safari showed a blank page), so screenshots were useless. A `#if DEBUG` probe in the shell now logs
+  what the page really contains after load (`KS-PROBE`: URL, title, tab bar present, onboarding visible, script
+  errors) and runs a Stockfish search through `callAsyncJavaScript` (`KS-SF`). Read them with
+  `xcrun simctl spawn <udid> log show --last 3m --predicate 'eventMessage CONTAINS "KS-"'`. Result: it loads from
+  `app://local/`, no script errors, Stockfish answers in about 380 ms.
+- **Stockfish 19 (lite, single thread)** from the npm package `stockfish`: about 1.8 MB of WASM plus a 28 KB loader,
+  no special headers needed (the multi-threaded builds need cross-origin isolation). `js/stockfish.js` speaks UCI to it
+  in a worker; `js/analysis.js` uses it for the evaluation bar, hints and review and falls back to the built-in engine.
+  GPL-3.0, so the repository carries `LICENSE` and `NOTICE.md`, the app credits it, and the source must be public.
+- **Bot strength must not depend on the device.** The engine searched for a wall-clock budget, so a slower phone played
+  weaker. Levels now have a node cap (`nodes`) and the clock is only a safety net.
+- **Measure, do not label.** `tools/calibrate-bots.mjs` plays each bot against Stockfish at fixed Elo
+  (UCI_LimitStrength, minimum 1320) and against the next bot, and `tools/calibrate-summary.mjs` turns the scores into
+  ratings. The bot labels come from those measurements, not from a guess. Caveat: Stockfish's Elo scale is anchored to
+  engine rating lists (CCRL), which is not the same pool as human online ratings.
+- **Run long jobs with a real throttle.** `jobs -r | wc -l` inside a `cat | while` loop sees nothing, so every match
+  started at once and the Mac crawled. Use `xargs -P 3` and `nice -n 15`.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.
