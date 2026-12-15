@@ -8,7 +8,7 @@ private let fallbackURL = AppSchemeHandler.home
 @main
 struct KnightSchool: App {
     var body: some Scene {
-        WindowGroup { WebScreen() }
+        WindowGroup { WebScreen().preferredColorScheme(.dark) }
     }
 }
 
@@ -23,7 +23,7 @@ struct WebScreen: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0.965, green: 0.973, blue: 0.980).ignoresSafeArea()
+            Color(red: 0.055, green: 0.082, blue: 0.133).ignoresSafeArea() // #0e1522, the page background
             // Edge to edge: the page pads itself for the notch and the home bar, so no bars show.
             WebView(url: url, loading: $loading).ignoresSafeArea()
             if loading {
@@ -211,7 +211,7 @@ struct WebView: UIViewRepresentable {
             let retry = Bundle.main.object(forInfoDictionaryKey: "AppURL") as? String ?? fallbackURL.absoluteString
             let page = """
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <body style="font-family:-apple-system;text-align:center;padding:30vh 24px 0;color:#223;background:#f7fafa">
+            <body style="font-family:-apple-system;text-align:center;padding:30vh 24px 0;color:#eef2f9;background:#0e1522">
             <h2>You are offline</h2><p>Knight School needs a connection to load.</p>
             <p><a href="\(retry)" style="font-size:20px">Try again</a></p></body>
             """

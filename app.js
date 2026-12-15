@@ -196,6 +196,16 @@ function updateMeters() {
   const streak = currentStreak(state);
   $("streakValue").textContent = streak;
   document.querySelector(".stat-chip.flame").classList.toggle("cold", streak === 0);
+
+  // League crest in the header, and the ring that fills as you solve today's puzzles.
+  const division = DIVISIONS[Math.min(DIVISIONS.length - 1, state.league.division || 0)].name;
+  $("rankCrest").className = `crest tier-${division.toLowerCase()}`;
+  $("rankLetter").textContent = division[0];
+  const goal = 5;
+  const done = Math.min(goal, state.puzzles.today.count);
+  $("ringFill").style.strokeDashoffset = String(100 - (done / goal) * 100);
+  $("ringCount").textContent = String(state.puzzles.today.count);
+  $("dailyRing").classList.toggle("done", state.puzzles.today.count >= goal);
   const user = profileView.getUser();
   $("accountBtn").textContent = user ? user.name || "Account" : "Sign in";
 }

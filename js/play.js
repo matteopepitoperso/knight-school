@@ -12,6 +12,9 @@ import { analyzeFen, describeEval, evalNumber, whiteShare } from "./analysis.js"
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// Rating steps for the five difficulty dots on an opponent card.
+const PIP_STEPS = [650, 900, 1200, 1600, 2000];
+
 /* ---------- engine worker ---------- */
 
 let worker = null;
@@ -111,19 +114,9 @@ export function createPlayView(ui) {
 
   buildBotCards();
 
+  // Opponents as character cards: the adaptive coach on top, then Beginner, Club and Stockfish groups.
   function buildBotCards() {
     ui.botList.innerHTML = "";
-    for (const level of [...LEVELS, ...STRONG_BOTS]) {
-      ui.botList.appendChild(botCard({
-        key: level.id,
-        face: level.face,
-        name: level.name,
-        sub: level.title,
-        rating: level.rating,
-        approx: !level.engine, // the built-in levels are measured estimates; Stockfish levels are exact
-        note: level.note,
-      }));
-    }
     ui.botList.appendChild(botCard({
       key: "adaptive",
       face: ADAPTIVE.face,
@@ -133,12 +126,40 @@ export function createPlayView(ui) {
       note: ADAPTIVE.note,
       adaptive: true,
     }));
+    const groups = [
+      ["Beginner", LEVELS.filter((level) => level.rating < 1000)],
+      ["Club", LEVELS.filter((level) => level.rating >= 1000)],
+      ["Stockfish", STRONG_BOTS],
+    ];
+    for (const [title, levels] of groups) {
+      const section = document.createElement("div");
+      section.className = "bot-section";
+      section.innerHTML = `<h3 class="label">${title}</h3><div class="bot-grid"></div>`;
+      for (const level of levels) {
+        section.querySelector(".bot-grid").appendChild(botCard({
+          key: level.id,
+          face: level.face,
+          name: level.name,
+          sub: level.title,
+          rating: level.rating,
+          approx: !level.engine, // the built-in levels are measured estimates; Stockfish levels are exact
+          engine: !!level.engine,
+          note: level.note,
+        }));
+      }
+      ui.botList.appendChild(section);
+    }
   }
 
-  function botCard({ key, face, name, sub, rating, note, adaptive, approx }) {
+  function botCard({ key, face, name, sub, rating, note, adaptive, approx, engine }) {
     const card = document.createElement("button");
     card.type = "button";
-    card.className = "bot-card" + (adaptive ? " adaptive" : "");
+    const tier = rating < 900 ? 1 : rating < 1200 ? 2 : rating < 1600 ? 3 : 4;
+    card.className = "bot-card" + (adaptive ? " adaptive" : ` t${tier}`) + (engine ? " engine" : "");
+    const pipCount = rating ? Math.min(5, 1 + PIP_STEPS.filter((step) => rating >= step).length) : 0;
+    const pips = rating
+      ? `<span class="pips" aria-label="Difficulty ${pipCount} of 5">${[1, 2, 3, 4, 5].map((n) => `<i class="pip${n <= pipCount ? " on" : ""}"></i>`).join("")}</span>`
+      : "";
     card.innerHTML = `
       <span class="bot-face" aria-hidden="true">${faceImg(name)}</span>
       <span class="bot-text">
@@ -146,7 +167,8 @@ export function createPlayView(ui) {
         <small>${sub}</small>
         <em>${note}</em>
       </span>
-      <span class="bot-rating">${rating ? (approx ? "~" : "") + rating : "your level"}</span>
+      <span class="bot-rating">${rating ? (approx ? "~" : "") + rating : "Plays at your level"}</span>
+      ${pips}
     `;
     card.addEventListener("click", () => {
       startGame({
@@ -226,6 +248,7 @@ export function createPlayView(ui) {
     selected = null;
     ui.setup.classList.add("hidden");
     ui.panel.classList.remove("hidden");
+    ui.panel.classList.remove("over");
     ui.result.className = "result hidden";
     ui.moves.innerHTML = "";
     ui.again.classList.add("hidden");
@@ -471,6 +494,8 @@ export function createPlayView(ui) {
     const verb = result === "win" ? "You won" : result === "draw" ? "Draw" : "You lost";
     if (meta.mode !== "league") ui.again.classList.remove("hidden");
     ui.resign.classList.add("hidden");
+    ui.panel.classList.add("over");
+    ui.panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     ui.result.className = `result ${result}`;
     ui.result.innerHTML = `
       <b>${verb}</b>

@@ -145,7 +145,7 @@ function renderStreak(state) {
 
 /* ---------- rating chart ---------- */
 
-const SERIES = { puzzle: { color: "#58cc02" }, play: { color: "#4f8cff" } };
+const SERIES = { puzzle: { color: "#35d3b0" }, play: { color: "#4f8cff" } };
 const shown = { puzzle: true, play: true };
 
 function renderChart(state) {
@@ -173,7 +173,7 @@ function renderChart(state) {
   let grid = "";
   for (let i = 0; i <= 3; i += 1) {
     const value = Math.round(min + ((max - min) * i) / 3);
-    grid += `<line x1="${L}" x2="${W - R}" y1="${y(value)}" y2="${y(value)}" stroke="#e4e9ee" stroke-dasharray="3 4"/>`;
+    grid += `<line x1="${L}" x2="${W - R}" y1="${y(value)}" y2="${y(value)}" stroke="rgba(255,255,255,0.09)" stroke-dasharray="3 5"/>`;
     grid += `<text x="${L - 6}" y="${y(value) + 4}" text-anchor="end" font-size="10" fill="#8a94a0">${value}</text>`;
   }
 
@@ -187,7 +187,7 @@ function renderChart(state) {
       lines += `<path d="${path}" fill="none" stroke="${series.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
     }
     const end = own[own.length - 1];
-    lines += `<circle cx="${x(end.index)}" cy="${y(end.rating)}" r="5" fill="${series.color}" stroke="#fff" stroke-width="2"/>`;
+    lines += `<circle cx="${x(end.index)}" cy="${y(end.rating)}" r="5" fill="${series.color}" stroke="#172033" stroke-width="2.5"/>`;
     const anchor = x(end.index) > W - 50 ? "end" : "start";
     const dx = anchor === "end" ? -8 : 8;
     lines += `<text x="${x(end.index) + dx}" y="${y(end.rating) - 9}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="${series.color}">${end.rating}</text>`;

@@ -189,6 +189,26 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **Run long jobs with a real throttle.** `jobs -r | wc -l` inside a `cat | while` loop sees nothing, so every match
   started at once and the Mac crawled. Use `xargs -P 3` and `nice -n 15`.
 
+## An app-like design (fifth round)
+
+- **The brief.** "Very app-like, not a bunch of text and squares. Not too childish, but game enough." So: a dark navy
+  theme with gold for the main action (not neon green and cartoon), icons instead of words, characters instead of
+  rows, and motion with meaning.
+- **What changed.** One dark stylesheet with colour tokens (no hard-coded light colours left). A header with the
+  league crest, the streak flame and a daily-goal ring. A floating tab dock. A full-width board with round icon buttons
+  (flip, hint, take back, resign) and a coach bubble instead of text cards. Opponents as portrait cards in three
+  groups with difficulty dots, the adaptive coach as a gold hero card. A face-to-face versus card in the league. A
+  collapsible moves tray. Streak, chart and review restyled for dark. Press states and a short fade on every view.
+- **Keep the element ids when you restyle.** The scripts find elements by id, so the markup was rebuilt around the
+  same ids and only a few scripts changed (header, opponent cards, league status). Run the headless tests after.
+- **Native side follows the page.** `preferredColorScheme(.dark)` for a light status bar, the same background colour
+  in SwiftUI, and a dark offline page.
+- **Going public (GPL).** Stockfish is GPL-3.0, so the app's source must be public while the app ships with it: the
+  repository was made public on the owner's explicit go, after scanning the files and the history for secrets
+  (none; the team, key and issuer ids are identifiers, not secrets). Making it private again while the app is on the
+  App Store would break the licence's source offer (it must stay available for at least three years after the last
+  distribution), and forks already made stay public. To close it later: ship a version without Stockfish first.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.
