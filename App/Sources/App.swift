@@ -140,6 +140,15 @@ struct WebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             loading.wrappedValue = false
+            // No connection: show a message with a retry link instead of a blank page.
+            let retry = Bundle.main.object(forInfoDictionaryKey: "AppURL") as? String ?? fallbackURL.absoluteString
+            let page = """
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <body style="font-family:-apple-system;text-align:center;padding:30vh 24px 0;color:#223;background:#f7fafa">
+            <h2>You are offline</h2><p>Knight School needs a connection to load.</p>
+            <p><a href="\(retry)" style="font-size:20px">Try again</a></p></body>
+            """
+            webView.loadHTMLString(page, baseURL: nil)
         }
     }
 }

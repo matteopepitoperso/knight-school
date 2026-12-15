@@ -46,6 +46,23 @@ also in the `appstore-template` repo (`appstore/LEARNINGS.md`).
 - Check the signed entitlements: `codesign -d --entitlements - <archive>/Products/Applications/<App>.app`.
 - SourceKit shows false errors for single files of the iOS target. Trust `xcodebuild`.
 
+## Before the first App Store submission
+
+Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
+
+| Check | Why | Status |
+|---|---|---|
+| Launch on the newest simulator runtime | iOS 27 kills apps without the scene lifecycle at launch (Élysée build 3). SwiftUI `App` is fine. | To do (simulator run) |
+| Not "just a website" (Guideline 4.2) | Web-shell apps get rejected for minimum functionality. Native Sign in with Apple and iCloud sync help; say so in the review notes. | Risk, keep in the notes |
+| Offline state | A blank page on no connection fails review. | Done: "You are offline" page with retry |
+| Screen recording and review notes | First submissions get 2.1 "Information Needed": record on a real device from launch, including sign-in and account deletion. Apple accepts one attachment, so join clips. | To do (`appstore/review-notes.txt`) |
+| Account deletion in the app | Required once accounts exist. Test on a device. | Built, untested on device |
+| App Privacy answers | No API. Fill in the website. | To do |
+| Support email and URLs | Must be real, no placeholder. | Done: `hello@matteomajnoni.com` (confirm it receives mail) |
+| Export compliance | `ITSAppUsesNonExemptEncryption` is false in `Info.plist`. | Done |
+| Version train | Once a version is approved its train closes: bump `MARKETING_VERSION` for the next upload. Only one version can be in review. | n/a yet |
+| TestFlight first | Submit to App Review only when the owner says so. | Rule |
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.
