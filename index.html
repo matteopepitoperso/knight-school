@@ -57,6 +57,11 @@
 </header>
 
 <main id="view-puzzles" class="view">
+  <section class="intro" data-tip="puzzles">
+    <span class="intro-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+    <div class="intro-text"><b>What are puzzles?</b><p>Each one is a real game position with a winning move for you. Find it. Solve it on the first try to raise your puzzle rating. Missed ones come back later.</p></div>
+    <button class="intro-close" type="button">Got it</button>
+  </section>
   <section class="stage" aria-label="Chess board">
     <div class="puzzle-meta">
       <span id="puzzleRating" class="badge">-</span>
@@ -148,6 +153,11 @@
 
   <aside class="panel">
     <section id="playSetup" class="setup">
+      <div class="intro" data-tip="play">
+        <span class="intro-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4"/><path d="M7 17l-3 3"/><path d="M3 19l2 2"/></svg></span>
+        <div class="intro-text"><b>Play a full game</b><p>Tap an opponent, then choose your colour, the clock and whether you want hints. Games change your play rating.</p></div>
+        <button class="intro-close" type="button">Got it</button>
+      </div>
       <div class="setup-head">
         <h2>Choose your opponent</h2>
         <p class="muted">No clock. Take your time.</p>
@@ -218,6 +228,11 @@
 </main>
 
 <main id="view-league" class="view single hidden">
+  <section class="intro" data-tip="league">
+    <span class="intro-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-1.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98 1.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>
+    <div class="intro-text"><b>How the league works</b><p>Play 5 rounds against rivals in your league. A win is 1 point, a draw half. The top two move up a league, the bottom two move down.</p></div>
+    <button class="intro-close" type="button">Got it</button>
+  </section>
   <section class="league-hero">
     <span id="leagueCrest" class="crest big tier-bronze"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-crest"/></svg><b id="leagueLetter">B</b></span>
     <div>
@@ -316,6 +331,7 @@
       <span><b>Daily reminder</b><small class="muted">A nudge in the evening if you have not played yet.</small></span>
       <input id="remindToggle" class="switch" type="checkbox" role="switch">
     </label>
+    <button id="resetTips" class="link center-link" type="button">Show the tips again</button>
   </section>
 
   <section class="card">
@@ -333,6 +349,42 @@
     <p class="muted small center">Delete removes your progress, streak and ratings from this device and iCloud. It cannot be undone.</p>
   </section>
 </main>
+
+<!-- New game: colour, clock and help, chosen after tapping an opponent. -->
+<div id="gameSheet" class="sheet hidden" role="dialog" aria-label="New game">
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <span id="sheetFace" class="avatar" aria-hidden="true"></span>
+      <div class="who"><b id="sheetName">Opponent</b><small id="sheetRating"></small></div>
+      <button id="sheetClose" class="round" type="button" aria-label="Close">&times;</button>
+    </div>
+
+    <h3 class="label">You play</h3>
+    <div id="segColor" class="seg" role="radiogroup" aria-label="Your colour">
+      <button type="button" role="radio" data-value="w"><i class="side-dot w"></i>White</button>
+      <button type="button" role="radio" data-value="r">Random</button>
+      <button type="button" role="radio" data-value="b"><i class="side-dot b"></i>Black</button>
+    </div>
+
+    <h3 class="label">Clock</h3>
+    <div id="timeGrid" class="time-grid" role="radiogroup" aria-label="Time control"></div>
+
+    <h3 class="label">Help</h3>
+    <label class="switch-row">
+      <span><b>Hints and take backs</b><small class="muted">Using one makes the game casual.</small></span>
+      <input id="helpToggle" class="switch" type="checkbox" role="switch">
+    </label>
+    <label class="switch-row">
+      <span><b>Who is ahead</b><small class="muted">The evaluation bar next to the board.</small></span>
+      <input id="evalToggle" class="switch" type="checkbox" role="switch">
+    </label>
+
+    <p id="ratedNote" class="rated-note"></p>
+    <button id="sheetStart" class="primary big" type="button">Start game</button>
+  </div>
+</div>
 
 <!-- First screen in the iOS app: sign in with Apple, or continue without an account. -->
 <div id="welcome" class="welcome hidden" role="dialog" aria-label="Welcome to Knight School">

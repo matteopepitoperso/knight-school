@@ -163,7 +163,7 @@ function fitBoards() {
   for (const wrap of document.querySelectorAll(".board-wrap")) {
     const board = wrap.querySelector(".board");
     const style = getComputedStyle(wrap);
-    const bar = wrap.querySelector(".eval-bar") ? 30 : 0; // the evaluation bar and its gap
+    const bar = wrap.querySelector(".eval-bar:not(.hidden)") ? 30 : 0; // the evaluation bar and its gap
     const inner = wrap.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - bar;
     if (inner > 0) board.style.width = `${Math.floor(inner / 8) * 8}px`;
   }
@@ -234,6 +234,7 @@ async function boot() {
   loadState();
   applyBoardTheme(getState().profile.board || DEFAULT_BOARD);
   applySound();
+  renderTips();
   celebrateStreak(); // sets the baseline before anything is played
   updateAll();
   setView(location.hash.replace("#", "") || "puzzles");
@@ -335,6 +336,34 @@ if (appleBridge) {
     $("welcomeError").classList.remove("hidden");
   };
 }
+
+/* ---------- tips: a short explanation the first time you open a tab ---------- */
+
+function renderTips() {
+  const seen = getState().profile.tips || [];
+  for (const card of document.querySelectorAll(".intro[data-tip]")) {
+    card.classList.toggle("hidden", seen.includes(card.dataset.tip));
+  }
+}
+
+for (const button of document.querySelectorAll(".intro-close")) {
+  button.addEventListener("click", () => {
+    const profile = getState().profile;
+    profile.tips = [...new Set([...(profile.tips || []), button.closest(".intro").dataset.tip])];
+    saveState();
+    renderTips();
+    fitBoards();
+  });
+}
+
+$("resetTips").addEventListener("click", () => {
+  getState().profile.tips = [];
+  saveState();
+  renderTips();
+  toast("Tips are back on each tab");
+});
+
+subscribe(renderTips);
 
 /* ---------- sound and celebrations ---------- */
 

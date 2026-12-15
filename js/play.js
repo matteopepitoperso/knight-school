@@ -15,6 +15,18 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // Rating steps for the five difficulty dots on an opponent card.
 const PIP_STEPS = [650, 900, 1200, 1600, 2000];
 
+// Clock choices: base seconds and increment per move. "none" is a relaxed game with no clock.
+export const TIME_CONTROLS = [
+  { id: "none", label: "No clock", sub: "Relaxed", wide: true },
+  { id: "1+0", base: 60, inc: 0, label: "1+0", sub: "Bullet" },
+  { id: "2+1", base: 120, inc: 1, label: "2+1", sub: "Bullet" },
+  { id: "3+2", base: 180, inc: 2, label: "3+2", sub: "Blitz" },
+  { id: "5+0", base: 300, inc: 0, label: "5+0", sub: "Blitz" },
+  { id: "10+0", base: 600, inc: 0, label: "10+0", sub: "Rapid" },
+  { id: "15+10", base: 900, inc: 10, label: "15+10", sub: "Rapid" },
+];
+const DEFAULT_GAME = { color: "r", time: "none", help: true, evalBar: true };
+
 /* ---------- engine worker ---------- */
 
 let worker = null;
@@ -47,9 +59,9 @@ function getWorker() {
 }
 
 // A bot driven by Stockfish at a fixed Elo. If Stockfish cannot start, the strongest built-in level plays instead.
-async function stockfishMove(fen, level) {
+async function stockfishMove(fen, level, movetime = 350) {
   try {
-    const found = await searchStockfish(fen, { elo: level.rating, movetime: 350, depth: 18 });
+    const found = await searchStockfish(fen, { elo: level.rating, movetime, depth: 18 });
     if (found.uci) return { from: found.uci.slice(0, 2), to: found.uci.slice(2, 4), promotion: found.uci[4] };
   } catch {
     /* use the built-in engine below */
@@ -59,7 +71,7 @@ async function stockfishMove(fen, level) {
 
 function engineMove(fen, options) {
   if (options.level && options.level.engine === "stockfish") {
-    return stockfishMove(fen, options.level).then(
+    return stockfishMove(fen, options.level, options.movetime).then(
       (move) => move || engineMove(fen, { level: LEVELS[LEVELS.length - 1] }),
     );
   }
@@ -171,17 +183,104 @@ export function createPlayView(ui) {
       ${pips}
     `;
     card.addEventListener("click", () => {
-      startGame({
+      openGameSheet({
         key,
         adaptive: !!adaptive,
         level: adaptive ? levelForRating(getState().play.rating) : levelById(key),
         botRating: adaptive ? getState().play.rating : rating,
         botName: name,
         face,
+        approx: !!approx,
       });
     });
     return card;
   }
+
+  /* ---------- new game sheet: colour, clock and help ---------- */
+
+  const sheet = document.getElementById("gameSheet");
+  let chosenOpponent = null; // the opponent chosen on the card, until Start is tapped
+  let choice = { ...DEFAULT_GAME };
+
+  function renderSheet() {
+    for (const button of sheet.querySelectorAll("#segColor button")) {
+      button.setAttribute("aria-checked", String(button.dataset.value === choice.color));
+    }
+    for (const button of sheet.querySelectorAll("#timeGrid button")) {
+      button.setAttribute("aria-checked", String(button.dataset.value === choice.time));
+    }
+    document.getElementById("helpToggle").checked = choice.help;
+    document.getElementById("evalToggle").checked = choice.evalBar;
+    const note = document.getElementById("ratedNote");
+    note.classList.toggle("casual", choice.help);
+    note.innerHTML = choice.help
+      ? "<b>Rated unless you use help.</b> A hint or a take back makes the game casual, with no rating change."
+      : "<b>Rated.</b> No hints and no take backs: your rating changes with the result.";
+  }
+
+  function buildTimeGrid() {
+    const grid = document.getElementById("timeGrid");
+    grid.innerHTML = "";
+    for (const control of TIME_CONTROLS) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("role", "radio");
+      button.className = "time-btn" + (control.wide ? " wide" : "");
+      button.dataset.value = control.id;
+      button.innerHTML = `<b>${control.label}</b><small>${control.sub}</small>`;
+      grid.appendChild(button);
+    }
+  }
+
+  function openGameSheet(opponent) {
+    chosenOpponent = opponent;
+    const saved = getState().profile.game || {};
+    choice = { ...DEFAULT_GAME, ...saved };
+    document.getElementById("sheetFace").innerHTML = faceImg(opponent.botName);
+    document.getElementById("sheetName").textContent = opponent.botName;
+    document.getElementById("sheetRating").textContent = opponent.adaptive
+      ? `Plays near ${opponent.botRating}`
+      : `${opponent.approx ? "~" : ""}${opponent.botRating} rating`;
+    renderSheet();
+    sheet.classList.remove("hidden");
+  }
+
+  function closeGameSheet() {
+    sheet.classList.add("hidden");
+    chosenOpponent = null;
+  }
+
+  buildTimeGrid();
+  document.getElementById("sheetBackdrop").addEventListener("click", closeGameSheet);
+  document.getElementById("sheetClose").addEventListener("click", closeGameSheet);
+  document.getElementById("segColor").addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    choice.color = button.dataset.value;
+    renderSheet();
+  });
+  document.getElementById("timeGrid").addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    choice.time = button.dataset.value;
+    renderSheet();
+  });
+  document.getElementById("helpToggle").addEventListener("change", (event) => {
+    choice.help = event.target.checked;
+    renderSheet();
+  });
+  document.getElementById("evalToggle").addEventListener("change", (event) => {
+    choice.evalBar = event.target.checked;
+    renderSheet();
+  });
+  document.getElementById("sheetStart").addEventListener("click", () => {
+    if (!chosenOpponent) return;
+    const opponent = chosenOpponent;
+    getState().profile.game = { ...choice };
+    saveState();
+    closeGameSheet();
+    startGame({ ...opponent, color: choice.color, time: choice.time, help: choice.help, evalBar: choice.evalBar });
+  });
 
   function showSetup() {
     meta = null;
@@ -225,8 +324,15 @@ export function createPlayView(ui) {
   function startGame(setup) {
     lastSetup = setup;
     game = new Chess();
-    const playerColor = Math.random() < 0.5 ? "w" : "b";
+    const playerColor = setup.color === "w" || setup.color === "b" ? setup.color : Math.random() < 0.5 ? "w" : "b";
+    const control = TIME_CONTROLS.find((entry) => entry.id === setup.time && entry.base) || null;
     meta = {
+      control,
+      clock: control ? { w: control.base * 1000, b: control.base * 1000 } : null,
+      lastTick: performance.now(),
+      help: setup.help !== false,
+      evalBar: setup.evalBar !== false,
+      casual: false,
       mode: setup.mode || "play",
       level: setup.level,
       adaptive: !!setup.adaptive,
@@ -240,7 +346,7 @@ export function createPlayView(ui) {
       hint: null,
       flip: false,
       hintUsed: 0,
-      elapsed: { w: 0, b: 0 },
+      elapsed: { w: 0, b: 0 }, // milliseconds, for games without a clock
       onEnd: setup.onEnd || null,
       onExit: setup.onExit || null,
       startedAt: Date.now(),
@@ -255,23 +361,50 @@ export function createPlayView(ui) {
     ui.reviewBtn.classList.add("hidden");
     ui.resign.classList.remove("hidden");
     ui.setupBack.textContent = meta.mode === "league" ? "Back to league" : "Change opponent";
+    // The rules chosen for this game: help buttons and the evaluation bar can be switched off.
+    ui.hint.classList.toggle("hidden", !meta.help);
+    ui.undo.classList.toggle("hidden", !meta.help);
+    ui.evalBar.classList.toggle("hidden", !meta.evalBar);
+    ui.evalText.textContent = "";
+    window.dispatchEvent(new Event("resize"));
     startClock();
     render();
-    updateEval();
+    if (meta.evalBar) updateEval();
 
     if (game.turn() !== playerColor) botTurn();
   }
 
   function tick() {
     if (!meta || meta.result) return;
-    meta.elapsed[game.turn()] += 1;
+    const now = performance.now();
+    const spent = Math.min(1500, now - meta.lastTick); // a paused app must not burn the whole clock
+    meta.lastTick = now;
+    const side = game.turn();
+    if (meta.clock) {
+      meta.clock[side] -= spent;
+      if (meta.clock[side] <= 0) {
+        meta.clock[side] = 0;
+        renderClocks();
+        const mine = side === meta.playerColor;
+        finish(mine ? "loss" : "win", mine ? "You ran out of time" : `${meta.botName} ran out of time`);
+        return;
+      }
+    } else {
+      meta.elapsed[side] += spent;
+    }
     renderClocks();
   }
 
   function startClock() {
     stopClock();
-    timer = setInterval(tick, 1000);
+    meta.lastTick = performance.now();
+    timer = setInterval(tick, 100);
     renderClocks();
+  }
+
+  // The mover gets the increment after a move.
+  function addIncrement(side) {
+    if (meta && meta.clock && meta.control && meta.control.inc) meta.clock[side] += meta.control.inc * 1000;
   }
 
   function stopClock() {
@@ -279,16 +412,25 @@ export function createPlayView(ui) {
     timer = null;
   }
 
-  function formatTime(seconds) {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m}:${String(s).padStart(2, "0")}`;
+  // m:ss, and tenths of a second in the last ten seconds of a countdown.
+  function formatTime(ms, countdown) {
+    if (countdown && ms < 10000) return (Math.max(0, ms) / 1000).toFixed(1);
+    const seconds = countdown ? Math.ceil(ms / 1000) : Math.floor(ms / 1000);
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   }
 
   function renderClocks() {
     if (!meta) return;
-    ui.botClock.textContent = formatTime(meta.elapsed[meta.playerColor === "w" ? "b" : "w"]);
-    ui.meClock.textContent = formatTime(meta.elapsed[meta.playerColor]);
+    const theirs = meta.playerColor === "w" ? "b" : "w";
+    const countdown = !!meta.clock;
+    const value = (side) => (countdown ? meta.clock[side] : meta.elapsed[side]);
+    ui.botClock.textContent = formatTime(value(theirs), countdown);
+    ui.meClock.textContent = formatTime(value(meta.playerColor), countdown);
+    const turn = meta.result ? null : game.turn();
+    ui.botClock.classList.toggle("active", turn === theirs);
+    ui.meClock.classList.toggle("active", turn === meta.playerColor);
+    ui.botClock.classList.toggle("low", countdown && meta.clock[theirs] < 10000);
+    ui.meClock.classList.toggle("low", countdown && meta.clock[meta.playerColor] < 10000);
   }
 
   function isPlayerTurn() {
@@ -324,7 +466,7 @@ export function createPlayView(ui) {
         : `Level ${meta.level.id} · rated about ${meta.level.rating}`;
     ui.meAvatar.innerHTML = faceImg("you");
     ui.meName.textContent = getState().profile.name || "You";
-    ui.meSub.textContent = `${colorName(meta.playerColor)} · ${getState().play.rating} play rating`;
+    ui.meSub.textContent = `${colorName(meta.playerColor)} · ${getState().play.rating} play rating${meta.casual ? " · casual" : ""}`;
 
     const balance = materialBalance(game);
     const mine = meta.playerColor === "w" ? balance : -balance;
@@ -412,11 +554,12 @@ export function createPlayView(ui) {
 
     const move = game.move({ from, to, promotion: promotion || undefined });
     if (!move) return;
+    addIncrement(move.color);
     meta.lastMove = { from: move.from, to: move.to };
     selected = null;
     render();
     moveSound(move, game.inCheck());
-    updateEval();
+    if (meta.evalBar) updateEval();
 
     if (checkEnd()) return;
     botTurn();
@@ -427,12 +570,15 @@ export function createPlayView(ui) {
     const session = meta;
     session.thinking = true;
     render();
-    await sleep(320);
+    await sleep(meta.clock ? 100 : 320);
     if (session !== meta || meta.result) return;
 
     const fen = game.fen();
     const level = meta.level;
-    const move = await engineMove(fen, { level });
+    // With a clock the bot thinks for a share of its remaining time, so a fast game stays fast.
+    const botSide = meta.playerColor === "w" ? "b" : "w";
+    const share = meta.clock ? Math.max(60, Math.min(1500, meta.clock[botSide] / 30)) : null;
+    const move = await engineMove(fen, share ? { level, budget: Math.min(level.budget ?? 800, share), movetime: Math.min(350, share) } : { level });
     if (session !== meta || meta.result) return;
 
     if (!move) {
@@ -442,11 +588,12 @@ export function createPlayView(ui) {
       return;
     }
     const played = game.move(move);
+    addIncrement(played.color);
     meta.lastMove = { from: move.from, to: move.to };
     meta.thinking = false;
     render();
     moveSound(played, game.inCheck());
-    updateEval();
+    if (meta.evalBar) updateEval();
     checkEnd();
   }
 
@@ -484,7 +631,8 @@ export function createPlayView(ui) {
     const play = getState().play;
     const score = result === "win" ? 1 : result === "draw" ? 0.5 : 0;
     const before = play.rating;
-    const { delta, rating } = eloDelta(before, meta.botRating, score, 32);
+    // A game where you used a hint or a take back is casual: it counts in your record but not in your rating.
+    const { delta, rating } = meta.casual ? { delta: 0, rating: before } : eloDelta(before, meta.botRating, score, 32);
     play.rating = rating;
     play.games += 1;
     if (result === "win") play.wins += 1;
@@ -499,7 +647,7 @@ export function createPlayView(ui) {
     ui.result.className = `result ${result}`;
     ui.result.innerHTML = `
       <b>${verb}</b>
-      <span>${reason} · ${meta.botName} ${meta.botRating ? `(${meta.botRating})` : ""} · rating ${delta >= 0 ? "+" : ""}${delta}</span>
+      <span>${reason} · ${meta.botName} ${meta.botRating ? `(${meta.botRating})` : ""} · ${meta.casual ? "casual, rating unchanged" : `rating ${delta >= 0 ? "+" : ""}${delta}`}</span>
     `;
     ui.status.textContent = `${verb} - ${reason}`;
 
@@ -539,6 +687,7 @@ export function createPlayView(ui) {
   async function giveHint() {
     if (!isPlayerTurn()) return;
     meta.hintUsed += 1;
+    meta.casual = true; // help was used, so this game no longer changes your rating
     const session = meta;
     // The best move, from Stockfish when it is there (the built-in engine otherwise).
     const analysis = await analyzeFen(game.fen(), { sfDepth: 16, sfTime: 500, depth: 3, budget: 300 });
@@ -558,6 +707,7 @@ export function createPlayView(ui) {
   function takeBack() {
     if (!meta || meta.result || meta.thinking) return;
     if (game.history().length < 2) return;
+    meta.casual = true;
     game.undo();
     game.undo();
     const history = game.history({ verbose: true });
