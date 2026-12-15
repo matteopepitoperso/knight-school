@@ -217,7 +217,7 @@ export function createLessonRunner(hooks) {
     busy = false;
     $("lessonOptions").innerHTML = "";
     $("lessonPrompt").textContent = step.type === "learn" ? step.title || "" : step.prompt || "";
-    $("lessonText").innerHTML = step.type === "learn" ? rich(step.text) : "";
+    $("lessonText").innerHTML = rich(step.text);
     marks = step.marks || null;
     game = null;
     ctrl = null;

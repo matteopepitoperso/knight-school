@@ -46,7 +46,7 @@ teaches the idea, the last one is a mixed "test" (all `move` or `puzzles` steps,
 
 ## Step types
 
-All text is plain text; `**bold**` is allowed. Keep `text` under about 300 characters, `prompt` under 90.
+All text is plain text; `**bold**` is allowed. Every step except `puzzles` may carry `text` (the coach's line above the board). Keep `text` under about 300 characters, `prompt` under 90.
 Write for a smart adult: short, concrete, friendly, no jargon without explanation. No em dashes or long dashes.
 Never use an emoji.
 
@@ -109,15 +109,30 @@ The engine plays the other side at full strength. The player moves first in the 
 `maxMoves` must be generous: the validator checks the engine can win within `maxMoves` for you, then you get 3 extra
 moves of slack in the app. Use `play` for endgames only (king and queen, king and rook, pawn races, the opposition).
 
-## Teaching rules
+## Teaching rules: learn by doing
 
-1. One idea per lesson. State it, show it, let them do it, then test it.
-2. Start every section with a `learn` step or two, then alternate learning and doing. Never more than two `learn`
-   steps in a row.
-3. At least half the steps in a lesson must be interactive (`move`, `choose`, `squares`, `puzzles`, `play`).
-4. Every interactive step has an `explain` that says why the answer is right.
-5. Facts must be correct. If unsure about a chess fact, leave it out. Positions must be legal and real.
-6. Difficulty rises inside a chapter. Chapter 1 assumes nothing. Chapters 2 to 6 assume chapter 1.
-7. Use the standard algebraic names (Nf3, Bb5+) in text sparingly; explain notation before using it (chapter 1).
-8. Spread the answer positions: do not make every right answer the first option or the same square.
-9. Lesson and section ids are permanent. Do not renumber after release.
+The Academy believes in learning by doing. A lesson is a series of things to DO on a board, not pages to read.
+
+1. **At least 80% of the steps in a lesson are interactive, and at least 60% are `move`, `play`, `squares` or
+   `puzzles` steps.** Reading and multiple choice are the exception, not the method.
+2. **At most one `learn` card per lesson** (an optional opener, two sentences at most), and at most one `choose`
+   step. Put the teaching on the step the learner must do: any step may carry a `text` (the coach's sentence, up to
+   about 260 characters) shown above the board. Teach in the moment: "Knights jump. Move this one to f3."
+3. Even rules lessons are made of moves: "castle kingside", "capture the free pawn", "get out of check three ways",
+   "promote the pawn", "tap every square the bishop attacks". Prefer `move` (use `check: "legal"` in chapters 1
+   and 5), `squares` and `play` over explaining.
+4. One idea per lesson: do it once simply, then in a harder position, then in a position where it is hidden, then
+   a mixed "test" with `puzzles` steps.
+5. Every interactive step has an `explain` (why the answer is right) and every `move` or `play` step a `hint`.
+6. Facts must be correct. If unsure about a chess fact, leave it out. Positions must be legal and real.
+7. Difficulty rises inside a chapter. Chapter 1 assumes nothing. Chapters 2 to 6 assume chapter 1.
+8. Use standard algebraic names (Nf3, Bb5+) sparingly; explain notation before using it (chapter 1).
+9. Spread the answer positions: vary squares, colours and `orientation`.
+10. Lesson and section ids are permanent. Do not renumber after release.
+
+## Homework: lessons feed the Puzzles tab
+
+Give every lesson that teaches a tactical or checkmate idea a `themes` list (values from the puzzle theme list
+above), for example `themes: ["fork"]`. When a learner finishes the lesson, those themes become "homework": the
+Puzzles tab offers more real puzzles on exactly what they studied. Lessons with no matching theme (rules,
+openings, strategy) can omit `themes`. `puzzles` steps already add their theme automatically.

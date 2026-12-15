@@ -237,7 +237,16 @@ for (const [si, section] of (chapter.sections || []).entries()) {
     if (steps.length < 6) warn(lWhere, `only ${steps.length} steps (target 6 to 10)`);
     if (steps.length > 12) warn(lWhere, `${steps.length} steps is long (target 6 to 10)`);
     const interactive = steps.filter((step) => step.type !== "learn").length;
-    if (interactive < steps.length / 2) warn(lWhere, `only ${interactive}/${steps.length} steps are interactive (need at least half)`);
+    if (interactive < steps.length * 0.8) warn(lWhere, `only ${interactive}/${steps.length} steps are interactive (learning by doing: at least 80%)`);
+    const learns = steps.filter((step) => step.type === "learn").length;
+    if (learns > 1) warn(lWhere, `${learns} learn cards (at most 1 per lesson; put teaching text on the step you ask them to do, in "text")`);
+    const chooses = steps.filter((step) => step.type === "choose").length;
+    if (chooses > 1) warn(lWhere, `${chooses} choose steps (at most 1 per lesson; prefer move, squares or play)`);
+    const moveish = steps.filter((step) => ["move", "play", "squares", "puzzles"].includes(step.type)).length;
+    if (moveish < steps.length * 0.6) warn(lWhere, `only ${moveish}/${steps.length} steps are move, squares, play or puzzles steps (at least 60%)`);
+    if (lesson.themes !== undefined) {
+      if (!Array.isArray(lesson.themes) || !lesson.themes.every((theme) => THEMES.has(theme))) err(lWhere, "themes must be a list of puzzle themes");
+    }
     let learnRun = 0;
     for (const [i, step] of steps.entries()) {
       const where = `${lWhere} step ${i + 1} (${step.type})`;
@@ -250,6 +259,7 @@ for (const [si, section] of (chapter.sections || []).entries()) {
       learnRun = step.type === "learn" ? learnRun + 1 : 0;
       if (learnRun > 2) warn(where, "more than two learn steps in a row");
       checkMarks(where, step.marks);
+      if (step.text !== undefined && step.type !== "learn") checkText(where, "text", step.text, 260);
       if (step.orientation && !["w", "b"].includes(step.orientation)) err(where, "orientation must be w or b");
 
       if (step.type === "learn") {

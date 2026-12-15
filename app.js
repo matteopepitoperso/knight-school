@@ -161,6 +161,7 @@ function setView(name) {
   if (location.hash !== `#${name}`) history.replaceState(null, "", `#${name}`);
   updateAll();
   if (name === "learn") academyView.render();
+  if (name === "puzzles") puzzleView.refresh();
   fitBoards();
   window.scrollTo(0, 0);
 }

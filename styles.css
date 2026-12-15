@@ -862,3 +862,12 @@ body.in-lesson .tabbar { display: none; }
 .done-stats b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
 .done-stats small { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
 .done-more { margin: 0 0 6px; padding: 10px 14px; border-radius: 14px; background: rgba(242, 180, 65, 0.14); color: var(--gold-light); font-weight: 700; font-size: 14px; }
+
+/* ---------- homework ---------- */
+
+.homework { background: linear-gradient(135deg, rgba(91, 140, 255, 0.16), var(--surface) 70%); border-color: rgba(91, 140, 255, 0.35); }
+.homework-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.homework-head h3 { margin: 0; font-size: 17px; }
+.homework-head p { margin: 2px 0 0; font-size: 13px; }
+.homework-icon { flex: 0 0 auto; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: rgba(91, 140, 255, 0.22); }
+.homework-icon svg { width: 23px; height: 23px; fill: none; stroke: #9db8ff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
