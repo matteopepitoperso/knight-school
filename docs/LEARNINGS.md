@@ -113,6 +113,30 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **Own the simulator.** Create a dedicated one, shut it down and delete it when done. Network inside it can hang
   for a whole session; do not block the release on it.
 
+## Review submission, onboarding and delete (second round)
+
+- **`confirm()` does nothing in a WKWebView without a `WKUIDelegate`.** It answers "no" silently, so "Delete
+  account" and every "are you sure?" button looked dead. Implement `runJavaScriptConfirmPanel...` and the alert
+  version with a `UIAlertController`. Test destructive buttons on a device, not only in a browser.
+- **Onboarding screen.** The first screen in the app offers Sign in with Apple and a plain "Continue without an
+  account" (do not force a sign-in for an app that works without one). It comes back after sign out or delete.
+  The web page shows it only when the native bridge exists, so the website stays a normal page.
+- **Account actions at the top of Profile**, with a sentence saying what delete removes.
+- **Submission was blocked by two China-only compliance forms** (security assessment, AI-generated content).
+  The clean answer is to switch mainland China and Vietnam off in availability (`asc_territory.mjs off CHN VNM`).
+- **Age rating gets new questions over time.** `gunsOrOtherWeapons` takes `"NONE"` (a string) and the API wants every
+  answer in the same PATCH, so the tool's one-by-one retry never succeeds. Send the full set.
+- **Content rights.** Third-party material with open licences (Lichess CC0, Cburnett CC BY-SA, DiceBear CC0) means
+  `USES_THIRD_PARTY_CONTENT`. `asc_release.mjs` resets it to its default on every run, so patch it again after.
+- **App Privacy** answer "No, we do not collect data" is right when nothing leaves the device except Apple's own
+  sign-in and iCloud. Publish it after saving, or it stays a draft.
+- **A build can sit in PROCESSING for over an hour** (build 3) while the next upload (build 5) is valid in
+  minutes. Upload another build instead of waiting, and use whichever is valid first.
+- **Replacing a submission:** `PATCH /v1/reviewSubmissions/<id>` with `canceled: true`, wait for
+  `DEVELOPER_REJECTED`, run the release script with the new build, patch content rights, then submit again.
+- **A walkthrough video can be recorded headless** (Playwright `recordVideo`, then `ffmpeg` to H.264 mp4). Say in
+  the notes how it was captured and which native parts it does not show.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.
