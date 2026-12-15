@@ -2,6 +2,7 @@
 
 import { levelForRating } from "./engine.js";
 import { getState, saveState } from "./store.js";
+import { faceImg } from "./faces.js";
 
 export const DIVISIONS = [
   {
@@ -185,7 +186,7 @@ export function createLeagueView(ui, hooks) {
       const pos = document.createElement("td");
       pos.textContent = String(index + 1);
       const name = document.createElement("td");
-      name.innerHTML = `<span class="table-face">${row.face}</span> ${row.name}`;
+      name.innerHTML = `<span class="table-face">${faceImg(row.name)}</span> ${row.name}`;
       const played = document.createElement("td");
       played.textContent = String(row.played);
       const points = document.createElement("td");
@@ -215,7 +216,7 @@ export function createLeagueView(ui, hooks) {
     const botLevel = levelForRating(bot.rating);
 
     ui.status.className = "league-status";
-    ui.status.innerHTML = `<b>Next: ${bot.face} ${bot.name} (${bot.rating})</b><span>Level ${botLevel.id} bot. Win to move up the table.</span>`;
+    ui.status.innerHTML = `<b>${faceImg(bot.name)} Next: ${bot.name} (${bot.rating})</b><span>Level ${botLevel.id} bot. Win to move up the table.</span>`;
     ui.playBtn.classList.remove("hidden");
     ui.playBtn.textContent = `Play round ${league.round + 1}`;
     ui.nextSeasonBtn.classList.add("hidden");

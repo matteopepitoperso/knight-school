@@ -4,6 +4,7 @@ import { Chess } from "../vendor/chess.js";
 import { bindBoard, drawBoard, legalTargets, askPromotion, colorName, findKing, materialBalance } from "./board.js";
 import { chooseMove, levelById, levelForRating, LEVELS, ADAPTIVE } from "./engine.js";
 import { addHistory, eloDelta, getState, saveState } from "./store.js";
+import { faceImg } from "./faces.js";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -113,7 +114,7 @@ export function createPlayView(ui) {
     card.type = "button";
     card.className = "bot-card" + (adaptive ? " adaptive" : "");
     card.innerHTML = `
-      <span class="bot-face" aria-hidden="true">${face}</span>
+      <span class="bot-face" aria-hidden="true">${faceImg(name)}</span>
       <span class="bot-text">
         <b>${name}</b>
         <small>${sub}</small>
@@ -235,12 +236,12 @@ export function createPlayView(ui) {
     });
 
     const opponentColor = meta.playerColor === "w" ? "b" : "w";
-    ui.botAvatar.textContent = meta.face;
+    ui.botAvatar.innerHTML = faceImg(meta.botName);
     ui.botName.textContent = meta.botName;
     ui.botSub.textContent = meta.adaptive
       ? `Adaptive · plays near ${meta.botRating}`
       : `Level ${meta.level.id} · around ${meta.level.rating}`;
-    ui.meAvatar.textContent = "🧑";
+    ui.meAvatar.innerHTML = faceImg("you");
     ui.meName.textContent = getState().profile.name || "You";
     ui.meSub.textContent = `${colorName(meta.playerColor)} · ${getState().play.rating} play rating`;
 

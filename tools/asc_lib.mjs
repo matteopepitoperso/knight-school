@@ -5,7 +5,7 @@ import { readFileSync } from 'fs';
 import { homedir } from 'os';
 import * as jose from 'jose';
 
-export const APP_ID = process.env.ASC_APP_ID || '0000000000'; // placeholder: the 10-digit app id
+export const APP_ID = process.env.ASC_APP_ID || '6847509271';
 const KEY_ID = process.env.ASC_KEY_ID || '94BHS8Z6V5';
 const ISSUER = process.env.ASC_ISSUER || 'cc9b6eb7-13b8-495f-9a52-13ce619401f1';
 const KEY_PATH = process.env.ASC_KEY_PATH || `${homedir()}/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8`;

@@ -4,6 +4,7 @@
 const STORE_KEY = "knight-school-v2";
 const LEGACY_KEY = "knight-school-v1";
 const MAX_HISTORY = 60;
+const MAX_RATING_LOG = 300;
 export const RATING_START_PLAY = 1000;
 
 export function todayKey(date = new Date()) {
@@ -14,7 +15,11 @@ export function defaultState() {
   return {
     version: 2,
     updatedAt: 0,
-    profile: { name: "" },
+    profile: { name: "", board: "classic", remind: true },
+    // Days you played in a row. `days` keeps the last 60 played dates (YYYY-MM-DD).
+    daily: { streak: 0, best: 0, last: "", days: [] },
+    // Rating over time: { at, kind: "puzzle" | "play", rating }.
+    ratingLog: [],
     puzzles: {
       rating: 1200,
       solved: 0,
@@ -75,8 +80,11 @@ export function loadState() {
       play: { ...fresh.play, ...(saved.play || {}) },
       league: { ...fresh.league, ...(saved.league || {}) },
       profile: { ...fresh.profile, ...(saved.profile || {}) },
+      daily: { ...fresh.daily, ...(saved.daily || {}) },
     };
     if (!Array.isArray(state.history)) state.history = [];
+    if (!Array.isArray(state.ratingLog)) state.ratingLog = [];
+    if (!Array.isArray(state.daily.days)) state.daily.days = [];
     if (!Array.isArray(state.league.yourResults)) state.league.yourResults = [];
   }
   if (state.puzzles.today.date !== todayKey()) {
@@ -94,8 +102,11 @@ export function replaceState(next, { push = true, silent = false } = {}) {
     play: { ...fresh.play, ...(next.play || {}) },
     league: { ...fresh.league, ...(next.league || {}) },
     profile: { ...fresh.profile, ...(next.profile || {}) },
+    daily: { ...fresh.daily, ...(next.daily || {}) },
     history: Array.isArray(next.history) ? next.history : [],
+    ratingLog: Array.isArray(next.ratingLog) ? next.ratingLog : [],
   };
+  if (!Array.isArray(state.daily.days)) state.daily.days = [];
   if (state.puzzles.today.date !== todayKey()) state.puzzles.today = { date: todayKey(), count: 0 };
   persist();
   if (push) pushCloud();
@@ -131,6 +142,44 @@ function notify() {
 export function addHistory(entry) {
   state.history.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, at: Date.now(), ...entry });
   if (state.history.length > MAX_HISTORY) state.history.length = MAX_HISTORY;
+
+  // Rating over time, one line per kind. The first point is where the rating started.
+  if (typeof entry.ratingAfter === "number") {
+    const kind = entry.kind === "puzzle" ? "puzzle" : "play";
+    const now = Date.now();
+    if (!state.ratingLog.some((point) => point.kind === kind) && typeof entry.ratingBefore === "number") {
+      state.ratingLog.push({ at: now - 1, kind, rating: entry.ratingBefore });
+    }
+    state.ratingLog.push({ at: now, kind, rating: entry.ratingAfter });
+    if (state.ratingLog.length > MAX_RATING_LOG) state.ratingLog.splice(0, state.ratingLog.length - MAX_RATING_LOG);
+  }
+
+  markPlayedToday();
+}
+
+/* ---------- daily streak ---------- */
+
+function dayBefore(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  return todayKey(new Date(y, m - 1, d - 1));
+}
+
+function markPlayedToday() {
+  const daily = state.daily;
+  const today = todayKey();
+  if (daily.last === today) return;
+  daily.streak = daily.last === dayBefore(today) ? daily.streak + 1 : 1;
+  daily.best = Math.max(daily.best, daily.streak);
+  daily.last = today;
+  daily.days.push(today);
+  if (daily.days.length > 60) daily.days.splice(0, daily.days.length - 60);
+}
+
+/** Days in a row you played, counting today only if you already played. A missed day resets it to 0. */
+export function currentStreak(s = state) {
+  const today = todayKey();
+  if (s.daily.last === today || s.daily.last === dayBefore(today)) return s.daily.streak;
+  return 0;
 }
 
 export function clearHistory() {

@@ -46,6 +46,34 @@ also in the `appstore-template` repo (`appstore/LEARNINGS.md`).
 - Check the signed entitlements: `codesign -d --entitlements - <archive>/Products/Applications/<App>.app`.
 - SourceKit shows false errors for single files of the iOS target. Trust `xcodebuild`.
 
+## Mobile design, as the owner saw it on TestFlight build 1
+
+- **White bars at the top and bottom.** SwiftUI keeps a `WKWebView` inside the safe area, and the page
+  background shows through. Fix: `.ignoresSafeArea()` on the web view, `contentInsetAdjustmentBehavior =
+  .never`, `viewport-fit=cover` in the page, and `env(safe-area-inset-*)` padding in the CSS.
+- **Hairlines between board squares.** A repeating `conic-gradient` on the board seams at fractional pixel
+  sizes. Fix: every square paints its own solid colour, and JS sizes the board to a multiple of 8 pixels
+  (`fitBoards` in `app.js`). Highlights are square, not rounded.
+- **A blank gap in the Play tab.** The empty board and player strips showed before a game. Fix: hide the
+  board with `#view-play:has(#playSetup:not(.hidden))` until a game starts.
+- **Tabs.** A fixed bottom bar with line icons and 10 px labels, like Pacenotes: flat, one accent colour for the
+  active tab, safe-area padding. The old top pill tabs did not fit a phone.
+- **Board styles** are CSS variables set from `js/themes.js` (classic, medieval, fantasy, forest, ocean,
+  midnight, candy, castle). A texture is a pseudo-element on the board, so pieces stay crisp. Pieces use
+  their own colours, no grey filters.
+- **Faces** are bundled SVGs from DiceBear Lorelei (CC0), generated offline with the npm packages, one file per
+  character in `assets/avatars/`. No hotlinking, so they work offline.
+- **Rating over time** needs data from the start: `addHistory` in `store.js` writes `ratingLog` and the daily
+  streak, so puzzles, bot games and league games all count. The chart is plain SVG, no library.
+- **Daily streak** counts days played in a row (not puzzles solved in a row). A missed day shows 0.
+- **Reminders** are local notifications scheduled by the shell (`Reminders.swift`): 18:30, at most 3 days ahead,
+  re-armed on every launch and every game. The permission prompt appears after the first puzzle or game, or when
+  the switch is turned on, never at launch. Knight School has no correspondence games, so no push is needed.
+- **New Swift file, old project.** XcodeGen only picks up a new file when you run `xcodegen generate`.
+  `scripts/testflight.sh` does that; a plain `xcodebuild` does not.
+- **The simulator had no network** in this session (even Safari hung), so the layout was checked in a
+  phone-sized headless browser (440 x 900 at 2x), and the web-to-native bridge was faked.
+
 ## Before the first App Store submission
 
 Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
