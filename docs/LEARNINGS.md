@@ -249,6 +249,18 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   field. State is loaded after the views are built, so render lists from the subscribe/updateAll path, not only at
   construction.
 
+## Owner feedback after build 11 (eighth round)
+
+- **A floating tab bar shows the page through the gaps.** Make the bar solid, full width, flush with the bottom and
+  padded by the safe area. It reads as native and nothing leaks behind it.
+- **Let a wrong move play out.** In a puzzle, put the wrong move on the board, let the engine answer it (Stockfish,
+  about 220 ms), hold for a beat, then take both back and buzz. The player sees why it fails. Lock the board during
+  it and bail out if the puzzle changed meanwhile.
+- **Hints in steps.** After the first miss the piece to move glows; after the second, its target square too.
+  A "Solution" button stays for the rest.
+- **Name is editable in place.** Tap the name on Profile, type, Enter. A name you set beats the Apple or sign-in
+  name. Capped at 20 characters.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

@@ -5,6 +5,7 @@ import { bindBoard, drawBoard, legalTargets, askPromotion, colorName, findKing }
 import { addHistory, defaultState, getState, saveState } from "./store.js";
 import { moveSound, sound } from "./sound.js";
 import { confetti } from "./fx.js";
+import { analyzeFen } from "./analysis.js";
 
 const DAILY_GOAL = 5;
 const MINUTE = 60 * 1000;
@@ -177,6 +178,7 @@ export function createPuzzlesView(ui) {
       targets: selected ? legalTargets(game, selected) : new Map(),
       lastMove: last ? { from: last.from, to: last.to } : null,
       checkSquare: game.inCheck() ? findKing(game, game.turn()) : null,
+      hint: current && !current.done ? current.hint : null,
       locked: !current || current.done || busy,
     });
     ui.turn.innerHTML = current && !current.done
@@ -184,10 +186,41 @@ export function createPuzzlesView(ui) {
       : "Puzzle finished";
   }
 
-  function wrongMove() {
+  // A wrong move is played out so you can see why it fails: the move goes on the board, the opponent
+  // answers, then both are taken back and the puzzle is as before. After a miss, the piece to move glows.
+  async function wrongMove(from, to, promotion) {
     current.wrong += 1;
     markMiss(current.puzzle);
+    const puzzle = current;
     selected = null;
+    busy = true;
+
+    const tried = game.move({ from, to, promotion: promotion || undefined });
+    let answered = false;
+    if (tried) {
+      render();
+      moveSound(tried, game.inCheck());
+      await sleep(520);
+      if (current === puzzle && !game.isGameOver()) {
+        const analysis = await analyzeFen(game.fen(), { sfDepth: 12, sfTime: 220, depth: 3, budget: 220 });
+        if (current === puzzle && analysis && analysis.best) {
+          const reply = game.move({ from: analysis.best.from, to: analysis.best.to, promotion: analysis.best.promotion });
+          if (reply) {
+            answered = true;
+            render();
+            moveSound(reply, game.inCheck());
+          }
+        }
+      }
+      await sleep(answered ? 1100 : 500);
+      if (current !== puzzle) return;
+      if (answered) game.undo();
+      game.undo();
+    }
+
+    busy = false;
+    const target = uciToMove(current.moves[current.cursor]);
+    current.hint = current.wrong === 1 ? { from: target.from } : { from: target.from, to: target.to };
     ui.board.classList.remove("shake");
     void ui.board.offsetWidth;
     ui.board.classList.add("shake");
@@ -196,8 +229,8 @@ export function createPuzzlesView(ui) {
     window.webkit?.messageHandlers?.haptic?.postMessage("error");
     feedback(
       current.wrong === 1
-        ? "<strong>Not that move.</strong> The position is still the same. Look for a check, a capture, or a threat. This puzzle is now in your review list."
-        : "<strong>Still not it.</strong> You can try again, skip, or show the solution.",
+        ? "<strong>Not that move.</strong> You saw how they answer. Hint: the glowing piece is the one to move. This puzzle is now in your review list."
+        : "<strong>Still not it.</strong> The glowing squares show the move. You can try again, skip, or show the solution.",
       "bad"
     );
     render();
@@ -214,9 +247,10 @@ export function createPuzzlesView(ui) {
     if (current.done) return;
 
     const uci = from + to + (promotion || "");
-    if (uci !== current.moves[current.cursor]) return wrongMove();
+    if (uci !== current.moves[current.cursor]) return wrongMove(from, to, promotion);
 
     selected = null;
+    current.hint = null;
     const played = game.move(uciToMove(uci));
     current.cursor += 1;
     render();
