@@ -34,7 +34,6 @@ const ver = await versionFor(version);
 const infos = (await api('GET', `/v1/apps/${APP_ID}/appInfos`)).data;
 const info = infos.find((i) => !['READY_FOR_DISTRIBUTION', 'REPLACED_WITH_NEW_INFO'].includes(i.attributes.appStoreState)) || infos[0];
 const infoLocs = (await api('GET', `/v1/appInfos/${info.id}/appInfoLocalizations`)).data;
-const verLocs = (await api('GET', `/v1/appStoreVersions/${ver.id}/appStoreVersionLocalizations`)).data;
 
 for (const [locale, m] of Object.entries(meta)) {
   if (locale.startsWith('_')) continue;
@@ -46,7 +45,9 @@ for (const [locale, m] of Object.entries(meta)) {
 
   const verAttrs = { description: m.description, keywords: m.keywords, promotionalText: m.promotionalText,
     supportUrl: m.supportUrl, marketingUrl: m.marketingUrl };
-  const vl = verLocs.find((l) => l.attributes.locale === locale);
+  // Creating an appInfoLocalization auto-creates the version localization, so read them again first.
+  const freshVerLocs = (await api('GET', `/v1/appStoreVersions/${ver.id}/appStoreVersionLocalizations`)).data;
+  const vl = freshVerLocs.find((l) => l.attributes.locale === locale);
   if (vl) await api('PATCH', `/v1/appStoreVersionLocalizations/${vl.id}`, { data: { type: 'appStoreVersionLocalizations', id: vl.id, attributes: verAttrs } });
   else await api('POST', '/v1/appStoreVersionLocalizations', { data: { type: 'appStoreVersionLocalizations', attributes: { locale, ...verAttrs },
     relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } } } });
