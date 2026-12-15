@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f8fa">
 <meta name="description" content="Chess tactics, full games against bots, and a league. No XP limit, no paywall.">
 <title>Knight School - learn chess, no limits</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
@@ -12,25 +13,22 @@
 <header class="topbar">
   <div class="brand">
     <span class="logo" aria-hidden="true">♞</span>
-    <div>
-      <h1>Knight School</h1>
-      <p>Learn chess. No XP. No limit.</p>
-    </div>
+    <h1>Knight School</h1>
   </div>
 
-  <nav class="tabs" aria-label="Sections">
-    <button class="tab" type="button" data-view="puzzles" aria-current="page">Puzzles</button>
-    <button class="tab" type="button" data-view="play">Play</button>
-    <button class="tab" type="button" data-view="league">League</button>
-    <button class="tab" type="button" data-view="profile">Profile</button>
-  </nav>
+  <div class="top-stats" aria-label="Your numbers">
+    <span class="stat-chip flame" title="Days played in a row">
+      <svg class="flame-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+      <b id="streakValue">0</b>
+    </span>
+    <span class="stat-chip" title="Puzzle rating"><b id="ratingValue">1200</b><small>puzzle</small></span>
+  </div>
 
-  <div class="meters" aria-label="Your numbers">
-    <div class="meter"><b id="ratingValue">1200</b><span>puzzle</span></div>
-    <div class="meter"><b id="playRatingValue">1000</b><span>play</span></div>
-    <div class="meter"><b id="todayValue">0 / 5</b><span>today</span></div>
-    <div class="meter"><b id="streakValue">0</b><span>streak</span></div>
-    <button id="accountBtn" class="ghost small" type="button">Sign in</button>
+  <!-- Kept for the scripts that update them; shown in the Profile tab instead. -->
+  <div class="meters hidden">
+    <b id="playRatingValue">1000</b>
+    <b id="todayValue">0 / 5</b>
+    <button id="accountBtn" type="button">Sign in</button>
   </div>
 </header>
 
@@ -41,8 +39,8 @@
     <div class="board-foot">
       <span id="turnText" class="turn">-</span>
       <div class="board-tools">
-        <button id="flipBtn" class="ghost small" type="button">Flip board</button>
-        <button id="revealBtn" class="ghost small" type="button">Show solution</button>
+        <button id="flipBtn" class="ghost small" type="button">Flip</button>
+        <button id="revealBtn" class="ghost small" type="button">Solution</button>
       </div>
     </div>
   </section>
@@ -55,7 +53,7 @@
         <span id="reviewBadge" class="badge review hidden">Review</span>
       </div>
       <h2 id="prompt">Find the best move.</h2>
-      <p id="feedback" class="feedback" aria-live="polite">Click a piece, then click the square you want.</p>
+      <p id="feedback" class="feedback" aria-live="polite">Tap a piece, then tap the square you want.</p>
       <button id="nextBtn" class="primary" type="button">Next puzzle</button>
     </section>
 
@@ -71,7 +69,7 @@
       <dl class="stats">
         <div><dt>Solved</dt><dd id="statSolved">0</dd></div>
         <div><dt>First try</dt><dd id="statClean">-</dd></div>
-        <div><dt>Best streak</dt><dd id="statBest">0</dd></div>
+        <div><dt>Best run</dt><dd id="statBest">0</dd></div>
         <div><dt>In review</dt><dd id="statReview">0</dd></div>
       </dl>
       <button id="reviewBtn" class="ghost" type="button" disabled>Review mistakes now</button>
@@ -80,6 +78,7 @@
 
     <footer class="credit">
       Puzzles from the Lichess puzzle database (CC0). Pieces by Cburnett (CC BY-SA 3.0).
+      Faces by Lisa Wischofsky, DiceBear Lorelei (CC0).
     </footer>
   </aside>
 </main>
@@ -87,7 +86,7 @@
 <main id="view-play" class="view hidden">
   <section class="board-wrap" aria-label="Game board">
     <div class="player-strip">
-      <span id="botAvatar" class="avatar small" aria-hidden="true">♞</span>
+      <span id="botAvatar" class="avatar small" aria-hidden="true"></span>
       <div class="who"><b id="botName">Choose a bot</b><small id="botSub">5 levels and an adaptive coach</small></div>
       <span id="botMaterial" class="material"></span>
       <span id="botClock" class="clock">0:00</span>
@@ -95,7 +94,7 @@
     <div id="playBoard" class="board" role="grid" aria-label="Chess game"></div>
     <div id="playPromo" class="promo hidden" role="dialog" aria-label="Choose a piece to promote to"></div>
     <div class="player-strip me">
-      <span id="meAvatar" class="avatar small" aria-hidden="true">🧑</span>
+      <span id="meAvatar" class="avatar small" aria-hidden="true"></span>
       <div class="who"><b id="meName">You</b><small id="meSub">1000 play rating</small></div>
       <span id="meMaterial" class="material"></span>
       <span id="meClock" class="clock">0:00</span>
@@ -112,7 +111,7 @@
   <aside class="panel">
     <section id="playSetup" class="card">
       <h2>Play a full game</h2>
-      <p class="muted">Pick a bot. There is no clock to run out. Take your time.</p>
+      <p class="muted">Pick an opponent. There is no clock to run out. Take your time.</p>
       <div id="botList" class="bot-list"></div>
     </section>
 
@@ -172,7 +171,7 @@
 <main id="view-profile" class="view single hidden">
   <section class="card">
     <div class="profile-head">
-      <span id="profileAvatar" class="avatar" aria-hidden="true">🧑</span>
+      <span id="profileAvatar" class="avatar" aria-hidden="true"></span>
       <div>
         <h2 id="profileName">Guest</h2>
         <p id="profileEmail" class="muted">Your progress is saved in this browser only.</p>
@@ -188,11 +187,33 @@
 
     <div id="accountBox" class="hidden">
       <p id="syncNote" class="muted">Profile and history saved to your account.</p>
-      <form id="signOutForm" method="post" action="/auth/freebuff/signout">
-        <button class="ghost" type="submit">Sign out</button>
-      </form>
-      <button id="deleteAccount" class="ghost hidden" type="button">Delete account and data</button>
     </div>
+  </section>
+
+  <section class="card streak-card" id="streakCard">
+    <div class="streak-top">
+      <svg class="streak-flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+      <div>
+        <div class="streak-num"><b id="streakBig">0</b> <span id="streakUnit">days</span></div>
+        <p id="streakMsg" class="muted">Play today to start your streak.</p>
+      </div>
+    </div>
+    <div id="streakWeek" class="streak-week" aria-label="This week"></div>
+    <div class="streak-next">
+      <div class="bar"><div id="streakBar" class="bar-fill"></div></div>
+      <small id="streakNext" class="muted"></small>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title">
+      <h3>Rating over time</h3>
+      <div id="chartLegend" class="legend">
+        <button class="legend-btn on" type="button" data-series="puzzle"><i style="background:var(--accent)"></i>Puzzle</button>
+        <button class="legend-btn on" type="button" data-series="play"><i style="background:#4f8cff"></i>Play</button>
+      </div>
+    </div>
+    <div id="ratingChart" class="chart"></div>
   </section>
 
   <section class="card">
@@ -206,11 +227,51 @@
   </section>
 
   <section class="card">
+    <h3>Board</h3>
+    <div id="boardThemes" class="themes" role="group" aria-label="Board style"></div>
+    <h3 class="spaced">Reminders</h3>
+    <label class="switch-row">
+      <span>
+        <b>Daily reminder</b>
+        <small class="muted">A nudge in the evening if you have not played yet.</small>
+      </span>
+      <input id="remindToggle" class="switch" type="checkbox" role="switch">
+    </label>
+  </section>
+
+  <section class="card">
     <h3>History</h3>
     <ul id="historyList" class="history"></ul>
     <button id="clearHistory" class="link" type="button">Clear history</button>
   </section>
+
+  <section id="accountActions" class="card hidden">
+    <h3>Account</h3>
+    <form id="signOutForm" method="post" action="/auth/freebuff/signout">
+      <button class="ghost wide" type="submit">Sign out</button>
+    </form>
+    <button id="deleteAccount" class="ghost wide danger hidden" type="button">Delete account and data</button>
+  </section>
 </main>
+
+<nav class="tabbar" aria-label="Sections">
+  <button class="tab" type="button" data-view="puzzles" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    <span>Puzzles</span>
+  </button>
+  <button class="tab" type="button" data-view="play">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.500 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.500 3.500"/><path d="M5 14l4 4"/><path d="M7 17l-3 3"/><path d="M3 19l2 2"/></svg>
+    <span>Play</span>
+  </button>
+  <button class="tab" type="button" data-view="league">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.500a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.500a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-1.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98 1.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+    <span>League</span>
+  </button>
+  <button class="tab" type="button" data-view="profile">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <span>Profile</span>
+  </button>
+</nav>
 
 <script type="module" src="app.js"></script>
 </body>

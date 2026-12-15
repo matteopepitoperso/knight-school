@@ -4,7 +4,8 @@ import { createPuzzlesView } from "./js/puzzles.js";
 import { createPlayView } from "./js/play.js";
 import { createLeagueView, DIVISIONS } from "./js/league.js";
 import { createProfileView, fetchSession, pullCloud, pushCloud } from "./js/profile.js";
-import { defaultState, getState, loadState, replaceState, setCloudPush, subscribe } from "./js/store.js";
+import { currentStreak, defaultState, getState, loadState, replaceState, saveState, setCloudPush, subscribe, todayKey } from "./js/store.js";
+import { applyBoardTheme, DEFAULT_BOARD } from "./js/themes.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -113,7 +114,22 @@ function setView(name) {
   }
   if (location.hash !== `#${name}`) history.replaceState(null, "", `#${name}`);
   updateAll();
+  fitBoards();
+  window.scrollTo(0, 0);
 }
+
+// Give each board a width that is a multiple of 8 pixels, so every square is a whole number of pixels.
+function fitBoards() {
+  for (const wrap of document.querySelectorAll(".board-wrap")) {
+    const board = wrap.querySelector(".board");
+    const style = getComputedStyle(wrap);
+    const inner = wrap.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    if (inner > 0) board.style.width = `${Math.floor(inner / 8) * 8}px`;
+  }
+}
+
+window.addEventListener("resize", fitBoards);
+new ResizeObserver(fitBoards).observe(document.body);
 
 for (const tab of document.querySelectorAll(".tab")) {
   tab.addEventListener("click", () => setView(tab.dataset.view));
@@ -133,7 +149,9 @@ function updateMeters() {
   $("ratingValue").textContent = state.puzzles.rating;
   $("playRatingValue").textContent = state.play.rating;
   $("todayValue").textContent = `${state.puzzles.today.count} / 5`;
-  $("streakValue").textContent = state.puzzles.streak;
+  const streak = currentStreak(state);
+  $("streakValue").textContent = streak;
+  document.querySelector(".stat-chip.flame").classList.toggle("cold", streak === 0);
   const user = profileView.getUser();
   $("accountBtn").textContent = user ? user.name || "Account" : "Sign in";
 }
@@ -160,6 +178,7 @@ subscribe(updateAll);
 
 async function boot() {
   loadState();
+  applyBoardTheme(getState().profile.board || DEFAULT_BOARD);
   updateAll();
   setView(location.hash.replace("#", "") || "puzzles");
 
@@ -178,6 +197,7 @@ async function boot() {
   if (user || window.__appleUser) await startSync();
   profileView.setUser(user || appleUser(window.__appleUser));
   updateAll();
+  syncReminder();
 }
 
 // Pull the saved progress (newest wins), push ours, and keep pushing from now on.
@@ -232,6 +252,34 @@ if (appleBridge) {
   };
   window.onAppleError = () => $("appleError").classList.remove("hidden");
 }
+
+// Daily reminder. The iOS app schedules a local notification (no server). The permission prompt appears
+// after your first puzzle or game, or when you switch the reminder on, never at launch.
+const notifyBridge = window.webkit?.messageHandlers?.notify;
+let reminderKey = "";
+
+function syncReminder(force = false) {
+  if (!notifyBridge) return;
+  const state = getState();
+  const on = state.profile.remind !== false;
+  const key = `${on}|${state.daily.last}|${currentStreak(state)}`;
+  if (!force && key === reminderKey) return;
+  reminderKey = key;
+  notifyBridge.postMessage({
+    action: "schedule",
+    enabled: on && (force || !!state.daily.last),
+    playedToday: state.daily.last === todayKey(),
+    streak: currentStreak(state),
+  });
+}
+
+subscribe(() => syncReminder());
+
+$("remindToggle").addEventListener("change", (event) => {
+  getState().profile.remind = event.target.checked;
+  saveState();
+  syncReminder(event.target.checked);
+});
 
 // Read-only view of the app state, handy in the browser console.
 window.knightSchool = {

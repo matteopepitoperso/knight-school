@@ -23,8 +23,9 @@ struct WebScreen: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0.97, green: 0.98, blue: 0.98).ignoresSafeArea()
-            WebView(url: url, loading: $loading)
+            Color(red: 0.965, green: 0.973, blue: 0.980).ignoresSafeArea()
+            // Edge to edge: the page pads itself for the notch and the home bar, so no bars show.
+            WebView(url: url, loading: $loading).ignoresSafeArea()
             if loading {
                 ProgressView().controlSize(.large)
             }
@@ -43,6 +44,7 @@ struct WebView: UIViewRepresentable {
         config.allowsInlineMediaPlayback = true
         // The page asks for Sign in with Apple through the "apple" message handler.
         config.userContentController.add(context.coordinator, name: "apple")
+        config.userContentController.add(context.coordinator, name: "notify")
         config.userContentController.addScriptMessageHandler(context.coordinator.cloud, contentWorld: .page, name: "cloud")
         let boot = "window.__appleUser = \(AppleAccount.json(AppleAccount.load()));"
         config.userContentController.addUserScript(
@@ -52,6 +54,9 @@ struct WebView: UIViewRepresentable {
         view.navigationDelegate = context.coordinator
         view.isOpaque = false
         view.backgroundColor = .clear
+        view.scrollView.backgroundColor = .clear
+        view.scrollView.contentInsetAdjustmentBehavior = .never
+        view.scrollView.bounces = false
         view.load(URLRequest(url: url))
         return view
     }
@@ -87,6 +92,10 @@ struct WebView: UIViewRepresentable {
         // MARK: Sign in with Apple
 
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            if message.name == "notify" {
+                Reminders.handle(message.body)
+                return
+            }
             switch message.body as? String {
             case "signIn":
                 let request = ASAuthorizationAppleIDProvider().createRequest()

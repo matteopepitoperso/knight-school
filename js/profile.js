@@ -1,7 +1,9 @@
 // Profile, sign-in state and history. Works offline; syncs when signed in.
 
-import { getState, saveState, setCloudPush } from "./store.js";
+import { currentStreak, getState, saveState, setCloudPush, todayKey } from "./store.js";
 import { DIVISIONS } from "./league.js";
+import { faceImg } from "./faces.js";
+import { applyBoardTheme, DEFAULT_BOARD, renderBoardPicker } from "./themes.js";
 
 /* ---------- server ---------- */
 
@@ -81,6 +83,12 @@ const RESULT_LABEL = {
   missed: "Missed",
 };
 
+const MILESTONES = [3, 7, 14, 30, 60, 100, 365];
+const DAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
+const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>';
+
+const $ = (id) => document.getElementById(id);
+
 function timeAgo(timestamp) {
   const seconds = Math.max(1, Math.floor((Date.now() - timestamp) / 1000));
   if (seconds < 60) return "just now";
@@ -92,8 +100,120 @@ function timeAgo(timestamp) {
   return days === 1 ? "yesterday" : `${days} days ago`;
 }
 
+/* ---------- streak ---------- */
+
+function streakMessage(streak, playedToday) {
+  if (streak === 0) return "Solve a puzzle or play a game today to light the flame.";
+  if (!playedToday) return `Play today to keep your ${streak}-day flame alive!`;
+  if (streak === 1) return "Day one. The first step is the hardest.";
+  if (streak < 7) return "You are on a roll. Come back tomorrow!";
+  if (streak < 30) return "A full week and more. The flame is burning bright.";
+  return "Unstoppable. Chess is part of your life now.";
+}
+
+function renderStreak(state) {
+  const streak = currentStreak(state);
+  const today = todayKey();
+  const playedToday = state.daily.last === today;
+  const card = $("streakCard");
+  card.classList.toggle("cold", streak === 0);
+  card.classList.toggle("hot", streak >= 7 && streak < 30);
+  card.classList.toggle("blaze", streak >= 30);
+  $("streakBig").textContent = streak;
+  $("streakUnit").textContent = streak === 1 ? "day" : "days";
+  $("streakMsg").textContent = streakMessage(streak, playedToday);
+
+  // Monday to Sunday of this week.
+  const now = new Date();
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  const played = new Set(state.daily.days);
+  let week = "";
+  for (let i = 0; i < 7; i += 1) {
+    const day = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+    const key = todayKey(day);
+    const classes = ["day", played.has(key) ? "on" : "", key === today ? "today" : ""].join(" ").trim();
+    week += `<span class="${classes}"><i>${played.has(key) ? FLAME : ""}</i>${DAY_LETTERS[i]}</span>`;
+  }
+  $("streakWeek").innerHTML = week;
+
+  const next = MILESTONES.find((m) => m > streak) || streak + 1;
+  const previous = MILESTONES.filter((m) => m <= streak).pop() || 0;
+  $("streakBar").style.width = `${Math.round(((streak - previous) / (next - previous)) * 100)}%`;
+  const left = next - streak;
+  $("streakNext").textContent = `${left} more ${left === 1 ? "day" : "days"} to a ${next}-day streak · best ${Math.max(state.daily.best, streak)}`;
+}
+
+/* ---------- rating chart ---------- */
+
+const SERIES = { puzzle: { color: "#58cc02" }, play: { color: "#4f8cff" } };
+const shown = { puzzle: true, play: true };
+
+function renderChart(state) {
+  const box = $("ratingChart");
+  const points = state.ratingLog.map((point, index) => ({ ...point, index }));
+  if (points.length < 2) {
+    box.innerHTML = `<div class="empty">Solve puzzles or play games and your rating line appears here.<br>Now: puzzle ${state.puzzles.rating}, play ${state.play.rating}.</div>`;
+    return;
+  }
+  const visible = points.filter((point) => shown[point.kind]);
+  if (!visible.length) {
+    box.innerHTML = `<div class="empty">Switch a line on above.</div>`;
+    return;
+  }
+
+  const W = 360, H = 190, L = 38, R = 14, T = 14, B = 26;
+  const ratings = visible.map((point) => point.rating);
+  const min = Math.floor((Math.min(...ratings) - 25) / 50) * 50;
+  let max = Math.ceil((Math.max(...ratings) + 25) / 50) * 50;
+  if (max - min < 100) max = min + 100;
+  const last = points.length - 1;
+  const x = (index) => L + (index / last) * (W - L - R);
+  const y = (rating) => T + (1 - (rating - min) / (max - min)) * (H - T - B);
+
+  let grid = "";
+  for (let i = 0; i <= 3; i += 1) {
+    const value = Math.round(min + ((max - min) * i) / 3);
+    grid += `<line x1="${L}" x2="${W - R}" y1="${y(value)}" y2="${y(value)}" stroke="#e4e9ee" stroke-dasharray="3 4"/>`;
+    grid += `<text x="${L - 6}" y="${y(value) + 4}" text-anchor="end" font-size="10" fill="#8a94a0">${value}</text>`;
+  }
+
+  let lines = "";
+  for (const [kind, series] of Object.entries(SERIES)) {
+    if (!shown[kind]) continue;
+    const own = points.filter((point) => point.kind === kind);
+    if (!own.length) continue;
+    const path = own.map((point, i) => `${i ? "L" : "M"}${x(point.index).toFixed(1)} ${y(point.rating).toFixed(1)}`).join(" ");
+    if (own.length > 1) {
+      lines += `<path d="${path}" fill="none" stroke="${series.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
+    const end = own[own.length - 1];
+    lines += `<circle cx="${x(end.index)}" cy="${y(end.rating)}" r="5" fill="${series.color}" stroke="#fff" stroke-width="2"/>`;
+    const anchor = x(end.index) > W - 50 ? "end" : "start";
+    const dx = anchor === "end" ? -8 : 8;
+    lines += `<text x="${x(end.index) + dx}" y="${y(end.rating) - 9}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="${series.color}">${end.rating}</text>`;
+  }
+
+  const dateText = (at) => new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  const axis = `<text x="${L}" y="${H - 6}" font-size="10" fill="#8a94a0">${dateText(points[0].at)}</text>` +
+    `<text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="10" fill="#8a94a0">${dateText(points[last].at)}</text>`;
+
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Your rating over time">${grid}${axis}${lines}</svg>`;
+}
+
+for (const button of document.querySelectorAll(".legend-btn")) {
+  button.addEventListener("click", () => {
+    const kind = button.dataset.series;
+    shown[kind] = !shown[kind];
+    button.classList.toggle("on", shown[kind]);
+    renderChart(getState());
+  });
+}
+
+/* ---------- profile view ---------- */
+
 export function createProfileView(ui) {
   let user = null;
+  let pickerBoard = null;
 
   ui.clearHistory.addEventListener("click", () => {
     if (!window.confirm("Clear your game history? Your ratings stay.")) return;
@@ -114,8 +234,9 @@ export function createProfileView(ui) {
     ui.name.textContent = displayName;
     ui.email.textContent = user
       ? user.email || (user.apple ? "Signed in with Apple" : "Signed in with Freebuff")
-      : "Your progress is saved in this browser only.";
+      : "Your progress is saved on this device only.";
 
+    const division = DIVISIONS[Math.min(DIVISIONS.length - 1, state.league.division || 0)].name;
     if (user) {
       ui.avatar.innerHTML = "";
       if (user.picture) {
@@ -124,23 +245,39 @@ export function createProfileView(ui) {
         img.alt = "";
         ui.avatar.appendChild(img);
       } else {
-        ui.avatar.textContent = "🧑";
+        ui.avatar.innerHTML = faceImg("you");
       }
       ui.signInBox.classList.add("hidden");
       ui.accountBox.classList.remove("hidden");
+      $("accountActions").classList.remove("hidden");
       ui.syncNote.textContent = user.apple
-        ? `Signed in with Apple · progress syncs through iCloud · league ${DIVISIONS[Math.min(DIVISIONS.length - 1, state.league.division || 0)].name}`
-        : `Signed in · profile and history saved to your account · league ${DIVISIONS[Math.min(DIVISIONS.length - 1, state.league.division || 0)].name}`;
+        ? `Signed in with Apple · progress syncs through iCloud · league ${division}`
+        : `Signed in · profile and history saved to your account · league ${division}`;
     } else {
-      ui.avatar.textContent = "🧑";
+      ui.avatar.innerHTML = faceImg("you");
       ui.signInBox.classList.remove("hidden");
       ui.accountBox.classList.add("hidden");
+      $("accountActions").classList.add("hidden");
     }
 
     ui.statPuzzle.textContent = state.puzzles.rating;
     ui.statPlay.textContent = state.play.rating;
     ui.statGames.textContent = state.play.games;
-    ui.statLeague.textContent = DIVISIONS[Math.min(DIVISIONS.length - 1, state.league.division || 0)].name;
+    ui.statLeague.textContent = division;
+
+    renderStreak(state);
+    renderChart(state);
+
+    const board = state.profile.board || DEFAULT_BOARD;
+    if (board !== pickerBoard) {
+      pickerBoard = board;
+      renderBoardPicker($("boardThemes"), board, (id) => {
+        getState().profile.board = id;
+        applyBoardTheme(id);
+        saveState();
+      });
+    }
+    $("remindToggle").checked = state.profile.remind !== false;
 
     ui.historyList.innerHTML = "";
     if (!state.history.length) {
