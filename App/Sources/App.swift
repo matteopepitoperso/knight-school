@@ -52,6 +52,7 @@ struct WebView: UIViewRepresentable {
         let view = WKWebView(frame: .zero, configuration: config)
         context.coordinator.webView = view
         view.navigationDelegate = context.coordinator
+        view.uiDelegate = context.coordinator
         view.isOpaque = false
         view.backgroundColor = .clear
         view.scrollView.backgroundColor = .clear
@@ -63,7 +64,7 @@ struct WebView: UIViewRepresentable {
 
     func updateUIView(_ view: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler,
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler,
         ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
         private let loading: Binding<Bool>
         weak var webView: WKWebView?
@@ -87,6 +88,30 @@ struct WebView: UIViewRepresentable {
                     push(nil)
                 }
             }
+        }
+
+        // MARK: JavaScript dialogs
+        // Without these, a page's confirm() silently answers "no", so "Delete account" would do nothing.
+
+        func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
+                     initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor (Bool) -> Void) {
+            let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(false) })
+            alert.addAction(UIAlertAction(title: "OK", style: .destructive) { _ in completionHandler(true) })
+            present(alert, from: webView) { completionHandler(false) }
+        }
+
+        func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
+                     initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor () -> Void) {
+            let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
+            present(alert, from: webView) { completionHandler() }
+        }
+
+        private func present(_ alert: UIAlertController, from webView: WKWebView, orElse fallback: () -> Void) {
+            guard var top = webView.window?.rootViewController else { fallback(); return }
+            while let next = top.presentedViewController { top = next }
+            top.present(alert, animated: true)
         }
 
         // MARK: Sign in with Apple

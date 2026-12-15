@@ -190,6 +190,15 @@
     </div>
   </section>
 
+  <section id="accountActions" class="card hidden">
+    <h3>Account</h3>
+    <form id="signOutForm" method="post" action="/auth/freebuff/signout">
+      <button class="ghost wide" type="submit">Sign out</button>
+    </form>
+    <button id="deleteAccount" class="ghost wide danger hidden" type="button">Delete account and data</button>
+    <p class="muted small">Deleting removes your progress, streak and rating history from this device and from your iCloud. It cannot be undone.</p>
+  </section>
+
   <section class="card streak-card" id="streakCard">
     <div class="streak-top">
       <svg class="streak-flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
@@ -245,14 +254,25 @@
     <button id="clearHistory" class="link" type="button">Clear history</button>
   </section>
 
-  <section id="accountActions" class="card hidden">
-    <h3>Account</h3>
-    <form id="signOutForm" method="post" action="/auth/freebuff/signout">
-      <button class="ghost wide" type="submit">Sign out</button>
-    </form>
-    <button id="deleteAccount" class="ghost wide danger hidden" type="button">Delete account and data</button>
-  </section>
 </main>
+
+<!-- First screen in the iOS app: sign in with Apple, or continue without an account. -->
+<div id="welcome" class="welcome hidden" role="dialog" aria-label="Welcome to Knight School">
+  <div class="welcome-inner">
+    <span class="welcome-logo" aria-hidden="true">♞</span>
+    <div class="welcome-title">Knight School</div>
+    <p class="welcome-lede">Chess practice that never runs out.</p>
+    <ul class="welcome-points">
+      <li><b>Puzzles</b> from thousands of real games</li>
+      <li><b>Full games</b> against bots, each with a face</li>
+      <li><b>Your streak and rating</b> follow you to every device</li>
+    </ul>
+    <button id="welcomeApple" class="apple-btn" type="button"> Sign in with Apple</button>
+    <p id="welcomeError" class="welcome-error hidden">Sign in with Apple did not complete. Try again.</p>
+    <button id="welcomeSkip" class="welcome-skip" type="button">Continue without an account</button>
+    <p class="welcome-legal">We run no account server and never see your data. It stays on your device and in your own iCloud. You can delete it any time in Profile.</p>
+  </div>
+</div>
 
 <nav class="tabbar" aria-label="Sections">
   <button class="tab" type="button" data-view="puzzles" aria-current="page">

@@ -234,11 +234,35 @@ if (appleBridge) {
     replaceState(defaultState(), { push: false });
     appleBridge.postMessage("deleteAccount");
   });
+  // First screen: sign in with Apple, or continue without an account. Shown again after sign out or delete.
+  const WELCOME_KEY = "ks-welcome-done";
+  const welcomeDone = () => {
+    try { return localStorage.getItem(WELCOME_KEY) === "1"; } catch { return false; }
+  };
+  const setWelcomeDone = (done) => {
+    try { done ? localStorage.setItem(WELCOME_KEY, "1") : localStorage.removeItem(WELCOME_KEY); } catch { /* private mode */ }
+  };
+  const showWelcome = (show) => {
+    $("welcome").classList.toggle("hidden", !show);
+    document.body.style.overflow = show ? "hidden" : "";
+  };
+  if (!window.__appleUser && !welcomeDone()) showWelcome(true);
+  $("welcomeApple").addEventListener("click", () => {
+    $("welcomeError").classList.add("hidden");
+    appleBridge.postMessage("signIn");
+  });
+  $("welcomeSkip").addEventListener("click", () => {
+    setWelcomeDone(true);
+    showWelcome(false);
+  });
+
   window.onAppleUser = async (account) => {
     if (account) await startSync();
     else setCloudPush(null);
     profileView.setUser(appleUser(account));
     $("deleteAccount").classList.toggle("hidden", !account);
+    setWelcomeDone(!!account);
+    showWelcome(!account);
     updateAll();
   };
   // Another device changed the progress in iCloud.
@@ -250,7 +274,10 @@ if (appleBridge) {
       updateAll();
     }
   };
-  window.onAppleError = () => $("appleError").classList.remove("hidden");
+  window.onAppleError = () => {
+    $("appleError").classList.remove("hidden");
+    $("welcomeError").classList.remove("hidden");
+  };
 }
 
 // Daily reminder. The iOS app schedules a local notification (no server). The permission prompt appears
