@@ -98,7 +98,8 @@ export function createReview(ui) {
     const engineNote = stockfish
       ? "Analysed by Stockfish on your phone."
       : "Analysed by the app's own engine.";
-    data = { fens, evals, entries, color, opponent, result, accuracy, counts, moments, sign, engineNote };
+    const mistakes = mineEntries.filter((entry) => entry.grade.id === "mistake" || entry.grade.id === "blunder");
+    data = { fens, evals, entries, color, opponent, result, accuracy, counts, moments, sign, engineNote, mistakes, mistakeIndex: -1 };
     marks = null;
     cur = moments.length ? moments[0].ply : fens.length - 1;
     marks = moments.length ? momentMarks(moments[0]) : null;
@@ -191,9 +192,12 @@ export function createReview(ui) {
     ui.list.innerHTML = html;
   }
 
+  const GRAPH_W = 360;
+  const GRAPH_H = 130;
+
   function renderGraph() {
-    const W = 360;
-    const H = 110;
+    const W = GRAPH_W;
+    const H = GRAPH_H;
     const n = data.evals.length - 1;
     if (n < 1) {
       ui.graph.innerHTML = "";
@@ -204,21 +208,76 @@ export function createReview(ui) {
     const pov = data.evals.map((a) => a.score * data.sign);
     const line = pov.map((cp, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(cp).toFixed(1)}`).join(" ");
     const area = `${line} L${x(n)} ${H / 2} L${x(0)} ${H / 2} Z`;
+    const colors = { inaccuracy: "#f2b441", mistake: "#ff8a4c", blunder: "#ff4b4b" };
     const dots = data.entries
-      .filter((entry) => entry.yours && (entry.grade.id === "mistake" || entry.grade.id === "blunder"))
-      .map((entry) => `<circle cx="${x(entry.ply + 1)}" cy="${y(pov[entry.ply + 1])}" r="4.5" fill="#ff4b4b" stroke="#172033" stroke-width="2"/>`)
+      .filter((entry) => entry.yours && colors[entry.grade.id])
+      .map((entry) => {
+        const big = entry.grade.id !== "inaccuracy";
+        return `<circle cx="${x(entry.ply + 1)}" cy="${y(pov[entry.ply + 1])}" r="${big ? 5.5 : 3.5}" fill="${colors[entry.grade.id]}" stroke="#172033" stroke-width="2"/>`;
+      })
       .join("");
+    const jump = data.mistakes.length
+      ? `<div class="graph-jump"><button type="button" class="ghost small" data-jump="-1">Previous mistake</button><button type="button" class="ghost small" data-jump="1">Next mistake</button></div>`
+      : "";
     ui.graph.innerHTML = `
-      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Who was ahead during the game">
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Who was ahead during the game. Tap or drag to jump to a moment.">
         <line x1="8" x2="${W - 8}" y1="${H / 2}" y2="${H / 2}" stroke="rgba(255,255,255,0.12)" stroke-dasharray="3 5"/>
         <path d="${area}" fill="rgba(53,211,176,0.16)"/>
         <path d="${line}" fill="none" stroke="#35d3b0" stroke-width="2.5" stroke-linejoin="round"/>
         ${dots}
-        <line id="graphCursor" x1="${x(cur)}" x2="${x(cur)}" y1="4" y2="${H - 4}" stroke="#4f8cff" stroke-width="2"/>
+        <line id="graphCursor" x1="${x(cur)}" x2="${x(cur)}" y1="4" y2="${H - 4}" stroke="#4f8cff" stroke-width="2.5"/>
         <text x="10" y="14" font-size="10" fill="#8a94a0">You ahead</text>
         <text x="10" y="${H - 6}" font-size="10" fill="#8a94a0">${data.opponent} ahead</text>
-      </svg>`;
+      </svg>
+      <p class="graph-hint">Tap or drag the graph to jump to any moment.${dots ? " The dots are your slips: red is a blunder, orange a mistake, yellow an inaccuracy." : ""}</p>
+      ${jump}`;
   }
+
+  // Tap or drag on the graph to jump to a moment; tapping a dot opens that turning point.
+  function graphPosition(event) {
+    const svg = ui.graph.querySelector("svg");
+    if (!svg || !data) return null;
+    const box = svg.getBoundingClientRect();
+    const vx = ((event.clientX - box.left) / box.width) * GRAPH_W;
+    const n = data.evals.length - 1;
+    const ply = Math.max(0, Math.min(n, Math.round(((vx - 8) / (GRAPH_W - 16)) * n)));
+    return { vx, ply, n };
+  }
+
+  let scrubbing = false;
+  ui.graph.addEventListener("pointerdown", (event) => {
+    if (event.target.closest("[data-jump]")) return;
+    const at = graphPosition(event);
+    if (!at) return;
+    scrubbing = true;
+    ui.graph.setPointerCapture?.(event.pointerId);
+    const near = data.mistakes.find((entry) => Math.abs(8 + ((entry.ply + 1) / at.n) * (GRAPH_W - 16) - at.vx) < 11);
+    if (near) {
+      data.mistakeIndex = data.mistakes.indexOf(near);
+      go(near.ply, momentMarks(near));
+    } else {
+      go(at.ply);
+    }
+  });
+  ui.graph.addEventListener("pointermove", (event) => {
+    if (!scrubbing) return;
+    const at = graphPosition(event);
+    if (at && at.ply !== cur) go(at.ply);
+  });
+  const stopScrub = () => {
+    scrubbing = false;
+  };
+  ui.graph.addEventListener("pointerup", stopScrub);
+  ui.graph.addEventListener("pointercancel", stopScrub);
+  ui.graph.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-jump]");
+    if (!button || !data || !data.mistakes.length) return;
+    const dir = Number(button.dataset.jump);
+    data.mistakeIndex = Math.max(0, Math.min(data.mistakes.length - 1, data.mistakeIndex + dir));
+    const entry = data.mistakes[data.mistakeIndex];
+    go(entry.ply, momentMarks(entry));
+    ui.wrap.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 
   /* ---------- board ---------- */
 
@@ -228,6 +287,14 @@ export function createReview(ui) {
     marks = withMarks;
     const game = new Chess(data.fens[cur]);
     const shown = cur > 0 ? data.entries[cur - 1].move : null;
+    // Arrows: the move that was just played, and, for one of your mistakes, the better move in green.
+    const arrowEntry = marks ? data.entries[cur] : cur > 0 ? data.entries[cur - 1] : null;
+    const arrows = [];
+    if (arrowEntry) {
+      const bad = arrowEntry.yours && arrowEntry.grade && !["best", "good"].includes(arrowEntry.grade.id);
+      arrows.push({ from: arrowEntry.move.from, to: arrowEntry.move.to, color: bad ? "red" : arrowEntry.yours ? "blue" : "gold" });
+      if (bad && arrowEntry.before.best) arrows.push({ from: arrowEntry.before.best.from, to: arrowEntry.before.best.to, color: "green" });
+    }
     drawBoard(ui.board, {
       game,
       orientation: data.color,
@@ -235,7 +302,7 @@ export function createReview(ui) {
       onTargets: false,
       animate: false,
       lastMove: marks ? marks.played : shown ? { from: shown.from, to: shown.to } : null,
-      hint: marks && marks.best ? marks.best : null,
+      marks: arrows.length ? { arrows } : null,
     });
 
     const analysis = data.evals[cur];
@@ -254,7 +321,8 @@ export function createReview(ui) {
         : `After ${Math.floor((cur - 1) / 2) + 1}${data.entries[cur - 1].move.color === "b" ? "..." : "."} ${data.entries[cur - 1].move.san}`;
 
     const entry = marks ? data.entries[cur] : cur > 0 ? data.entries[cur - 1] : null;
-    ui.caption.innerHTML = captionFor(entry);
+    const showsBest = arrows.length > 1;
+    ui.caption.innerHTML = captionFor(entry) + (showsBest ? `<p class="legend"><i class="dot red"></i> your move <i class="dot green"></i> the better move</p>` : "");
 
     for (const button of ui.list.querySelectorAll(".mv")) {
       button.classList.toggle("current", !marks && Number(button.dataset.ply) === cur - 1);

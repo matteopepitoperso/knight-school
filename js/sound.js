@@ -39,6 +39,9 @@ export function unlockAudio() {
   if (musicOn) startMusic();
 }
 
+/** True once the browser lets us make noise (the first tap or touch can still leave it suspended on iOS). */
+export const audioReady = () => !!ctx && ctx.state === "running";
+
 const now = () => ctx.currentTime;
 
 function tone({ freq, type = "sine", start = 0, length = 0.3, gain = 0.3, attack = 0.005, slideTo = null, bus = null }) {

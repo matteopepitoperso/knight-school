@@ -8,6 +8,7 @@ import { confetti } from "../fx.js";
 import { moveSound, sound } from "../sound.js";
 import { THEMES } from "../puzzles.js";
 import { getState, markPlayedToday, saveState } from "../store.js";
+import { levelUpMessage } from "./levels.js";
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -569,7 +570,9 @@ export function createLessonRunner(hooks) {
     const before = academy.lessons[lesson.id] || { stars: 0, plays: 0 };
     const first = !before.stars;
     const xp = first ? 20 + stars * 10 : 5 + stars * 2;
-    academy.xp = (academy.xp || 0) + xp;
+    const xpBefore = academy.xp || 0;
+    academy.xp = xpBefore + xp;
+    const levelUp = levelUpMessage(xpBefore, academy.xp);
     academy.lessons[lesson.id] = { stars: Math.max(before.stars, stars), plays: (before.plays || 0) + 1, at: Date.now() };
     markPlayedToday();
     saveState();
@@ -584,13 +587,14 @@ export function createLessonRunner(hooks) {
     $("doneMistakes").textContent = String(mistakes);
     $("doneSteps").textContent = String(steps.length);
     $("doneStars").innerHTML = [1, 2, 3].map((n) => `<i class="star${n <= stars ? " on" : ""}" style="--d:${n * 0.18}s"></i>`).join("");
-    const more = hooks.celebrate ? hooks.celebrate(lesson, chapter, first) : "";
+    const more = levelUp || (hooks.celebrate ? hooks.celebrate(lesson, chapter, first) : "");
     const note = $("doneMore");
     note.textContent = more || "";
     note.classList.toggle("hidden", !more);
     $("doneNext").classList.toggle("hidden", !(hooks.nextLesson && hooks.nextLesson(lesson)));
     sound.win?.();
-    confetti({ count: stars === 3 ? 90 : 50, duration: 1600 });
+    confetti({ count: levelUp ? 120 : stars === 3 ? 90 : 50, duration: 1600 });
+    if (levelUp) setTimeout(() => sound.streak?.(), 500);
     window.webkit?.messageHandlers?.haptic?.postMessage("success");
     hooks.onComplete?.(lesson, chapter);
   }

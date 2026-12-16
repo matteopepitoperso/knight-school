@@ -1,5 +1,6 @@
 // Knight School for iOS: a small native shell that shows the web app.
 import AuthenticationServices
+import AVFoundation
 import SwiftUI
 import WebKit
 
@@ -7,6 +8,13 @@ private let fallbackURL = AppSchemeHandler.home
 
 @main
 struct KnightSchool: App {
+    init() {
+        // Sounds and music are played by the web page (Web Audio). Without this, iOS mutes them whenever the ringer
+        // switch is on silent. Mixing keeps the player's own music playing underneath.
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        try? AVAudioSession.sharedInstance().setActive(true)
+    }
+
     var body: some Scene {
         WindowGroup { WebScreen().preferredColorScheme(.dark) }
     }

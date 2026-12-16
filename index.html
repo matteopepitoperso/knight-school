@@ -57,22 +57,41 @@
 </header>
 
 <main id="view-learn" class="view single">
-  <section id="learnStart" class="learn-start hidden" aria-label="Choose your level">
-    <h2>Welcome to the Academy</h2>
-    <p class="muted">A free chess school, chapter by chapter. Everything is open and there is no limit. Where should we start?</p>
-    <button class="level-card" type="button" data-level="beginner"><span class="level-icon">1</span><span><b>I am a complete beginner</b><small>Start with the board and how the pieces move.</small></span></button>
-    <button class="level-card" type="button" data-level="casual"><span class="level-icon">2</span><span><b>I play casually</b><small>I know the rules. Start with checkmates.</small></span></button>
-    <button class="level-card" type="button" data-level="advanced"><span class="level-icon">3</span><span><b>I know my way around</b><small>I want to get much better. Start with tactics.</small></span></button>
+  <section id="learnStart" class="onboard hidden" aria-label="Choose your level">
+    <div class="onboard-top">
+      <img class="onboard-logo" src="assets/logo.png" alt="" width="84" height="84" draggable="false">
+      <h2>How well do you play?</h2>
+      <p>We will start you in the right place. You can change this any time.</p>
+    </div>
+    <div class="choice-list" role="radiogroup" aria-label="Your level">
+      <button class="choice" type="button" role="radio" aria-checked="false" data-level="beginner">
+        <span class="choice-piece"><img src="assets/pieces/wP.svg" alt="" draggable="false"></span>
+        <span class="choice-text"><b>New to chess</b><small>I am just learning the pieces</small></span>
+        <span class="choice-check" aria-hidden="true"></span>
+      </button>
+      <button class="choice" type="button" role="radio" aria-checked="false" data-level="casual">
+        <span class="choice-piece"><img src="assets/pieces/wN.svg" alt="" draggable="false"></span>
+        <span class="choice-text"><b>I play for fun</b><small>I know the rules and the basics</small></span>
+        <span class="choice-check" aria-hidden="true"></span>
+      </button>
+      <button class="choice" type="button" role="radio" aria-checked="false" data-level="advanced">
+        <span class="choice-piece"><img src="assets/pieces/wQ.svg" alt="" draggable="false"></span>
+        <span class="choice-text"><b>I want to get much better</b><small>I know my way around a board</small></span>
+        <span class="choice-check" aria-hidden="true"></span>
+      </button>
+    </div>
+    <button id="onboardGo" class="primary big" type="button" disabled>Continue</button>
   </section>
   <section id="learnHome" class="hidden">
-    <div class="learn-hero">
-      <span id="learnCrest" class="crest big tier-gold"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-crest"/></svg><b id="learnLetter">P</b></span>
+    <button id="learnHero" class="learn-hero" type="button" aria-label="Your level and what it unlocks">
+      <span id="learnBadge" class="level-badge" aria-hidden="true"></span>
       <div class="learn-hero-text">
         <h2 id="learnLevel">Pawn</h2>
         <p id="learnXp" class="muted">0 XP</p>
         <div class="meter"><i id="learnMeter"></i></div>
       </div>
-    </div>
+      <span class="chevron-right" aria-hidden="true"></span>
+    </button>
     <div class="learn-actions">
       <button id="learnContinue" class="primary big" type="button">Continue learning</button>
       <button id="learnLevelBtn" class="link center-link" type="button">Change my starting level</button>
@@ -201,10 +220,20 @@
         <button id="playAgain" class="primary" type="button">Play again</button>
         <button id="playNew" class="ghost" type="button">New opponent</button>
       </div>
-      <details class="moves">
-        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-list"/></svg>Moves<small id="playStatus" class="muted">Your move</small></summary>
-        <div id="playMoves" class="move-list" aria-label="Moves"></div>
-      </details>
+      <div class="moves-panel">
+        <div class="moves-head">
+          <b>Moves</b>
+          <div class="moves-nav" role="group" aria-label="Look back at the game">
+            <button id="mvFirst" class="nav-btn" type="button" aria-label="First move"><svg viewBox="0 0 24 24"><path d="M6 5v14"/><path d="m18 6-8 6 8 6Z"/></svg></button>
+            <button id="mvPrev" class="nav-btn" type="button" aria-label="Previous move"><svg viewBox="0 0 24 24"><path d="m15 6-7 6 7 6Z"/></svg></button>
+            <button id="mvNext" class="nav-btn" type="button" aria-label="Next move"><svg viewBox="0 0 24 24"><path d="m9 6 7 6-7 6Z"/></svg></button>
+            <button id="mvLast" class="nav-btn" type="button" aria-label="Latest move"><svg viewBox="0 0 24 24"><path d="M18 5v14"/><path d="m6 6 8 6-8 6Z"/></svg></button>
+          </div>
+        </div>
+        <div id="playMoves" class="move-strip" aria-label="Moves"></div>
+        <button id="mvLive" class="live-pill hidden" type="button">Back to the game</button>
+        <small id="playStatus" class="muted status-line">Your move</small>
+      </div>
       <button id="playSetupBack" class="link center-link" type="button">Change opponent</button>
     </section>
 
@@ -304,6 +333,17 @@
     <div id="accountBox" class="hidden">
       <p id="syncNote" class="chip-row"></p>
     </div>
+  </section>
+
+  <section class="card level-profile" id="levelCard">
+    <div class="lvl-head">
+      <span id="profLevelBadge" class="level-badge"></span>
+      <div class="lvl-text"><small>Academy level</small><h3 id="profLevelName">Pawn</h3><p id="profLevelXp" class="muted">0 XP</p></div>
+    </div>
+    <div class="meter"><i id="profLevelMeter"></i></div>
+    <p id="profLevelNext" class="lvl-next"></p>
+    <ol id="levelLadder" class="ladder"></ol>
+    <button id="profOpenAcademy" class="ghost wide" type="button">Open the Academy</button>
   </section>
 
   <section class="card streak-card" id="streakCard">
@@ -509,6 +549,8 @@
     <p class="welcome-legal">We run no account server and never see your data. It stays on your device and in your own iCloud. You can delete it any time in Profile.</p>
   </div>
 </div>
+
+<button id="jumpNext" class="jump hidden" type="button" aria-label="Go to my lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span>My lesson</span></button>
 
 <nav class="tabbar" aria-label="Sections">
   <button class="tab" type="button" data-view="learn" aria-current="page">

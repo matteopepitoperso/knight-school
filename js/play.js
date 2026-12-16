@@ -337,7 +337,7 @@ export function createPlayView(ui) {
       control,
       clock: control ? (resume && resume.clock ? { ...resume.clock } : { w: control.base * 1000, b: control.base * 1000 }) : null,
       lastTick: performance.now(),
-      help: resume ? resume.help !== false : setup.help !== false,
+      help: setup.mode === "league" ? false : resume ? resume.help !== false : setup.help !== false, // a league game is a rated match: no hints, no take backs
       evalBar: resume ? resume.evalBar !== false : setup.evalBar !== false,
       casual: resume ? !!resume.casual : false,
       mode: setup.mode || "play",
@@ -348,6 +348,8 @@ export function createPlayView(ui) {
       face: setup.face,
       playerColor,
       lastMove: last ? { from: last.from, to: last.to } : null,
+      view: null, // null: the live position; a number: looking at the position after that many moves
+      unseen: false,
       thinking: false,
       result: null,
       hint: null,
@@ -520,7 +522,7 @@ export function createPlayView(ui) {
   }
 
   function isPlayerTurn() {
-    return !!meta && !meta.result && !meta.thinking && game.turn() === meta.playerColor;
+    return !!meta && !meta.result && !meta.thinking && meta.view == null && game.turn() === meta.playerColor;
   }
 
   function orientation() {
@@ -530,16 +532,25 @@ export function createPlayView(ui) {
 
   function render() {
     if (!game || !meta) return;
-    const targets = selected ? legalTargets(game, selected) : new Map();
+    const total = game.history().length;
+    const live = meta.view == null || meta.view >= total;
+    const shown = live ? game : positionAt(meta.view);
+    const shownHistory = shown.history({ verbose: true });
+    const lastShown = shownHistory[shownHistory.length - 1];
+    const lastMove = live ? meta.lastMove : lastShown ? { from: lastShown.from, to: lastShown.to } : null;
+    // An arrow shows the move that was just played, so you never lose track of what the opponent did.
+    const arrow = lastMove && (!live || isPlayerTurn() || meta.result) ? lastMove : null;
+    const targets = live && selected ? legalTargets(game, selected) : new Map();
     drawBoard(ui.board, {
-      game,
+      game: shown,
       orientation: orientation(),
-      selected,
+      selected: live ? selected : null,
       targets,
-      lastMove: meta.lastMove,
-      checkSquare: game.inCheck() ? findKing(game, game.turn()) : null,
+      lastMove,
+      checkSquare: shown.inCheck() ? findKing(shown, shown.turn()) : null,
       locked: !isPlayerTurn(),
-      hint: meta.hint,
+      hint: live ? meta.hint : null,
+      marks: arrow ? { arrows: [{ from: arrow.from, to: arrow.to, color: "gold" }] } : null,
     });
 
     const opponentColor = meta.playerColor === "w" ? "b" : "w";
@@ -579,33 +590,73 @@ export function createPlayView(ui) {
     renderClocks();
   }
 
+  // The game as it stood after `ply` moves.
+  function positionAt(ply) {
+    const replay = new Chess();
+    for (const move of game.history({ verbose: true }).slice(0, ply)) replay.move(move);
+    return replay;
+  }
+
   function renderMoves() {
     const history = game.history({ verbose: true });
+    const viewing = meta.view != null && meta.view < history.length;
+    const current = viewing ? meta.view : history.length;
     ui.moves.innerHTML = "";
     if (!history.length) {
-      const empty = document.createElement("div");
+      const empty = document.createElement("span");
       empty.className = "move-empty";
-      empty.textContent = "No moves yet.";
+      empty.textContent = "Moves will show up here. Tap one to look back at it.";
       ui.moves.appendChild(empty);
-      return;
     }
-    for (let i = 0; i < history.length; i += 2) {
-      const row = document.createElement("div");
-      row.className = "move-row";
-      const number = document.createElement("span");
-      number.className = "move-no";
-      number.textContent = `${i / 2 + 1}.`;
-      row.appendChild(number);
-      for (const move of [history[i], history[i + 1]]) {
-        const cell = document.createElement("span");
-        cell.className = "move-san";
-        cell.textContent = move ? move.san : "";
-        row.appendChild(cell);
+    history.forEach((move, index) => {
+      if (index % 2 === 0) {
+        const number = document.createElement("span");
+        number.className = "mv-no";
+        number.textContent = `${index / 2 + 1}.`;
+        ui.moves.appendChild(number);
       }
-      ui.moves.appendChild(row);
-    }
-    ui.moves.scrollTop = ui.moves.scrollHeight;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "mv-chip" + (index + 1 === current ? " current" : "");
+      chip.dataset.ply = String(index + 1);
+      chip.textContent = move.san;
+      ui.moves.appendChild(chip);
+    });
+    const active = ui.moves.querySelector(".mv-chip.current");
+    if (active) ui.moves.scrollLeft = active.offsetLeft - ui.moves.clientWidth / 2 + active.clientWidth / 2;
+    ui.navFirst.disabled = ui.navPrev.disabled = current === 0;
+    ui.navNext.disabled = ui.navLast.disabled = !viewing;
+    ui.navLive.classList.toggle("hidden", !viewing);
+    ui.navLive.classList.toggle("fresh", viewing && meta.unseen);
+    ui.navLive.textContent = meta.unseen ? "New move: back to the game" : "Back to the game";
   }
+
+  // Look back at the game: step through it or tap any move. The board is read-only until you return.
+  function viewPly(ply) {
+    if (!meta || !game) return;
+    const total = game.history().length;
+    selected = null;
+    const next = Math.max(0, ply);
+    const before = meta.view == null ? total : meta.view;
+    meta.view = next >= total ? null : next;
+    if (meta.view == null) meta.unseen = false;
+    render();
+    // stepping forward replays the move with its sound
+    if (next === before + 1) {
+      const move = game.history({ verbose: true })[next - 1];
+      if (move) moveSound(move, false);
+    }
+  }
+  const currentPly = () => (meta.view == null ? game.history().length : meta.view);
+  ui.navFirst.addEventListener("click", () => meta && viewPly(0));
+  ui.navPrev.addEventListener("click", () => meta && viewPly(currentPly() - 1));
+  ui.navNext.addEventListener("click", () => meta && viewPly(currentPly() + 1));
+  ui.navLast.addEventListener("click", () => meta && viewPly(game.history().length));
+  ui.navLive.addEventListener("click", () => meta && viewPly(game.history().length));
+  ui.moves.addEventListener("click", (event) => {
+    const chip = event.target.closest(".mv-chip");
+    if (chip && meta) viewPly(Number(chip.dataset.ply));
+  });
 
   function onSquare(square) {
     if (!game || !meta || !isPlayerTurn()) return;
@@ -677,6 +728,7 @@ export function createPlayView(ui) {
     const played = game.move(move);
     addIncrement(played.color);
     meta.lastMove = { from: move.from, to: move.to };
+    if (meta.view != null) meta.unseen = true;
     meta.thinking = false;
     render();
     moveSound(played, game.inCheck());
@@ -774,7 +826,7 @@ export function createPlayView(ui) {
   }
 
   async function giveHint() {
-    if (!isPlayerTurn()) return;
+    if (!isPlayerTurn() || !meta.help) return;
     meta.hintUsed += 1;
     meta.casual = true; // help was used, so this game no longer changes your rating
     const session = meta;
@@ -794,7 +846,7 @@ export function createPlayView(ui) {
   }
 
   function takeBack() {
-    if (!meta || meta.result || meta.thinking) return;
+    if (!meta || meta.result || meta.thinking || !meta.help) return;
     if (game.history().length < 2) return;
     meta.casual = true;
     game.undo();
