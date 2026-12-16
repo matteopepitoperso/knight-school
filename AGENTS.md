@@ -29,6 +29,8 @@ in `App/project.yml`.
 
 ## Rules
 
+- Before any work read `docs/BACKLOG.md` (the owner-approved list of what to do, what was declined, and how). Update
+  the status of each item you touch in the same PR. Do not redo items marked `declined`.
 - Smallest change that meets the request. Keep the existing style. Do not touch unrelated code.
 - State assumptions; ask when a guess would waste work.
 - Do not use em dashes or long dashes. Use a hyphen or rewrite the sentence.
