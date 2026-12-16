@@ -20,7 +20,7 @@ Keep them in sync with that file.
 - Choose the smallest change that meets the request.
 - Keep the project's style. Do not touch code you were not asked to touch.
 - Do not use em dashes or long dashes. Use a hyphen or rewrite the sentence.
-- Define the check that proves the change works, then run it.
+- Define the check that proves the change works, then run it. Run `npm test` (about 20 s, see `tests/README.md`) before opening a PR; `npm run test:full` for content or bundle changes.
 
 ## 3. Learn from the session
 

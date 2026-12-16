@@ -396,6 +396,17 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   Homework and All tactics sit on top. Group lists live in `THEME_GROUPS` in `js/puzzles.js`; a theme shows only if
   the library has at least 20 puzzles for it.
 
+## Regression suite (sixteenth round)
+
+- **One command.** `npm test` (about 20 seconds) runs the node merge test and the headless browser robots in `tests/`;
+  `npm run test:full` adds all six Academy validators, the lesson robot over every chapter and the bundled build.
+- **Wait for the DOM, not the clock.** The scratch robots used fixed sleeps; the suite waits for specific elements or
+  state (the opponent's reply square, `#lessonFoot.good`, `#themeSheet.hidden`). That is what keeps it stable.
+- **Assert behaviour, not copy.** Tests check classes, counts, geometry and saved state, never sentences, so wording
+  changes do not break them. Playwright `click()` often says "not visible" here, so `tap()` clicks through the DOM.
+- **Chromium.** playwright-core only; the browser is found in `~/Library/Caches/ms-playwright` (headless shell) or via
+  `PLAYWRIGHT_CHROMIUM`. Each test starts its own dev server on a free port.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

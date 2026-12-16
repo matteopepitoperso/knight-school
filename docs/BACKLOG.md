@@ -254,6 +254,7 @@ share cards, an opening trainer with spaced repetition, an in-app feedback link,
 
 ## Change log
 
+- 2026-12-16: regression suite (sixteenth round). `tests/` holds the headless robots and `npm test` / `npm run test:full` run them (see `tests/README.md`). Done.
 - 2026-12-16: owner feedback on build 15: 24 theme pills were hard to reach. Replaced by one Focus button and a grouped sheet (Checkmates, Win material, Clever ideas, Endgames and pawns). Done.
 - 2026-12-16: batch B (A13 unified XP and daily goal with a header ring, A14 header with the level piece, A15 compact
   tips, A23 ratings, A26 haptics, A28 cheaper evaluation bar and Low Power Mode, A29 rematch with swapped colours,
