@@ -17,7 +17,7 @@ export default {
           fen: "3q2k1/5ppp/8/3B4/8/8/5PPP/3R2K1 w - - 0 1",
           line: ["d5f7", "g8f7", "d1d8"],
           hint: "The bishop is in front of the rook on the d-file. Take on f7.",
-          explain: "Bxf7+ forces the king to respond, and the rook on d1 now attacks the queen on d8. You win the queen for a bishop.",
+          explain: "Bxf7+ takes a pawn with check and leaves the d-file, so the rook on d1 now attacks the queen on d8. Black must answer the check, and the queen falls.",
         },
         {
           type: "move",
@@ -26,7 +26,7 @@ export default {
           fen: "3q2k1/4pppp/8/3N4/8/8/5PPP/3R2K1 w - - 0 1",
           line: ["d5f6", "e7f6", "d1d8"],
           hint: "Which knight jump gives check to the king on g8?",
-          explain: "Nf6+ checks the king, and the rook now attacks the queen. Black takes the knight, and Rxd8+ wins the queen.",
+          explain: "Nf6+ is check, and the knight's jump opens the d-file, so the rook attacks the queen on d8. After exf6, Rxd8 is even checkmate, because the pawns on f7, g7 and h7 box the king in.",
         },
         {
           type: "move",
@@ -36,7 +36,7 @@ export default {
           orientation: "b",
           line: ["d4f2", "g1f1", "d8d1"],
           hint: "The bishop can capture a pawn with check.",
-          explain: "Bxf2+ checks the king, and the rook on d8 attacks the queen. After the king moves, Rxd1 wins the queen.",
+          explain: "Bxf2+ takes a pawn with check and uncovers the rook on d8, which attacks the queen on d1. After the king moves, Rxd1+ wins the queen for a bishop.",
         },
         { type: "puzzles", theme: "discoveredAttack", count: 2, minRating: 900, maxRating: 1200 },
         { type: "puzzles", theme: "discoveredAttack", count: 3, minRating: 1100, maxRating: 1400 },
@@ -47,7 +47,7 @@ export default {
       id: "c3s3l2",
       title: "Discovered check",
       goal: "Uncover a check and win the piece in the way",
-      themes: ["discoveredCheck"],
+      themes: ["discoveredCheck", "discoveredAttack"],
       steps: [
         {
           type: "move",
@@ -56,7 +56,7 @@ export default {
           fen: "7k/3q1p1p/8/4N3/8/8/1B3PPP/6K1 w - - 0 1",
           line: ["e5d7"],
           hint: "The bishop on b2 stares at the king through the knight.",
-          explain: "Nxd7+ captures the queen, and the bishop checks the king along the diagonal. Black has no time to take the knight.",
+          explain: "Nxd7+ takes the queen and uncovers the bishop on b2, which checks the king on h8 along the long diagonal. Black has no time to take the knight.",
         },
         {
           type: "move",
@@ -66,7 +66,7 @@ export default {
           orientation: "b",
           line: ["e4d2"],
           hint: "The bishop on b7 looks at h1 through the knight.",
-          explain: "Nxd2+ captures the queen, and the bishop checks the king along the long diagonal.",
+          explain: "Nxd2+ takes the queen and uncovers the bishop on b7, which checks the king on h1 along the long diagonal.",
         },
         {
           type: "move",
@@ -75,7 +75,7 @@ export default {
           fen: "4k3/3q4/4B3/8/8/8/8/4R1K1 w - - 0 1",
           line: ["e6d7"],
           hint: "The rook on e1 looks at the king through the bishop.",
-          explain: "Bxd7+ takes the queen with a discovered check from the rook. The king has to take back, and you are far ahead.",
+          explain: "Bxd7+ takes the queen and uncovers the rook on e1, which checks the king on e8. The king can only take the bishop, so you win a queen for a bishop.",
         },
         {
           type: "move",
@@ -85,7 +85,7 @@ export default {
           orientation: "b",
           line: ["e3d2"],
           hint: "The rook on e8 looks at the king through the bishop.",
-          explain: "Bxd2+ takes the queen and uncovers a check from the rook along the e-file.",
+          explain: "Bxd2+ takes the queen and uncovers the rook on e8, which checks the king on e1 along the e-file. The king can only take the bishop, so you win a queen for a bishop.",
         },
         { type: "puzzles", theme: "discoveredCheck", count: 2, minRating: 1100, maxRating: 1400 },
         { type: "puzzles", theme: "discoveredCheck", count: 3, minRating: 1300, maxRating: 1600 },
@@ -95,7 +95,7 @@ export default {
       id: "c3s3l3",
       title: "Double check",
       goal: "Check with two pieces at once",
-      themes: ["doubleCheck"],
+      themes: ["doubleCheck", "discoveredCheck"],
       steps: [
         {
           type: "move",
@@ -104,7 +104,7 @@ export default {
           fen: "r3k3/8/4N3/8/8/8/8/4R1K1 w - - 0 1",
           line: ["e6c7", "e8d7", "c7a8"],
           hint: "The knight moves with check, and the rook behind it checks too.",
-          explain: "Nc7+ is a double check from the knight and the rook. The king must move, and then the knight takes the rook on a8.",
+          explain: "Nc7+ is a double check: the knight checks the king on e8, and leaving e6 uncovers the rook on e1. Only a king move can answer, so after it moves, Nxa8 wins the rook.",
         },
         {
           type: "squares",
@@ -112,7 +112,7 @@ export default {
           prompt: "Tap each square where the knight gives double check.",
           fen: "4k3/8/4N3/8/8/8/8/4R1K1 w - - 0 1",
           targets: ["c7", "g7"],
-          explain: "From c7 or g7 the knight checks the king, and the rook on e1 checks as soon as the knight leaves the e-file.",
+          explain: "From c7 or g7 the knight checks the king on e8, and leaving e6 opens the e-file for the rook. Other knight moves give only the rook's check, not a double check.",
         },
         {
           type: "move",
@@ -122,7 +122,7 @@ export default {
           orientation: "b",
           line: ["e3c2", "e1d2", "c2a1"],
           hint: "The knight jumps with check and the rook uncovers a second one.",
-          explain: "Nc2+ is a double check, and it also attacks the rook on a1. The king moves and the rook falls.",
+          explain: "Nc2+ is a double check: the knight checks the king on e1, and leaving e3 uncovers the rook on e8. The knight also attacks the rook on a1, which falls next.",
         },
         {
           type: "move",
@@ -131,7 +131,7 @@ export default {
           fen: "3k3r/8/3N4/8/8/8/8/3R2K1 w - - 0 1",
           line: ["d6f7", "d8c8", "f7h8"],
           hint: "The knight checks d8 and also attacks h8.",
-          explain: "Nf7+ is a double check and a fork. The king must move, and then Nxh8 wins the rook.",
+          explain: "Nf7+ is a double check: the knight checks the king on d8, and leaving d6 opens the d-file for the rook. The knight also attacks the rook on h8, and Nxh8 wins it.",
         },
         { type: "puzzles", theme: "doubleCheck", count: 2, minRating: 1100, maxRating: 1500 },
         { type: "puzzles", theme: "doubleCheck", count: 2, minRating: 1300, maxRating: 1700 },
@@ -150,7 +150,7 @@ export default {
           fen: "2r3k1/5ppp/8/8/2B5/8/5PPP/2R3K1 w - - 0 1",
           line: ["c4f7", "g8f7", "c1c8"],
           hint: "The bishop captures with check, and the rook is behind it on the c-file.",
-          explain: "Bxf7+ checks the king, and then the rook on c1 takes the rook on c8, which was left unprotected.",
+          explain: "Bxf7+ takes a pawn with check and steps off the c-file, so the rook on c1 attacks the rook on c8, which has no defender. After the king replies, Rxc8 wins a rook.",
         },
         {
           type: "move",
@@ -160,7 +160,7 @@ export default {
           orientation: "b",
           line: ["c5f2", "g1h1", "c8c1"],
           hint: "The bishop captures a pawn with check.",
-          explain: "Bxf2+ is check, and the rook on c8 attacks the queen on c1. Rxc1 wins the queen.",
+          explain: "Bxf2+ is check and opens the c-file, so the rook on c8 attacks the queen on c1. If the king steps to h1, Rxc1 is checkmate. If it takes the bishop, Rxc1 still wins the queen.",
         },
         {
           type: "move",
@@ -169,7 +169,7 @@ export default {
           fen: "8/1R3Bkp/4pbp1/8/8/7P/r5r1/5R1K w - - 0 1",
           line: ["f7e6", "g7h6", "e6a2"],
           hint: "The rook on b7 attacks the king along the 7th rank through the bishop.",
-          explain: "Bxe6+ uncovers a check from the rook on b7. After the king moves, the bishop takes the rook on a2.",
+          explain: "Bxe6+ takes a pawn and uncovers the rook on b7, which checks along the 7th rank. The bishop also attacks the rook on a2, so after the king moves, Bxa2 wins it.",
         },
         { type: "puzzles", theme: "discoveredAttack", count: 2, minRating: 1200, maxRating: 1500 },
         { type: "puzzles", theme: "discoveredCheck", count: 2, minRating: 1300, maxRating: 1600 },
@@ -184,20 +184,22 @@ export default {
       steps: [
         {
           type: "move",
+          text: "Test: the knight stands in front of the rook, and the queen is within reach. Which capture also gives check?",
           prompt: "Win the queen with a discovered check.",
           fen: "4k3/3q4/8/4N3/8/8/8/4R1K1 w - - 0 1",
           line: ["e5d7"],
           hint: "The knight is in front of the rook.",
-          explain: "Nxd7+ takes the queen and uncovers a check from the rook. The king takes back, but you have won the queen for a knight.",
+          explain: "Nxd7+ takes the queen and uncovers the rook's check on the king. The king can retake, but you have won a queen for a knight.",
         },
         {
           type: "move",
+          text: "Test: the black knight can give check, and the rook behind it eyes the queen.",
           prompt: "Black to move. Check with the knight and uncover the rook.",
           fen: "3r2k1/5ppp/8/8/3n4/8/4PPPP/3Q2K1 b - - 0 1",
           orientation: "b",
           line: ["d4f3"],
           hint: "The knight can give check from f3, and the rook sits behind it.",
-          explain: "Nf3+ gives check and uncovers the rook on the queen. After the pawn takes, Rxd1+ wins the queen.",
+          explain: "Nf3+ checks the king on g1 and uncovers the rook on d8, which attacks the queen on d1. After the pawn takes the knight, Rxd1+ wins the queen.",
         },
         { type: "puzzles", theme: "discoveredAttack", count: 3, minRating: 1000, maxRating: 1400 },
         { type: "puzzles", theme: "discoveredCheck", count: 3, minRating: 1200, maxRating: 1600 },

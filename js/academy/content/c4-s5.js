@@ -10,11 +10,12 @@ export default {
       goal: "Use a far-away passed pawn to deflect the king",
       steps: [
         {
-          type: "learn",
-          title: "A pawn on the far wing",
-          text: "An **outside passed pawn** is a passed pawn far from the other pawns. The enemy king has to run after it, and then your king eats the pawns on the other wing.",
+          type: "squares",
+          prompt: "Tap the outside passed pawn.",
+          text: "An outside passed pawn is a passed pawn far from the other pawns. The enemy king has to run after it, and then your king eats the pawns on the other wing. Which white pawn is passed?",
           fen: "8/6k1/8/5p2/8/8/P4P2/6K1 w - - 0 1",
-          marks: { arrows: [{ from: "a2", to: "a8", color: "gold" }] },
+          targets: ["a2"],
+          explain: "The a-pawn has no black pawn in front of it or beside it, so it is passed, and it stands far from the other pawns. The f2 pawn is blocked by the pawn on f5.",
         },
         {
           type: "move",
@@ -23,7 +24,7 @@ export default {
           fen: "8/5pk1/8/8/8/8/P4P2/5K2 w - - 0 1",
           line: ["a2a4"],
           hint: "Push the a-pawn two squares.",
-          explain: "The black king must run towards the a-pawn. Then White's king walks to f7 and wins the black pawn.",
+          explain: "The black king has to leave the kingside to chase the pawn, and then White's king walks in and wins the f7 pawn.",
         },
         {
           type: "move",
@@ -43,7 +44,7 @@ export default {
           goal: "promote",
           maxMoves: 12,
           hint: "a4, a5, a6, a7, a8.",
-          explain: "The black king is too far, and the black pawn is not a distraction. The outside pawn wins.",
+          explain: "The black king is too far from the a-pawn, and the black f-pawn is no distraction. The outside pawn wins.",
         },
         {
           type: "play",
@@ -54,7 +55,7 @@ export default {
           goal: "promote",
           maxMoves: 12,
           hint: "a5, a4, a3, a2, a1.",
-          explain: "The outside pawn is faster than the white king.",
+          explain: "The white king on g2 is far from the a-pawn, so the outside pawn is faster than the white king.",
         },
         {
           type: "play",
@@ -64,7 +65,7 @@ export default {
           goal: "promote",
           maxMoves: 16,
           hint: "King to the centre, then push the a-pawn.",
-          explain: "King first, then the outside pawn. Black cannot defend both wings.",
+          explain: "Your king goes to the centre first, because the black king is close. The a-pawn then drags it away from the kingside.",
         },
       ],
     },
@@ -72,13 +73,15 @@ export default {
       id: "c4s5l2",
       title: "The breakthrough",
       goal: "Sacrifice pawns to create a passed pawn",
+      themes: ["sacrifice"],
       steps: [
         {
-          type: "learn",
-          title: "Give to get",
-          text: "When pawns face each other on neighbouring files, you can sacrifice one or two to force a passed pawn through. Three against three is the classic pattern: the middle pawn goes first.",
-          fen: "8/ppp5/8/PPP5/8/7K/8/k7 w - - 0 1",
-          marks: { arrows: [{ from: "b5", to: "b6", color: "gold" }] },
+          type: "squares",
+          prompt: "Tap the pawn that must start the breakthrough.",
+          text: "When pawns face each other on neighbouring files, you can sacrifice one or two to force a passed pawn through. With three against three, the middle pawn goes first.",
+          fen: "8/2ppp3/8/2PPP3/8/7K/8/k7 w - - 0 1",
+          targets: ["d5"],
+          explain: "The middle pawn (d5) goes first. Its sacrifice drags a black pawn aside, and the outer pawns break through.",
         },
         {
           type: "move",
@@ -127,10 +130,12 @@ export default {
       goal: "Use a pawn majority to create a passed pawn",
       steps: [
         {
-          type: "learn",
-          title: "A majority is a promise",
-          text: "A **pawn majority** is more pawns than the enemy on one side of the board. Push the pawns forward in the right order and one of them becomes a passed pawn. Bring your king along first.",
-          fen: "8/pp6/8/8/8/1P2K3/P1P5/4k3 w - - 0 1",
+          type: "squares",
+          prompt: "Count the pawns: tap the black pawns.",
+          text: "A pawn majority is more pawns than the enemy on one side of the board. White has three pawns against two here. Push them in the right order and one becomes a passed pawn.",
+          fen: "7k/5pp1/8/8/8/4K3/5PPP/8 w - - 0 1",
+          targets: ["f7", "g7"],
+          explain: "Black has two pawns (f7, g7) against White's three (f2, g2, h2). The extra pawn can become a passed pawn.",
         },
         {
           type: "squares",
@@ -143,11 +148,11 @@ export default {
         {
           type: "move",
           prompt: "Start the lever.",
-          text: "The black king is far away. Start pushing the majority: which pawn goes first?",
+          text: "The black king is far from the black pawns. Start pushing the majority: which pawn goes first?",
           fen: "8/pp6/8/8/8/1P2K3/P1P5/4k3 w - - 0 1",
           line: ["c2c4"],
           hint: "The c-pawn is the extra pawn. It leads the way.",
-          explain: "c4 and later c5 makes a passed pawn. The black pawns cannot stop three pawns with two.",
+          explain: "c4 sets the majority rolling. The c-pawn is the extra one, and later c5 will trade off a black pawn and leave a passed pawn.",
         },
         {
           type: "move",
@@ -185,10 +190,13 @@ export default {
       goal: "Make the opponent run out of useful moves",
       steps: [
         {
-          type: "learn",
-          title: "Having to move can hurt",
-          text: "In **zugzwang** the player to move is forced to make a move that hurts. In king and pawn endings it appears again and again, and the opposition is the tool that creates it.",
+          type: "squares",
+          prompt: "Black to move. Tap every square the king can go to.",
+          text: "In zugzwang the player to move is forced to make a move that hurts. Here Black must move, and the kings face each other: every step gives ground.",
           fen: "8/8/5k2/8/5K2/5P2/8/8 b - - 0 1",
+          targets: ["e6", "e7", "f7", "g6", "g7"],
+          rule: "moves:f6",
+          explain: "The white king covers e5, f5 and g5, so Black can only step back to e6, g6, e7, f7 or g7. Every move gives up ground.",
         },
         {
           type: "move",
@@ -246,10 +254,12 @@ export default {
       goal: "Build a wall that cannot be broken",
       steps: [
         {
-          type: "learn",
-          title: "When you cannot lose",
-          text: "A **fortress** is a position where the stronger side cannot make progress, however long it tries. Kings and rook pawns are the classic example: the king sits in the corner and stalemate is always near.",
+          type: "squares",
+          prompt: "Tap the corner square where Black's king is safe.",
+          text: "A fortress is a position where the stronger side cannot make progress, however long it tries. Rook pawns are the classic case: the king sits in the corner and stalemate is always near.",
           fen: "7k/8/6K1/7P/8/8/8/8 w - - 0 1",
+          targets: ["h8"],
+          explain: "The black king sits on h8, the promotion corner of the h-pawn. It can never be driven out without stalemate, so White cannot win.",
         },
         {
           type: "squares",

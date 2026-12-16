@@ -45,7 +45,7 @@ status. Statuses: `todo`, `doing`, `done` (put the PR number), `declined` (owner
 | A13 | Daily goal and XP are inconsistent | Med | OK | done (batch B) |
 | A14 | The header is confusing | Med | OK | done (batch B) |
 | A15 | First-visit tip cards are big, say "click" | Med | OK | done (batch B) |
-| A16 | Lesson content gaps (templated, no text, few themes) | Med | **Yes, big: use agents** | doing: chapters 1, 2, 5, 6 rewritten and validated; 3 and 4 in progress |
+| A16 | Lesson content gaps (templated, no text, few themes) | Med | **Yes, big: use agents** | done (all six chapters rewritten, validated, robot-tested) |
 | A17 | League is simulated but not labelled | Med | **No** | declined |
 | A18 | Finite puzzles (2,053, 900-1899 only) | Med | **Yes, big: use agents** | done: 25,304 puzzles in data/puzzles, wired in (batch B) |
 | A19 | Tap targets under 44 points | Med | OK | done (batch A) |
@@ -257,7 +257,7 @@ share cards, an opening trainer with spaced repetition, an in-app feedback link,
 - 2026-12-16: batch B (A13 unified XP and daily goal with a header ring, A14 header with the level piece, A15 compact
   tips, A23 ratings, A26 haptics, A28 cheaper evaluation bar and Low Power Mode, A29 rematch with swapped colours,
   W1 daily puzzle, W2 weak-spot practice, W3 rate prompt), A18 integrated (puzzle library with lazy shards), A22 done
-  (one bundled file plus a splash). Content rewrite A16 done for chapters 1, 2, 5, 6.
+  (one bundled file plus a splash). Content rewrite A16 done for all six chapters (about 40 percent of explanations rewritten, a coaching line on every interactive step, themes on more lessons, learn cards replaced by doing steps).
 - 2026-12-16: written from the audit and the owner's replies. All items `todo` except where marked.
 - 2026-12-16: batch D part 1 (A6 merge sync with tools/test-merge.mjs, A7 privacy text, A11 review guard and Cancel, A12 ETA, A21 Dynamic Type via --ts and dashed arrows). A22 (bundling) still to do at the end.
 - 2026-12-16: puzzle dataset for A18 built: 25,304 puzzles in data/puzzles/ (4.5 MB, 12 shards, index.json); integration in the app still to do.
