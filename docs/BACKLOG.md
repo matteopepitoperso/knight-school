@@ -254,6 +254,7 @@ share cards, an opening trainer with spaced repetition, an in-app feedback link,
 
 ## Change log
 
+- 2026-12-16: owner feedback on build 15: 24 theme pills were hard to reach. Replaced by one Focus button and a grouped sheet (Checkmates, Win material, Clever ideas, Endgames and pawns). Done.
 - 2026-12-16: batch B (A13 unified XP and daily goal with a header ring, A14 header with the level piece, A15 compact
   tips, A23 ratings, A26 haptics, A28 cheaper evaluation bar and Low Power Mode, A29 rematch with swapped colours,
   W1 daily puzzle, W2 weak-spot practice, W3 rate prompt), A18 integrated (puzzle library with lazy shards), A22 done

@@ -389,6 +389,13 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **Dev server** `tools/serve.mjs` now serves `.wasm` with the right type; Python's `http.server` is single threaded and
   stalls a test that loads many files at once.
 
+## Theme picker (fifteenth round)
+
+- **Do not scroll 24 pills.** A horizontal chip row hides most options. One "Focus" button shows the current theme and
+  its puzzle count and opens a bottom sheet with the themes in groups (2-column grid, counts, the current one outlined).
+  Homework and All tactics sit on top. Group lists live in `THEME_GROUPS` in `js/puzzles.js`; a theme shows only if
+  the library has at least 20 puzzles for it.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

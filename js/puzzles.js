@@ -7,7 +7,7 @@ import { awardXp, xpTodayOf } from "./academy/levels.js";
 import { moveSound, sound, haptic } from "./sound.js";
 import { confetti } from "./fx.js";
 import { analyzeFen } from "./analysis.js";
-import { puzzlesBetween, themeCounts } from "./puzzle-data.js";
+import { puzzlesBetween, themeCounts, totalPuzzles } from "./puzzle-data.js";
 import { homeworkThemes } from "./academy/homework.js";
 
 const MINUTE = 60 * 1000;
@@ -60,11 +60,12 @@ Object.assign(THEMES, {
 });
 
 const THEME_ORDER = Object.keys(THEMES);
-const CHIP_THEMES = [
-  "mateIn1", "mateIn2", "mateIn3", "fork", "pin", "skewer", "sacrifice",
-  "discoveredAttack", "hangingPiece", "trappedPiece", "doubleCheck", "deflection", "attraction", "backRankMate",
-  "smotheredMate", "quietMove", "intermezzo", "xRayAttack", "clearance", "interference", "capturingDefender",
-  "advancedPawn", "endgame",
+// The themes in the picker, in groups. A theme appears only if the library has at least 20 puzzles for it.
+const THEME_GROUPS = [
+  ["Checkmates", ["mateIn1", "mateIn2", "mateIn3", "backRankMate", "smotheredMate"]],
+  ["Win material", ["fork", "pin", "skewer", "discoveredAttack", "doubleCheck", "hangingPiece", "trappedPiece", "capturingDefender", "xRayAttack", "clearance", "interference"]],
+  ["Clever ideas", ["sacrifice", "deflection", "attraction", "quietMove", "intermezzo"]],
+  ["Endgames and pawns", ["endgame", "advancedPawn"]],
 ];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -494,33 +495,58 @@ export function createPuzzlesView(ui) {
       : "Nothing to review";
   }
 
+  // One "Focus" button shows what you are practising; it opens a sheet with the themes in groups.
+  function focusLabel() {
+    const key = state().filter;
+    if (key === "all") return { name: "All tactics", sub: `${(counts.__total || puzzles.length).toLocaleString("en")} puzzles` };
+    if (key === "homework") return { name: "Homework", sub: "What you studied, and what you miss" };
+    const info = THEMES[key];
+    return { name: info ? info.chip : key, sub: `${(counts[key] || 0).toLocaleString("en")} puzzles` };
+  }
+
   function buildChips() {
-    ui.themes.innerHTML = "";
-    const options = [{ key: "all", label: "All tactics", count: puzzles.length }];
     const homework = homeworkThemes(getState(), THEME_ORDER);
-    if (homework.length) options.push({ key: "homework", label: "Homework", count: puzzles.filter((puzzle) => puzzle.themes.some((theme) => homework.includes(theme))).length });
     renderHomework(homework);
     renderDaily();
-    for (const key of CHIP_THEMES) {
-      const count = counts[key] || 0;
-      if (count >= 20) options.push({ key, label: THEMES[key].chip, count });
-    }
-    for (const option of options) {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "chip";
-      chip.textContent = option.label;
-      chip.title = `${option.count} puzzles`;
-      chip.setAttribute("aria-pressed", String(state().filter === option.key));
-      chip.addEventListener("click", () => {
-        state().filter = option.key;
-        saveState();
-        buildChips();
-        startPuzzle(true);
-      });
-      ui.themes.appendChild(chip);
-    }
+    const focus = focusLabel();
+    ui.themes.innerHTML = `
+      <button id="focusBtn" class="focus-btn" type="button">
+        <span class="focus-text"><small>Focus</small><b>${focus.name}</b><em>${focus.sub}</em></span>
+        <span class="focus-change">Change</span>
+      </button>`;
+    document.getElementById("focusBtn").addEventListener("click", openThemeSheet);
   }
+
+  function chooseFilter(key) {
+    state().filter = key;
+    saveState();
+    document.getElementById("themeSheet").classList.add("hidden");
+    buildChips();
+    startPuzzle(true);
+  }
+
+  function openThemeSheet() {
+    const homework = homeworkThemes(getState(), THEME_ORDER);
+    const current = state().filter;
+    const option = (key, label, count) =>
+      `<button type="button" class="theme-opt${current === key ? " on" : ""}" data-theme="${key}"><b>${label}</b><small>${count}</small></button>`;
+    let html = `<div class="theme-grid wide">${option("all", "All tactics", `${(counts.__total || puzzles.length).toLocaleString("en")} puzzles`)}`;
+    if (homework.length) html += option("homework", "Homework", "From your lessons");
+    html += "</div>";
+    for (const [title, keys] of THEME_GROUPS) {
+      const shown = keys.filter((key) => (counts[key] || 0) >= 20 && THEMES[key]);
+      if (!shown.length) continue;
+      html += `<h3 class="label spaced">${title}</h3><div class="theme-grid">${shown.map((key) => option(key, THEMES[key].chip, (counts[key] || 0).toLocaleString("en"))).join("")}</div>`;
+    }
+    document.getElementById("themeGroups").innerHTML = html;
+    document.getElementById("themeSheet").classList.remove("hidden");
+  }
+
+  document.getElementById("themeGroups").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-theme]");
+    if (button) chooseFilter(button.dataset.theme);
+  });
+  for (const id of ["themeBackdrop", "themeClose"]) document.getElementById(id).addEventListener("click", () => document.getElementById("themeSheet").classList.add("hidden"));
 
   // The daily puzzle: the same one for everyone on a given day, picked from the date. Works offline.
   const GENERIC = new Set(["short", "long", "crushing", "advantage", "equality", "middlegame", "opening"]);
@@ -575,6 +601,7 @@ export function createPuzzlesView(ui) {
   return {
     async init() {
       counts = await themeCounts();
+      counts.__total = await totalPuzzles();
       await ensureAround(state().rating, 400);
       buildChips();
       updateStats();
