@@ -352,6 +352,20 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **Tap targets of 44 points** for header buttons, and the faint and muted greys at 4.5:1 or more on every surface.
 - **No-clock games** show "used 2.5 s" for each side, not a bare 0:00.
 
+## Audit batch D (thirteenth round)
+
+- **Never replace a whole save on sync.** `mergeStates(local, remote)` in `js/store.js` keeps the best of both
+  (lessons by best stars, XP and counters by max, histories united by id, streak days united) and the merged result is
+  pushed back. `node tools/test-merge.mjs` is the safety net: run it after any change to the state shape.
+- **chess.js throws on an illegal move**, it does not return null. Any replay of saved moves needs try/catch and a
+  visible error state, plus a Cancel for long jobs.
+- **Dynamic Type in a WKWebView.** A hidden element styled `font: -apple-system-body` reports the user's text size;
+  publish `size / 17` as `--ts` (clamped 1 to 1.35) and write every `font-size` as `calc(Npx * var(--ts, 1))`
+  (a regex over `styles.css`, 157 rules). Re-read it when the app returns to the foreground.
+- **Second cue for colour.** Review arrows: your move is dashed, the better move solid, and the legend says so.
+- **The Lichess puzzle CSV.** `zstd` is more tolerant than Node's built-in zstd (it rejected the file's skippable
+  frame). The build script uses `zstd -dc` first.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

@@ -6,7 +6,7 @@ import { createAcademyView } from "./js/academy/academy.js";
 import { createReview } from "./js/review.js";
 import { createLeagueView, DIVISIONS } from "./js/league.js";
 import { createProfileView, fetchSession, pullCloud, pushCloud } from "./js/profile.js";
-import { currentStreak, defaultState, getState, loadState, replaceState, saveState, setCloudPush, subscribe, todayKey } from "./js/store.js";
+import { currentStreak, defaultState, getState, loadState, mergeStates, replaceState, saveState, setCloudPush, subscribe, todayKey } from "./js/store.js";
 import { applyBoardTheme, DEFAULT_BOARD } from "./js/themes.js";
 import { audioReady, setMusic, setSfx, sound, unlockAudio } from "./js/sound.js";
 import { confetti, toast } from "./js/fx.js";
@@ -45,6 +45,7 @@ const review = createReview({
   panel: $("reviewPanel"),
   body: $("reviewBody"),
   progress: $("reviewProgress"),
+  cancel: $("reviewCancel"),
   progressText: $("reviewProgressText"),
   progressBar: $("reviewProgressBar"),
   board: $("reviewBoard"),
@@ -154,6 +155,24 @@ const profileView = createProfileView({
   statLeague: $("profLeague"),
   historyList: $("historyList"),
   clearHistory: $("clearHistory"),
+});
+
+/* ---------- text size: follow the system setting (Dynamic Type) ---------- */
+
+// An element styled with `font: -apple-system-body` reports the size the person chose in Settings. 17 px is the default.
+function applyTextScale() {
+  const probe = document.createElement("span");
+  probe.style.cssText = "font:-apple-system-body;position:absolute;visibility:hidden;white-space:nowrap";
+  probe.textContent = "x";
+  document.body.appendChild(probe);
+  const size = parseFloat(getComputedStyle(probe).fontSize) || 17;
+  probe.remove();
+  const scale = Math.max(1, Math.min(1.35, size / 17)); // never smaller than designed, never so large that screens break
+  document.documentElement.style.setProperty("--ts", String(Math.round(scale * 100) / 100));
+}
+applyTextScale();
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) applyTextScale();
 });
 
 /* ---------- tabs ---------- */
@@ -295,11 +314,11 @@ async function boot() {
 // Pull the saved progress (newest wins), push ours, and keep pushing from now on.
 async function startSync() {
   const cloud = await pullCloud();
-  if (cloud && cloud.state && (cloud.updatedAt || 0) > (getState().updatedAt || 0)) {
-    replaceState(cloud.state, { push: false });
-  } else {
-    await pushCloud(getState());
+  if (cloud && cloud.state) {
+    // Two devices never overwrite each other: merge, then share the merged result.
+    replaceState(mergeStates(getState(), cloud.state), { push: false });
   }
+  await pushCloud(getState());
   setCloudPush(pushCloud);
 }
 
@@ -361,8 +380,8 @@ if (appleBridge) {
   window.onCloudChange = async () => {
     if (!profileView.getUser()?.apple) return;
     const cloud = await pullCloud();
-    if (cloud?.state && (cloud.updatedAt || 0) > (getState().updatedAt || 0)) {
-      replaceState(cloud.state, { push: false });
+    if (cloud?.state) {
+      replaceState(mergeStates(getState(), cloud.state), { push: false });
       updateAll();
     }
   };

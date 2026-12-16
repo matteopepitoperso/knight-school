@@ -215,6 +215,99 @@ export function pushCloud() {
   }, 1500);
 }
 
+/* ---------- merging two saves (two devices) ---------- */
+
+const byNewest = (list, key, stamp, limit) => {
+  const map = new Map();
+  for (const item of list) {
+    const k = key(item);
+    const seen = map.get(k);
+    if (!seen || (stamp(item) || 0) >= (stamp(seen) || 0)) map.set(k, item);
+  }
+  const out = [...map.values()].sort((a, b) => (stamp(b) || 0) - (stamp(a) || 0));
+  return limit ? out.slice(0, limit) : out;
+};
+
+/**
+ * Merge a local and a remote save without losing either side's progress: lessons keep their best stars, XP and
+ * counters take the larger value, histories are united by id, and the rest follows whichever save is newer.
+ * Pure: returns a new state.
+ */
+export function mergeStates(local, remote) {
+  const fresh = defaultState();
+  if (!remote) return local;
+  if (!local) return remote;
+  const newer = (local.updatedAt || 0) >= (remote.updatedAt || 0) ? local : remote;
+  const older = newer === local ? remote : local;
+  const out = { ...fresh, ...older, ...newer };
+  out.version = Math.max(local.version || 2, remote.version || 2);
+  out.updatedAt = Math.max(local.updatedAt || 0, remote.updatedAt || 0);
+  out.profile = { ...fresh.profile, ...older.profile, ...newer.profile };
+
+  // Academy: XP and level never go down, every lesson keeps its best result.
+  const la = { ...fresh.academy, ...(local.academy || {}) };
+  const lb = { ...fresh.academy, ...(remote.academy || {}) };
+  const lessons = {};
+  for (const id of new Set([...Object.keys(la.lessons || {}), ...Object.keys(lb.lessons || {})])) {
+    const x = (la.lessons || {})[id];
+    const y = (lb.lessons || {})[id];
+    lessons[id] = {
+      stars: Math.max(x ? x.stars || 0 : 0, y ? y.stars || 0 : 0),
+      plays: Math.max(x ? x.plays || 0 : 0, y ? y.plays || 0 : 0),
+      at: Math.max(x ? x.at || 0 : 0, y ? y.at || 0 : 0),
+    };
+  }
+  out.academy = {
+    level: newer.academy && newer.academy.level ? newer.academy.level : la.level || lb.level,
+    xp: Math.max(la.xp || 0, lb.xp || 0),
+    lessons,
+    seen: [...new Set([...(la.seen || []), ...(lb.seen || [])])].slice(-300),
+  };
+
+  // Puzzles: the save that has done more puzzles leads; seen puzzles are united, the review list keeps the worse record.
+  const pa = { ...fresh.puzzles, ...(local.puzzles || {}) };
+  const pb = { ...fresh.puzzles, ...(remote.puzzles || {}) };
+  const lead = (pa.attempts || 0) >= (pb.attempts || 0) ? pa : pb;
+  const review = new Map();
+  for (const item of [...(pa.review || []), ...(pb.review || [])]) {
+    const seen = review.get(item.id);
+    if (!seen || (item.misses || 0) > (seen.misses || 0)) review.set(item.id, item);
+  }
+  out.puzzles = {
+    ...lead,
+    bestStreak: Math.max(pa.bestStreak || 0, pb.bestStreak || 0),
+    seen: [...new Set([...(pa.seen || []), ...(pb.seen || [])])].slice(-400),
+    review: [...review.values()].slice(0, 80),
+    filter: newer.puzzles && newer.puzzles.filter ? newer.puzzles.filter : lead.filter,
+    today: (pa.today && pa.today.date) === (pb.today && pb.today.date) ? { ...pa.today, count: Math.max(pa.today.count, pb.today.count) } : [pa.today, pb.today].sort((x, y) => String(y.date).localeCompare(String(x.date)))[0],
+  };
+
+  // Games: the save with more games leads; histories and rating logs are united.
+  const ga = { ...fresh.play, ...(local.play || {}) };
+  const gb = { ...fresh.play, ...(remote.play || {}) };
+  out.play = (ga.games || 0) >= (gb.games || 0) ? ga : gb;
+  out.history = byNewest([...(local.history || []), ...(remote.history || [])], (h) => h.id || `${h.at}`, (h) => h.at, MAX_HISTORY);
+  out.ratingLog = byNewest([...(local.ratingLog || []), ...(remote.ratingLog || [])], (p) => `${p.kind}:${p.at}`, (p) => p.at, MAX_RATING_LOG).reverse();
+  out.ongoing = byNewest([...(local.ongoing || []), ...(remote.ongoing || [])], (g) => g.id, (g) => g.at, 12);
+
+  // League: the furthest season and round.
+  const ea = { ...fresh.league, ...(local.league || {}) };
+  const eb = { ...fresh.league, ...(remote.league || {}) };
+  const rank = (e) => (e.season || 1) * 100 + (e.round || 0);
+  out.league = rank(ea) >= rank(eb) ? ea : eb;
+
+  // Daily streak: the days are united, the streak follows the save with the later last day.
+  const da = { ...fresh.daily, ...(local.daily || {}) };
+  const db = { ...fresh.daily, ...(remote.daily || {}) };
+  const later = (da.last || "") >= (db.last || "") ? da : db;
+  out.daily = {
+    ...later,
+    best: Math.max(da.best || 0, db.best || 0),
+    days: [...new Set([...(da.days || []), ...(db.days || [])])].sort().slice(-60),
+  };
+  return out;
+}
+
 /* ---------- helpers ---------- */
 
 export function eloDelta(rating, opponentRating, score, k = 24) {

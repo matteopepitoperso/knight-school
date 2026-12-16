@@ -51,16 +51,33 @@ export function createReview(ui) {
     const played = [];
     const fens = [chess.fen()];
     for (const san of moves) {
-      const move = chess.move(san);
+      let move = null;
+      try {
+        move = chess.move(san); // chess.js throws on a move that is not legal here
+      } catch {
+        move = null;
+      }
       if (!move) break;
       played.push(move);
       fens.push(chess.fen());
     }
+    // A saved game that cannot be read (a damaged save, or one synced from elsewhere) must not leave a spinner.
+    if (played.length < 2) {
+      ui.progressText.textContent = "This game could not be read, so it cannot be reviewed.";
+      ui.progressBar.style.width = "0%";
+      ui.cancel.textContent = "Back";
+      return;
+    }
+    const unread = moves.length - played.length;
+    ui.cancel.textContent = "Cancel";
 
     const evals = [];
+    const startedAt = performance.now();
     for (let i = 0; i < fens.length; i += 1) {
       if (mine !== token) return;
-      ui.progressText.textContent = `Looking at move ${Math.ceil(i / 2)} of ${Math.ceil(played.length / 2)}…`;
+      // After a few positions we know the pace, so say how long is left.
+      const left = i >= 3 ? Math.max(1, Math.round(((performance.now() - startedAt) / i) * (fens.length - i) / 1000)) : null;
+      ui.progressText.textContent = `Looking at move ${Math.ceil(i / 2)} of ${Math.ceil(played.length / 2)}…${left ? ` about ${left} s left` : ""}`;
       ui.progressBar.style.width = `${Math.round((i / fens.length) * 100)}%`;
       evals.push(await analyzeFen(fens[i], { sfDepth: 14, sfTime: 300, depth: 4, budget: 320 }));
     }
@@ -99,7 +116,8 @@ export function createReview(ui) {
       ? "Analysed by Stockfish on your phone."
       : "Analysed by the app's own engine.";
     const mistakes = mineEntries.filter((entry) => entry.grade.id === "mistake" || entry.grade.id === "blunder");
-    data = { fens, evals, entries, color, opponent, result, accuracy, counts, moments, sign, engineNote, mistakes, mistakeIndex: -1 };
+    const partialNote = unread > 0 ? ` Only the first ${played.length} moves could be read.` : "";
+    data = { fens, evals, entries, color, opponent, result, accuracy, counts, moments, sign, engineNote: engineNote + partialNote, mistakes, mistakeIndex: -1 };
     marks = null;
     cur = moments.length ? moments[0].ply : fens.length - 1;
     marks = moments.length ? momentMarks(moments[0]) : null;
@@ -292,7 +310,7 @@ export function createReview(ui) {
     const arrows = [];
     if (arrowEntry) {
       const bad = arrowEntry.yours && arrowEntry.grade && !["best", "good"].includes(arrowEntry.grade.id);
-      arrows.push({ from: arrowEntry.move.from, to: arrowEntry.move.to, color: bad ? "red" : arrowEntry.yours ? "blue" : "gold" });
+      arrows.push({ from: arrowEntry.move.from, to: arrowEntry.move.to, color: bad ? "red" : arrowEntry.yours ? "blue" : "gold", dashed: bad });
       if (bad && arrowEntry.before.best) arrows.push({ from: arrowEntry.before.best.from, to: arrowEntry.before.best.to, color: "green" });
     }
     drawBoard(ui.board, {
@@ -322,7 +340,7 @@ export function createReview(ui) {
 
     const entry = marks ? data.entries[cur] : cur > 0 ? data.entries[cur - 1] : null;
     const showsBest = arrows.length > 1;
-    ui.caption.innerHTML = captionFor(entry) + (showsBest ? `<p class="legend"><i class="dot red"></i> your move <i class="dot green"></i> the better move</p>` : "");
+    ui.caption.innerHTML = captionFor(entry) + (showsBest ? `<p class="legend"><i class="dot red"></i> your move (dashed) <i class="dot green"></i> the better move (solid)</p>` : "");
 
     for (const button of ui.list.querySelectorAll(".mv")) {
       button.classList.toggle("current", !marks && Number(button.dataset.ply) === cur - 1);
@@ -357,6 +375,7 @@ export function createReview(ui) {
   ui.next.addEventListener("click", () => go(cur + 1));
   ui.last.addEventListener("click", () => go(data ? data.fens.length - 1 : 0));
   ui.back.addEventListener("click", close);
+  ui.cancel.addEventListener("click", close);
   ui.root.addEventListener("click", (event) => {
     const button = event.target.closest("[data-ply]");
     if (!button || !data || !ui.wrap.contains(button) && !ui.panel.contains(button)) return;
