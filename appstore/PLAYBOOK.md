@@ -27,8 +27,11 @@ appstore/
   PLAYBOOK.md            # this file
   metadata.json          # listing, one block per locale
   review-notes.txt       # the 6 answers Apple asks for on a first submission
+  RELEASE-CHECKLIST.md   # the routine for every release after the first (template)
 scripts/
   testflight.sh          # archive + upload, no Xcode login
+  release.sh             # checks, tests, upload, wait until VALID (one command per build)
+  submit.sh              # swap the build in App Review, screenshots, listing, notes, submit (owner's go only)
 tools/
   package.json           # the one dependency, jose: cd tools && npm install
   asc_lib.mjs            # shared API client (template below)
@@ -472,6 +475,10 @@ Keep every tool idempotent. Re-running must be safe; a half-finished run is norm
 6. Only on an explicit go: prepare the version and submit.
 
 ## 14. Checklist
+
+**Every release after the first: `appstore/RELEASE-CHECKLIST.md`** (`scripts/release.sh <build>` to get a VALID
+TestFlight build, `scripts/submit.sh <build>` to put it in App Review). Tools it uses: `tools/asc_wait.mjs`,
+`tools/asc_swap.mjs`.
 
 ### First day of a new app
 
