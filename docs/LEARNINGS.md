@@ -419,6 +419,20 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **Store screenshots come from a plain browser**, so web-only UI (the Freebuff sign-in link) leaks in. The capture script
   hides it; the iOS shell already hides it in the real app.
 
+## Release routine (eighteenth round)
+
+- **Two commands, one human gate.** `scripts/release.sh <build>` goes from merged `main` to a VALID TestFlight build
+  (clean-tree and build-number checks, `npm test`, archive, upload, wait). `scripts/submit.sh <build>` puts a build in
+  App Review: it cancels the waiting submission, attaches the build, rebuilds screenshots, applies listing text and
+  review notes, submits. Only the second one needs the owner's go, because each swap restarts Apple's queue; it
+  refuses to touch a submission that is `IN_REVIEW`.
+- **What the scripts cannot know** lives in `appstore/RELEASE-CHECKLIST.md`: listing numbers still true (puzzle and
+  lesson counts), screenshots rebuilt (web-only UI leaks in from a plain browser), App Privacy answers matching what the
+  app collects, phone checks, and the rules that do not bend. It is written as a template for any app; the playbook
+  links to it (section 0 and 14).
+- **A step done by hand twice becomes a script.** Build 14 to 17 were swapped by hand (cancel, attach, upload, submit);
+  the commands are now `tools/asc_wait.mjs`, `tools/asc_swap.mjs` and `scripts/submit.sh`.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.
