@@ -173,6 +173,7 @@ function setView(name) {
   if (location.hash !== `#${name}`) history.replaceState(null, "", `#${name}`);
   updateAll();
   if (name === "learn") academyView.render();
+  academyView.updateJump();
   if (name === "puzzles") puzzleView.refresh();
   fitBoards();
   window.scrollTo(0, 0);
@@ -181,6 +182,7 @@ function setView(name) {
 // Give each board a width that is a multiple of 8 pixels, so every square is a whole number of pixels.
 function fitBoards() {
   for (const wrap of document.querySelectorAll(".board-wrap")) {
+    if (wrap.id === "lessonWrap") continue; // the lesson sizes its own board (it must leave room for the footer)
     const board = wrap.querySelector(".board");
     const style = getComputedStyle(wrap);
     const bar = wrap.querySelector(".eval-bar:not(.hidden)") ? 30 : 0; // the evaluation bar and its gap

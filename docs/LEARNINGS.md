@@ -337,6 +337,21 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   legend; the "who was ahead" graph is tappable and draggable, mistake dots are tappable, and there are previous
   and next mistake buttons. Arrows come from `drawBoard`'s `marks.arrows`.
 
+## Audit batch A (twelfth round)
+
+- **Size the board to the room that is left.** A footer that grows (hint, error, explanation) must not cover the
+  board on a 375x667 phone. The lesson computes the board width from `body.clientHeight` minus what is above it and
+  re-fits on every banner change (ResizeObserver on the footer). `fitBoards` skips `#lessonWrap`.
+- **Centred flex plus overflow hides the top.** `align-items: center` on a scrolling flex container makes tall content
+  overflow equally on both ends and the top cannot be reached. Use `align-items: flex-start` with `margin: auto` on the
+  child. Add a `max-height: 700px` media query: the iPhone SE class is 667 points tall.
+- **A sticky action bar over a list is a bug on short screens.** Keep the primary button in the flow.
+- **Re-check floating UI on every tab change**, not only on scroll and resize.
+- **Drag and scroll can coexist.** `touch-action: none` only on squares that hold a piece (`.sq:has(img)`) and only when
+  the board is not locked; empty squares and locked boards still scroll the page.
+- **Tap targets of 44 points** for header buttons, and the faint and muted greys at 4.5:1 or more on every surface.
+- **No-clock games** show "used 2.5 s" for each side, not a bare 0:00.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

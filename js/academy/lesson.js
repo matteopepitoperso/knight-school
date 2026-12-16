@@ -165,12 +165,31 @@ export function createLessonRunner(hooks) {
     $("bannerText").innerHTML = rich(text || "");
     $("lessonFoot").classList.toggle("good", kind === "good");
     $("lessonFoot").classList.toggle("bad", kind === "bad");
+    fitLessonBoard();
   }
 
   function clearBanner() {
     banner.className = "lesson-banner hidden";
     $("lessonFoot").classList.remove("good", "bad");
+    fitLessonBoard();
   }
+
+  // The board gets the room that is really left between the text and the footer, so a banner never hides the
+  // bottom ranks on a small phone. It is a multiple of 8 pixels so the squares stay whole.
+  function fitLessonBoard() {
+    if (wrap.classList.contains("hidden")) return;
+    const body = $("lessonBody");
+    if (body.classList.contains("hidden")) return;
+    const style = getComputedStyle(wrap);
+    const bar = wrap.querySelector(".eval-bar:not(.hidden)") ? 30 : 0;
+    const width = wrap.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - bar;
+    const top = wrap.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
+    const room = body.clientHeight - top - 16 - ($("lessonOptions").offsetHeight || 0);
+    const size = Math.max(200, Math.min(width, room));
+    if (width > 0) board.style.width = `${Math.floor(size / 8) * 8}px`;
+  }
+  window.addEventListener("resize", fitLessonBoard);
+  if (window.ResizeObserver) new ResizeObserver(fitLessonBoard).observe($("lessonFoot"));
 
   function progress(done = false) {
     const total = run.steps.length;
@@ -238,6 +257,7 @@ export function createLessonRunner(hooks) {
     if (hasBoard) {
       drawStepBoard();
       window.dispatchEvent(new Event("resize"));
+      fitLessonBoard();
     }
   }
 

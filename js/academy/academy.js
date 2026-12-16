@@ -258,5 +258,5 @@ export function createAcademyView(hooks = {}) {
   });
   window.addEventListener("scroll", updateJump, { passive: true });
   window.addEventListener("resize", updateJump);
-  return { render, runner };
+  return { render, runner, updateJump };
 }
