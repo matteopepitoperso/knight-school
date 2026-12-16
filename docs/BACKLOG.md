@@ -35,13 +35,13 @@ status. Statuses: `todo`, `doing`, `done` (put the PR number), `declined` (owner
 | A3 | Welcome screen clipped on small phones | High | OK | done (batch A) |
 | A4 | "My lesson" arrow stays visible on other tabs | High | OK | done (batch A) |
 | A5 | Resign has no confirmation, costs rating | High | **No** | declined |
-| A6 | Cross-device sync overwrites the whole save | High | OK | todo |
-| A7 | Privacy policy says "no photos" but a photo can be chosen | High | OK | todo |
+| A6 | Cross-device sync overwrites the whole save | High | OK | done (batch D) |
+| A7 | Privacy policy says "no photos" but a photo can be chosen | High | OK | done in repo; site publish by agent, owner rechecks App Privacy |
 | A8 | French listing with an English-only app | High | **No** | declined |
 | A9 | Sound unproven on a device | High | Owner will test | owner |
 | A10 | The board blocks page scrolling | Med | Yes | done (batch A) |
-| A11 | Review hangs forever on an invalid saved move | Med | OK | todo |
-| A12 | Review time unknown | Med | "?" see below | todo |
+| A11 | Review hangs forever on an invalid saved move | Med | OK | done (batch D) |
+| A12 | Review time unknown | Med | "?" see below | doing: ETA and Cancel done, measure on a phone, browse-while-analysing not built |
 | A13 | Daily goal and XP are inconsistent | Med | OK | todo |
 | A14 | The header is confusing | Med | OK | todo |
 | A15 | First-visit tip cards are big, say "click" | Med | OK | todo |
@@ -50,7 +50,7 @@ status. Statuses: `todo`, `doing`, `done` (put the PR number), `declined` (owner
 | A18 | Finite puzzles (2,053, 900-1899 only) | Med | **Yes, big: use agents** | todo |
 | A19 | Tap targets under 44 points | Med | OK | done (batch A) |
 | A20 | Faint text contrast too low | Med | OK | done (batch A) |
-| A21 | Accessibility is thin | Med | OK | todo |
+| A21 | Accessibility is thin | Med | OK | doing: Dynamic Type, dashed arrows, label scan done; VoiceOver pass is the owner's |
 | A22 | 33 module requests, blank until JS runs | Med | OK | todo |
 | A23 | Ratings are harsh, no provisional period | Med | OK | todo |
 | A24 | No-clock games show a confusing "0:00" | Med | Keep the clock, show elapsed time | done (batch A) |
@@ -255,4 +255,6 @@ share cards, an opening trainer with spaced repetition, an in-app feedback link,
 ## Change log
 
 - 2026-12-16: written from the audit and the owner's replies. All items `todo` except where marked.
+- 2026-12-16: batch D part 1 (A6 merge sync with tools/test-merge.mjs, A7 privacy text, A11 review guard and Cancel, A12 ETA, A21 Dynamic Type via --ts and dashed arrows). A22 (bundling) still to do at the end.
+- 2026-12-16: puzzle dataset for A18 built: 25,304 puzzles in data/puzzles/ (4.5 MB, 12 shards, index.json); integration in the app still to do.
 - 2026-12-16: batch A done (A1, A2, A3, A4, A10, A19, A20, A24). Headless-tested at 375x667.

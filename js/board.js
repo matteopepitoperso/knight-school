@@ -295,6 +295,7 @@ function arrowLayer(arrows, orientation) {
     line.setAttribute("stroke-width", "0.17");
     line.setAttribute("stroke-linecap", "round");
     line.setAttribute("opacity", "0.9");
+    if (arrow.dashed) line.setAttribute("stroke-dasharray", "0.34 0.26");
     const tip = document.createElementNS(ns, "polygon");
     tip.setAttribute("points", `${x2},${y2} ${bx - uy * 0.26},${by + ux * 0.26} ${bx + uy * 0.26},${by - ux * 0.26}`);
     tip.setAttribute("fill", color);
