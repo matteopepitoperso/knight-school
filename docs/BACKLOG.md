@@ -254,6 +254,7 @@ share cards, an opening trainer with spaced repetition, an in-app feedback link,
 
 ## Change log
 
+- 2026-12-16: regression suite (sixteenth round). `tests/` holds the headless robots and `npm test` / `npm run test:full` run them (see `tests/README.md`). Done.
 - 2026-12-16 (batch E, owner answers to the next-steps list): every game is kept for good on the device (only the puzzle
   log is capped at 60) and sync sends the newest 200 games; the Profile history lists 20 at a time with "Show more".
   A12 review browse-while-analysing done. New "Course progress" card and sheet on the Learn tab (all lessons done, stars,

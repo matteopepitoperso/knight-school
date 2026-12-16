@@ -5,14 +5,17 @@
   "type": "module",
   "description": "Chess tactics trainer with unlimited puzzles and spaced review.",
   "scripts": {
-    "start": "node tools/serve.mjs"
+    "start": "node tools/serve.mjs",
+    "test": "node tests/run.mjs",
+    "test:full": "node tests/run.mjs --full"
   },
   "dependencies": {
     "@freebuff/auth": "^0.1.0",
     "chess.js": "^1.4.0"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.55.0"
   },
   "main": "app.js",
   "directories": {
