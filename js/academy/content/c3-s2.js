@@ -28,6 +28,7 @@ export default {
         },
         {
           type: "choose",
+          text: "Picture the board after the knight leaves d7. What does the rook behind it see?",
           prompt: "Black moves the knight away. What does white win?",
           fen: "3r2k1/5ppp/1n6/8/8/8/5PPP/3R2K1 w - - 0 1",
           options: ["The rook on d8, with check", "Nothing", "A pawn"],
@@ -61,7 +62,7 @@ export default {
           fen: "4k3/4b3/8/3P4/8/8/8/4R1K1 w - - 0 1",
           line: ["d5d6", "e8d8", "d6e7"],
           hint: "Which pawn push attacks e7?",
-          explain: "The pawn on d6 attacks the bishop, which is pinned to its king. Even if the king steps aside, dxe7 wins it.",
+          explain: "The pawn on d6 attacks the bishop on e7, which is pinned to the king by the rook. Even if the king steps to d8 to guard it, dxe7+ wins the bishop, because the rook guards e7.",
         },
         {
           type: "move",
@@ -71,7 +72,7 @@ export default {
           orientation: "b",
           line: ["d5d4"],
           hint: "Which pawn push attacks e3?",
-          explain: "The pawn on d4 attacks the pinned knight. Even if the king defends it, you win a knight for a pawn.",
+          explain: "The pawn on d4 attacks the knight on e3, which is pinned to the king by the rook on e8 and cannot move. Even if the king defends it, you win a knight for a pawn.",
         },
         {
           type: "move",
@@ -80,7 +81,7 @@ export default {
           fen: "4k3/4b3/8/3N4/8/8/8/4R1K1 w - - 0 1",
           line: ["d5e7"],
           hint: "Which of your pieces attacks e7?",
-          explain: "Nxe7 wins the bishop. Kxe7 is illegal because the rook on e1 guards e7.",
+          explain: "Nxe7 takes the pinned bishop. Kxe7 is illegal because the rook on e1 guards e7.",
         },
         {
           type: "move",
@@ -90,10 +91,11 @@ export default {
           orientation: "b",
           line: ["e8e3"],
           hint: "The rook that pins the knight can also take it.",
-          explain: "Rxe3+ wins the knight with check. The bishop on g5 guards e3, so the king cannot take the rook.",
+          explain: "Rxe3+ takes the pinned knight with check. The bishop on g5 guards e3, so the white king cannot take the rook.",
         },
         {
           type: "choose",
+          text: "Think about what a pinned piece cannot do: run away.",
           prompt: "What is the best way to win a pinned piece?",
           options: ["Attack it with a piece worth less than it", "Wait until it moves", "Pin another piece"],
           answer: 0,
@@ -136,12 +138,12 @@ export default {
         },
         {
           type: "move",
-          text: "Pin the queen to the king. The knight on g3 protects your bishop, so she cannot take it for free.",
+          text: "Pin the queen to the king. The knight on d4 guards b5, so she cannot take the bishop for free.",
           prompt: "Pin the queen to the king.",
           fen: "4k3/3q4/8/8/3N4/8/8/4KB2 w - - 0 1",
           line: ["f1b5", "d7b5", "d4b5"],
           hint: "Which diagonal reaches the queen with the king behind it?",
-          explain: "Bb5 pins the queen. If she takes the bishop, the knight takes her back, and a queen for a bishop is a huge win.",
+          explain: "Bb5 pins the queen to the king. If she takes the bishop, the knight on d4 takes her back, and a queen for a bishop is a huge win.",
         },
         {
           type: "move",
@@ -150,7 +152,7 @@ export default {
           fen: "4k3/4q3/8/8/8/8/8/R4K2 w - - 0 1",
           line: ["a1e1", "e7e1", "f1e1"],
           hint: "Put the rook on the same file as the king.",
-          explain: "Re1 pins the queen. If she takes the rook, the king recaptures. You win a queen for a rook.",
+          explain: "Re1 pins the queen to the king on the e-file. If she takes the rook, the king recaptures, and you win a queen for a rook.",
         },
         { type: "puzzles", theme: "pin", count: 3, minRating: 1100, maxRating: 1500 },
       ],
@@ -159,7 +161,7 @@ export default {
       id: "c3s2l4",
       title: "Skewers",
       goal: "Attack the big piece first, then take what is behind",
-      themes: ["skewer"],
+      themes: ["skewer", "pin"],
       steps: [
         {
           type: "move",
@@ -168,7 +170,7 @@ export default {
           fen: "7r/8/8/4k3/8/8/8/3QK3 w - - 0 1",
           line: ["d1a1", "e5f5", "a1h8"],
           hint: "Check the king from a1. The rook is at the end of the diagonal.",
-          explain: "Qa1+ checks the king, and the rook on h8 stands behind it. The king steps aside and the rook falls.",
+          explain: "Qa1+ checks the king along the long diagonal, and the rook on h8 is lined up behind it. The king steps off the diagonal, and the queen takes the rook.",
         },
         {
           type: "move",
@@ -178,7 +180,7 @@ export default {
           orientation: "b",
           line: ["h8d8", "d5c4", "d8d1"],
           hint: "Check along the d-file. The rook sits behind the king.",
-          explain: "Rd8+ forces the king off the file, and then Rxd1 takes the rook that stood behind it.",
+          explain: "Rd8+ checks the king on d5 along the d-file, and the white rook on d1 stands behind it. The king has to leave the file, and Rxd1 takes the rook.",
         },
         {
           type: "move",
@@ -187,7 +189,7 @@ export default {
           fen: "7r/8/8/4k3/8/8/8/2B1K3 w - - 0 1",
           line: ["c1b2", "e5f5", "b2h8"],
           hint: "Check the king on the long diagonal. The rook is at the end of it.",
-          explain: "Bb2+ checks the king. When it steps aside, Bxh8 takes the rook.",
+          explain: "Bb2+ checks the king on e5 along the long diagonal, with the rook on h8 at the far end. When the king steps aside, Bxh8 takes the rook.",
         },
         {
           type: "move",
@@ -196,10 +198,11 @@ export default {
           fen: "8/8/8/8/1r2k3/8/8/K6R w - - 0 1",
           line: ["h1h4", "e4d5", "h4b4"],
           hint: "Both black pieces stand on the fourth rank.",
-          explain: "Rh4+ checks the king along the rank. It leaves the rank, and the black rook falls.",
+          explain: "Rh4+ checks the king on e4 along the 4th rank, with the black rook on b4 behind it. The king leaves the rank, and Rxb4 takes the rook.",
         },
         {
           type: "choose",
+          text: "Ask yourself which piece stands in front, and which one stands behind.",
           prompt: "What is the difference between a pin and a skewer?",
           options: ["In a skewer the more valuable piece is in front", "In a skewer the pieces are the same colour", "There is no difference"],
           answer: 0,
@@ -212,7 +215,7 @@ export default {
       id: "c3s2l5",
       title: "Break a pin, x-ray",
       goal: "Escape pins and use x-ray attacks",
-      themes: ["pin"],
+      themes: ["pin", "skewer"],
       steps: [
         {
           type: "squares",
@@ -220,7 +223,7 @@ export default {
           prompt: "Tap the black piece that is pinned.",
           fen: "3q2k1/5ppp/5n2/6B1/8/8/5PPP/6K1 b - - 0 1",
           targets: ["f6"],
-          explain: "The knight on f6 is pinned to the queen on d8 by the bishop. Black can answer with ...h6, attacking the bishop.",
+          explain: "The knight on f6 is pinned to the queen on d8 by the bishop on g5. Black can break the pin with ...h6, attacking the bishop.",
         },
         {
           type: "move",
@@ -229,10 +232,11 @@ export default {
           fen: "4k3/8/8/8/1b6/P7/3N4/4K3 w - - 0 1",
           line: ["a3b4"],
           hint: "A pawn can capture the bishop.",
-          explain: "axb4 takes the pinner. The knight is free and you are a piece up.",
+          explain: "axb4 captures the bishop that was pinning your knight. With the pinner gone, the knight is free and you are a piece up.",
         },
         {
           type: "choose",
+          text: "Remember what an absolute pin means: the king stands behind the pinned piece.",
           prompt: "Which is NOT a way to break an absolute pin?",
           options: ["Capture the pinner", "Move the pinned piece", "Block the line"],
           answer: 1,
@@ -240,12 +244,12 @@ export default {
         },
         {
           type: "move",
-          text: "An x-ray is an attack through another piece. Your rook attacks the queen, and behind her stands the other rook.",
+          text: "An x-ray is an attack through another piece. The rook behind the queen seems to guard her, but that guard only works after she is captured.",
           prompt: "Win the queen for a rook.",
           fen: "r3k3/8/8/q7/8/8/8/R3K3 w - - 0 1",
           line: ["a1a5"],
           hint: "Both rooks and the queen are on the a-file.",
-          explain: "Rxa5 takes the queen. Rxa5 recaptures, but you gave a rook for a queen, a gain of four points.",
+          explain: "Rxa5 takes the queen. The rook on a8 recaptures, but you gave a rook (5 points) for a queen (9 points).",
         },
         { type: "puzzles", theme: "pin", count: 3, minRating: 1200, maxRating: 1600 },
         { type: "puzzles", theme: "skewer", count: 2, minRating: 1200, maxRating: 1600 },
@@ -259,20 +263,22 @@ export default {
       steps: [
         {
           type: "move",
+          text: "Test: pin the queen so she cannot move. Which diagonal runs from your bishop through her to the king?",
           prompt: "Pin the queen. Your bishop is protected.",
           fen: "4k3/5q2/8/8/8/6N1/8/3B2K1 w - - 0 1",
           line: ["d1h5", "f7h5", "g3h5"],
           hint: "The bishop wants the diagonal that runs through the queen to the king.",
-          explain: "Bh5 pins the queen to the king, and the knight on g3 protects the bishop. Taking it loses the queen for a bishop.",
+          explain: "Bh5 pins the queen on f7 to the king on e8, and the knight on g3 guards h5. If she takes the bishop, Nxh5 wins her for a bishop.",
         },
         {
           type: "move",
+          text: "Test: your bishop can check the king, and the rook stands on the same diagonal.",
           prompt: "Black to move. Skewer the king and the rook.",
           fen: "7k/8/3b4/8/8/4K3/8/6R1 b - - 0 1",
           orientation: "b",
           line: ["d6c5", "e3f3", "c5g1"],
           hint: "Check the king with the bishop. The rook stands on the same diagonal.",
-          explain: "Bc5+ attacks the king on e3, and the rook on g1 is behind it. The king steps aside, and Bxg1 wins the rook.",
+          explain: "Bc5+ checks the king on e3 along the diagonal c5-g1, and the rook on g1 stands behind it. The king steps aside, and Bxg1 wins the rook.",
         },
         { type: "puzzles", theme: "pin", count: 3, minRating: 1000, maxRating: 1300 },
         { type: "puzzles", theme: "pin", count: 3, minRating: 1300, maxRating: 1700 },

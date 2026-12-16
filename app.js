@@ -6,9 +6,10 @@ import { createAcademyView } from "./js/academy/academy.js";
 import { createReview } from "./js/review.js";
 import { createLeagueView, DIVISIONS } from "./js/league.js";
 import { createProfileView, fetchSession, pullCloud, pushCloud } from "./js/profile.js";
-import { currentStreak, defaultState, getState, loadState, replaceState, saveState, setCloudPush, subscribe, todayKey } from "./js/store.js";
+import { currentStreak, defaultState, getState, loadState, mergeStates, replaceState, saveState, setCloudPush, subscribe, todayKey } from "./js/store.js";
 import { applyBoardTheme, DEFAULT_BOARD } from "./js/themes.js";
-import { setMusic, setSfx, sound, unlockAudio } from "./js/sound.js";
+import { audioReady, setHaptics, setMusic, setSfx, sound, unlockAudio } from "./js/sound.js";
+import { levelFor, pieceSrc, xpTodayOf } from "./js/academy/levels.js";
 import { confetti, toast } from "./js/fx.js";
 
 const $ = (id) => document.getElementById(id);
@@ -34,8 +35,8 @@ const puzzleView = createPuzzlesView({
   statReview: $("statReview"),
   reviewBtn: $("reviewBtn"),
   reset: $("resetBtn"),
-  rating: $("ratingValue"),
-  streak: $("streakValue"),
+  rating: $("ratingStat"),
+  streak: document.createElement("b"), // the header shows the daily streak, not the puzzle streak
   today: $("todayValue"),
 });
 
@@ -45,6 +46,7 @@ const review = createReview({
   panel: $("reviewPanel"),
   body: $("reviewBody"),
   progress: $("reviewProgress"),
+  cancel: $("reviewCancel"),
   progressText: $("reviewProgressText"),
   progressBar: $("reviewProgressBar"),
   board: $("reviewBoard"),
@@ -82,6 +84,11 @@ const playView = createPlayView({
   botList: $("botList"),
   status: $("playStatus"),
   moves: $("playMoves"),
+  navFirst: $("mvFirst"),
+  navPrev: $("mvPrev"),
+  navNext: $("mvNext"),
+  navLast: $("mvLast"),
+  navLive: $("mvLive"),
   botAvatar: $("botAvatar"),
   botName: $("botName"),
   botSub: $("botSub"),
@@ -123,9 +130,16 @@ const leagueView = createLeagueView(
   }
 );
 
-const academyView = createAcademyView({ refresh: () => updateAll() });
+const academyView = createAcademyView({
+  refresh: () => updateAll(),
+  openLevel: () => {
+    setView("profile");
+    setTimeout(() => $("levelCard").scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  },
+});
 
 const profileView = createProfileView({
+  onOpenAcademy: () => setView("learn"),
   onReview: (game) => {
     setView("play");
     review.open(game);
@@ -142,6 +156,24 @@ const profileView = createProfileView({
   statLeague: $("profLeague"),
   historyList: $("historyList"),
   clearHistory: $("clearHistory"),
+});
+
+/* ---------- text size: follow the system setting (Dynamic Type) ---------- */
+
+// An element styled with `font: -apple-system-body` reports the size the person chose in Settings. 17 px is the default.
+function applyTextScale() {
+  const probe = document.createElement("span");
+  probe.style.cssText = "font:-apple-system-body;position:absolute;visibility:hidden;white-space:nowrap";
+  probe.textContent = "x";
+  document.body.appendChild(probe);
+  const size = parseFloat(getComputedStyle(probe).fontSize) || 17;
+  probe.remove();
+  const scale = Math.max(1, Math.min(1.35, size / 17)); // never smaller than designed, never so large that screens break
+  document.documentElement.style.setProperty("--ts", String(Math.round(scale * 100) / 100));
+}
+applyTextScale();
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) applyTextScale();
 });
 
 /* ---------- tabs ---------- */
@@ -161,6 +193,7 @@ function setView(name) {
   if (location.hash !== `#${name}`) history.replaceState(null, "", `#${name}`);
   updateAll();
   if (name === "learn") academyView.render();
+  academyView.updateJump();
   if (name === "puzzles") puzzleView.refresh();
   fitBoards();
   window.scrollTo(0, 0);
@@ -169,6 +202,7 @@ function setView(name) {
 // Give each board a width that is a multiple of 8 pixels, so every square is a whole number of pixels.
 function fitBoards() {
   for (const wrap of document.querySelectorAll(".board-wrap")) {
+    if (wrap.id === "lessonWrap") continue; // the lesson sizes its own board (it must leave room for the footer)
     const board = wrap.querySelector(".board");
     const style = getComputedStyle(wrap);
     const bar = wrap.querySelector(".eval-bar:not(.hidden)") ? 30 : 0; // the evaluation bar and its gap
@@ -210,22 +244,24 @@ window.addEventListener("hashchange", () => {
 
 function updateMeters() {
   const state = getState();
-  $("ratingValue").textContent = state.puzzles.rating;
   $("playRatingValue").textContent = state.play.rating;
-  $("todayValue").textContent = `${state.puzzles.today.count} / 5`;
   const streak = currentStreak(state);
   $("streakValue").textContent = streak;
   document.querySelector(".stat-chip.flame").classList.toggle("cold", streak === 0);
 
-  // League crest in the header, and the ring that fills as you solve today's puzzles.
-  const division = DIVISIONS[Math.min(DIVISIONS.length - 1, state.league.division || 0)].name;
-  $("rankCrest").className = `crest tier-${division.toLowerCase()}`;
-  $("rankLetter").textContent = division[0];
-  const goal = 5;
-  const done = Math.min(goal, state.puzzles.today.count);
-  $("ringFill").style.strokeDashoffset = String(100 - (done / goal) * 100);
-  $("ringCount").textContent = String(state.puzzles.today.count);
-  $("dailyRing").classList.toggle("done", state.puzzles.today.count >= goal);
+  // Your level (the piece), and the ring that fills with the XP you earn today towards your daily goal.
+  const info = levelFor((state.academy && state.academy.xp) || 0);
+  $("hdrBadge").innerHTML = `<img src="${pieceSrc(info.level)}" alt="" draggable="false">`;
+  $("hdrBadge").classList.toggle("gold", !!info.level.gold);
+  $("hdrLevel").textContent = info.level.name;
+  $("hdrXp").textContent = info.next ? `${info.toNext} XP to ${info.next.name}` : "Top level";
+  const goal = state.profile.dailyGoal || 50;
+  const xp = xpTodayOf(state);
+  $("todayValue").textContent = `${xp} / ${goal}`;
+  $("ringFill").style.strokeDashoffset = String(100 - Math.min(1, xp / goal) * 100);
+  $("ringCount").textContent = String(Math.min(999, xp));
+  $("dailyRing").classList.toggle("done", xp >= goal);
+  $("dailyRing").setAttribute("aria-label", `${xp} of ${goal} XP today`);
   const user = profileView.getUser();
   $("accountBtn").textContent = user ? user.name || "Account" : "Sign in";
 }
@@ -259,16 +295,20 @@ async function boot() {
   celebrateStreak(); // sets the baseline before anything is played
   updateAll();
   setView(location.hash.replace("#", "") || "learn");
+  // The page is ready: let the splash screen go.
+  const splash = document.getElementById("splash");
+  if (splash) {
+    splash.classList.add("gone");
+    setTimeout(() => splash.remove(), 400);
+  }
 
-  let puzzles = [];
   try {
-    puzzles = await fetch("data/puzzles.json").then((response) => response.json());
+    await puzzleView.init();
   } catch {
     $("prompt").textContent = "Puzzles did not load.";
     $("feedback").className = "feedback bad";
     $("feedback").textContent = "Open the page from the app server, not as a file, so the puzzle data can load.";
   }
-  if (puzzles.length) puzzleView.setPuzzles(puzzles);
 
   // Sign in and sync: Freebuff when the site has a server, iCloud inside the iOS app.
   const user = await fetchSession();
@@ -281,11 +321,11 @@ async function boot() {
 // Pull the saved progress (newest wins), push ours, and keep pushing from now on.
 async function startSync() {
   const cloud = await pullCloud();
-  if (cloud && cloud.state && (cloud.updatedAt || 0) > (getState().updatedAt || 0)) {
-    replaceState(cloud.state, { push: false });
-  } else {
-    await pushCloud(getState());
+  if (cloud && cloud.state) {
+    // Two devices never overwrite each other: merge, then share the merged result.
+    replaceState(mergeStates(getState(), cloud.state), { push: false });
   }
+  await pushCloud(getState());
   setCloudPush(pushCloud);
 }
 
@@ -347,8 +387,8 @@ if (appleBridge) {
   window.onCloudChange = async () => {
     if (!profileView.getUser()?.apple) return;
     const cloud = await pullCloud();
-    if (cloud?.state && (cloud.updatedAt || 0) > (getState().updatedAt || 0)) {
-      replaceState(cloud.state, { push: false });
+    if (cloud?.state) {
+      replaceState(mergeStates(getState(), cloud.state), { push: false });
       updateAll();
     }
   };
@@ -392,17 +432,18 @@ function applySound() {
   const profile = getState().profile;
   setSfx(profile.sfx !== false);
   setMusic(profile.music !== false);
+  setHaptics(profile.haptics !== false);
 }
 
-// Browsers only start audio after a tap: the first one unlocks it.
-const UNLOCK_EVENTS = ["pointerdown", "touchend", "click"];
-function unlockOnce() {
-  unlockAudio();
-  for (const name of UNLOCK_EVENTS) window.removeEventListener(name, unlockOnce, true);
+// Browsers only start audio after a tap, and iOS can need more than the first one (a pointerdown does not count,
+// a finished touch does). So every gesture tries until the audio is really running.
+const UNLOCK_EVENTS = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
+function tryUnlock() {
+  if (!audioReady()) unlockAudio();
 }
-for (const name of UNLOCK_EVENTS) window.addEventListener(name, unlockOnce, true);
+for (const name of UNLOCK_EVENTS) window.addEventListener(name, tryUnlock, true);
 
-for (const [id, key] of [["sfxToggle", "sfx"], ["musicToggle", "music"]]) {
+for (const [id, key] of [["sfxToggle", "sfx"], ["musicToggle", "music"], ["hapticsToggle", "haptics"]]) {
   $(id).addEventListener("change", (event) => {
     getState().profile[key] = event.target.checked;
     saveState();
@@ -484,3 +525,15 @@ window.knightSchool = {
 };
 
 boot();
+
+// The daily XP goal: 20, 50 or 100.
+for (const button of document.querySelectorAll("#goalSeg [data-goal]")) {
+  button.addEventListener("click", () => {
+    getState().profile.dailyGoal = Number(button.dataset.goal);
+    saveState();
+    updateAll();
+  });
+}
+
+// Low Power Mode (told by the iOS shell): the evaluation bar rests to save the battery.
+window.onPowerState = () => playView.refresh();

@@ -75,6 +75,7 @@ export default {
         {
           "type": "play",
           "prompt": "The king is in the middle. Mate with the rooks.",
+          "text": "The king is in the middle. Use the ladder: one rook fences a rank, the other checks, and the king is pushed to the edge. Keep both rooks safe from the king.",
           "fen": "8/8/3k4/8/8/8/R7/1R2K3 w - - 0 1",
           "goal": "mate",
           "maxMoves": 12,
@@ -84,6 +85,7 @@ export default {
         {
           "type": "play",
           "prompt": "One more ladder. The king wants to run to the centre.",
+          "text": "The king may run for the centre. Stay calm: every move, one rook takes away a whole rank. Never put a rook next to the king where it can be taken.",
           "fen": "8/8/8/8/3k4/8/R7/1R2K3 w - - 0 1",
           "goal": "mate",
           "maxMoves": 12,
@@ -123,6 +125,7 @@ export default {
         {
           "type": "play",
           "prompt": "You have the queen as Black. Checkmate the white king.",
+          "text": "Now you are Black. Same method: shrink the box with the queen, bring your king, then mate next to the king.",
           "fen": "8/8/8/8/8/2K5/6q1/7k b - - 0 1",
           "goal": "mate",
           "maxMoves": 14,
@@ -154,6 +157,7 @@ export default {
         {
           "type": "play",
           "prompt": "Mate again.",
+          "text": "The king is in the corner, so stalemate is close. Never take its last square unless you give check.",
           "fen": "7k/8/8/8/8/8/6Q1/K7 w - - 0 1",
           "goal": "mate",
           "maxMoves": 12,
@@ -230,6 +234,7 @@ export default {
         {
           "type": "play",
           "prompt": "Mate with king and queen. Watch for stalemate.",
+          "text": "Before every queen move, count the king's squares. Take the last one only with check.",
           "fen": "8/8/8/8/8/3k4/8/Q3K3 w - - 0 1",
           "goal": "mate",
           "maxMoves": 12,
@@ -259,6 +264,7 @@ export default {
         {
           "type": "play",
           "prompt": "Again, from another start.",
+          "text": "Keep the rook away from the enemy king, cut it off along a rank, and walk your own king up to help.",
           "fen": "8/8/8/8/8/8/6k1/R3K3 w - - 0 1",
           "goal": "mate",
           "maxMoves": 12,
@@ -301,6 +307,7 @@ export default {
         {
           "type": "play",
           "prompt": "Mate as Black with king and rook.",
+          "text": "As Black: cut the white king off with the rook, march your king over, and finish with a rook check on the edge.",
           "fen": "8/8/8/8/2k5/8/r7/4K3 b - - 0 1",
           "goal": "mate",
           "maxMoves": 20,
@@ -310,6 +317,7 @@ export default {
         {
           "type": "play",
           "prompt": "The enemy king is already near the edge.",
+          "text": "The king is already on the edge. Bring your own king in front of it, then check with the rook.",
           "fen": "6k1/8/8/8/8/8/8/R3K3 w - - 0 1",
           "goal": "mate",
           "maxMoves": 20,
@@ -329,6 +337,7 @@ export default {
         {
           "type": "play",
           "prompt": "King and rook against king.",
+          "text": "Use the rook to cut the king off and walk your own king over. Do not leave the rook next to the enemy king.",
           "fen": "3k4/8/8/8/8/8/3K4/R7 w - - 0 1",
           "goal": "mate",
           "maxMoves": 20,
@@ -338,6 +347,7 @@ export default {
         {
           "type": "play",
           "prompt": "King and queen against king.",
+          "text": "Queen method: box the king, bring your king, mate. Watch for stalemate.",
           "fen": "8/8/8/8/8/5k2/8/Q3K3 w - - 0 1",
           "goal": "mate",
           "maxMoves": 12,
@@ -369,6 +379,7 @@ export default {
         {
           "type": "play",
           "prompt": "Two rooks against king.",
+          "text": "Two rooks mate fastest with the ladder: one rook fences a rank, the other checks.",
           "fen": "8/8/8/3k4/8/8/R7/1R2K3 w - - 0 1",
           "goal": "mate",
           "maxMoves": 14,
@@ -378,6 +389,7 @@ export default {
         {
           "type": "play",
           "prompt": "King and queen as Black.",
+          "text": "As Black: shrink the box, bring your king, and look out for stalemate.",
           "fen": "8/8/8/8/8/1K6/7q/7k b - - 0 1",
           "goal": "mate",
           "maxMoves": 14,

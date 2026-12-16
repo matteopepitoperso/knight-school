@@ -5,9 +5,12 @@ import { Chess } from "../../vendor/chess.js";
 import { askPromotion, bindBoard, drawBoard, legalTargets } from "../board.js";
 import { analyzeFen } from "../analysis.js";
 import { confetti } from "../fx.js";
-import { moveSound, sound } from "../sound.js";
+import { moveSound, sound, haptic } from "../sound.js";
 import { THEMES } from "../puzzles.js";
+import { puzzlesBetween } from "../puzzle-data.js";
 import { getState, markPlayedToday, saveState } from "../store.js";
+import { awardXp } from "./levels.js";
+import { maybeAskForRating } from "../rate.js";
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -17,18 +20,6 @@ const uciMove = (uci) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotio
 const PRAISE = ["Correct!", "Nice!", "Exactly!", "Well spotted!", "Great!", "Yes!"];
 const praise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
 
-let puzzleCache = null;
-async function loadPuzzles() {
-  if (!puzzleCache) {
-    try {
-      const data = await fetch("data/puzzles.json").then((response) => response.json());
-      puzzleCache = Array.isArray(data) ? data : data.puzzles || [];
-    } catch {
-      puzzleCache = [];
-    }
-  }
-  return puzzleCache;
-}
 
 // A puzzles step becomes a few move steps taken from the real puzzle set.
 async function expandSteps(steps) {
@@ -40,9 +31,12 @@ async function expandSteps(steps) {
     }
     const academy = getState().academy;
     const seen = new Set(academy.seen || []);
-    const pool = (await loadPuzzles()).filter(
-      (p) => p.themes.includes(step.theme) && p.rating >= (step.minRating ?? 0) && p.rating <= (step.maxRating ?? 9999),
-    );
+    let pool = [];
+    try {
+      pool = (await puzzlesBetween(step.minRating ?? 0, step.maxRating ?? 9999)).filter((p) => p.themes.includes(step.theme));
+    } catch {
+      pool = [];
+    }
     let fresh = pool.filter((p) => !seen.has(p.id));
     if (fresh.length < (step.count ?? 3)) fresh = pool;
     const picked = [];
@@ -164,12 +158,31 @@ export function createLessonRunner(hooks) {
     $("bannerText").innerHTML = rich(text || "");
     $("lessonFoot").classList.toggle("good", kind === "good");
     $("lessonFoot").classList.toggle("bad", kind === "bad");
+    fitLessonBoard();
   }
 
   function clearBanner() {
     banner.className = "lesson-banner hidden";
     $("lessonFoot").classList.remove("good", "bad");
+    fitLessonBoard();
   }
+
+  // The board gets the room that is really left between the text and the footer, so a banner never hides the
+  // bottom ranks on a small phone. It is a multiple of 8 pixels so the squares stay whole.
+  function fitLessonBoard() {
+    if (wrap.classList.contains("hidden")) return;
+    const body = $("lessonBody");
+    if (body.classList.contains("hidden")) return;
+    const style = getComputedStyle(wrap);
+    const bar = wrap.querySelector(".eval-bar:not(.hidden)") ? 30 : 0;
+    const width = wrap.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - bar;
+    const top = wrap.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
+    const room = body.clientHeight - top - 16 - ($("lessonOptions").offsetHeight || 0);
+    const size = Math.max(200, Math.min(width, room));
+    if (width > 0) board.style.width = `${Math.floor(size / 8) * 8}px`;
+  }
+  window.addEventListener("resize", fitLessonBoard);
+  if (window.ResizeObserver) new ResizeObserver(fitLessonBoard).observe($("lessonFoot"));
 
   function progress(done = false) {
     const total = run.steps.length;
@@ -237,13 +250,14 @@ export function createLessonRunner(hooks) {
     if (hasBoard) {
       drawStepBoard();
       window.dispatchEvent(new Event("resize"));
+      fitLessonBoard();
     }
   }
 
   function mistake() {
     run.mistakes += 1;
     sound.wrong();
-    window.webkit?.messageHandlers?.haptic?.postMessage("error");
+    haptic("error");
     board.classList.remove("shake");
     void board.offsetWidth;
     board.classList.add("shake");
@@ -569,7 +583,7 @@ export function createLessonRunner(hooks) {
     const before = academy.lessons[lesson.id] || { stars: 0, plays: 0 };
     const first = !before.stars;
     const xp = first ? 20 + stars * 10 : 5 + stars * 2;
-    academy.xp = (academy.xp || 0) + xp;
+    const { levelUp } = awardXp(xp, { toastLevelUp: false }); // the result screen announces a level up itself
     academy.lessons[lesson.id] = { stars: Math.max(before.stars, stars), plays: (before.plays || 0) + 1, at: Date.now() };
     markPlayedToday();
     saveState();
@@ -584,14 +598,16 @@ export function createLessonRunner(hooks) {
     $("doneMistakes").textContent = String(mistakes);
     $("doneSteps").textContent = String(steps.length);
     $("doneStars").innerHTML = [1, 2, 3].map((n) => `<i class="star${n <= stars ? " on" : ""}" style="--d:${n * 0.18}s"></i>`).join("");
-    const more = hooks.celebrate ? hooks.celebrate(lesson, chapter, first) : "";
+    const more = levelUp || (hooks.celebrate ? hooks.celebrate(lesson, chapter, first) : "");
     const note = $("doneMore");
     note.textContent = more || "";
     note.classList.toggle("hidden", !more);
     $("doneNext").classList.toggle("hidden", !(hooks.nextLesson && hooks.nextLesson(lesson)));
     sound.win?.();
-    confetti({ count: stars === 3 ? 90 : 50, duration: 1600 });
-    window.webkit?.messageHandlers?.haptic?.postMessage("success");
+    confetti({ count: levelUp ? 120 : stars === 3 ? 90 : 50, duration: 1600 });
+    if (levelUp) setTimeout(() => sound.streak?.(), 500);
+    haptic("success");
+    if (stars === 3) maybeAskForRating();
     hooks.onComplete?.(lesson, chapter);
   }
 

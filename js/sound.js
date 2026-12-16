@@ -39,6 +39,9 @@ export function unlockAudio() {
   if (musicOn) startMusic();
 }
 
+/** True once the browser lets us make noise (the first tap or touch can still leave it suspended on iOS). */
+export const audioReady = () => !!ctx && ctx.state === "running";
+
 const now = () => ctx.currentTime;
 
 function tone({ freq, type = "sine", start = 0, length = 0.3, gain = 0.3, attack = 0.005, slideTo = null, bus = null }) {
@@ -169,13 +172,41 @@ export const sound = {
 };
 
 /** The sound for a chess.js move object (or the one just played). */
+// Haptics: a tap for every move (light), a firmer one for a capture, a sharp one for check. A Profile switch turns them off.
+let hapticsOn = true;
+export function setHaptics(on) {
+  hapticsOn = !!on;
+}
+export function haptic(kind) {
+  if (!hapticsOn) return;
+  try {
+    window.webkit?.messageHandlers?.haptic?.postMessage(kind);
+  } catch {
+    /* no haptics in a browser */
+  }
+}
+
 export function moveSound(move, givesCheck) {
   if (!move) return;
-  if (move.promotion) sound.promote();
-  else if (move.san && move.san.startsWith("O-O")) sound.castle();
-  else if (move.captured) sound.capture();
-  else sound.move();
-  if (givesCheck) setTimeout(() => sound.check(), 90);
+  if (move.promotion) {
+    sound.promote();
+    haptic("success");
+  } else if (move.san && move.san.startsWith("O-O")) {
+    sound.castle();
+    haptic("medium");
+  } else if (move.captured) {
+    sound.capture();
+    haptic("medium");
+  } else {
+    sound.move();
+    haptic("light");
+  }
+  if (givesCheck) {
+    setTimeout(() => {
+      sound.check();
+      haptic("rigid");
+    }, 90);
+  }
 }
 
 /* ---------- music ---------- */

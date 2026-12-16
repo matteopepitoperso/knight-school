@@ -5,8 +5,11 @@ import { bindBoard, drawBoard, legalTargets, askPromotion, colorName, findKing, 
 import { chooseMove, levelById, levelForRating, LEVELS, STRONG_BOTS, ADAPTIVE } from "./engine.js";
 import { searchStockfish } from "./stockfish.js";
 import { addHistory, eloDelta, getState, saveState } from "./store.js";
+import { awardXp } from "./academy/levels.js";
+import { maybeAskForRating } from "./rate.js";
+import { toast } from "./fx.js";
 import { faceImg, myFaceImg } from "./faces.js";
-import { moveSound, sound } from "./sound.js";
+import { moveSound, sound, haptic } from "./sound.js";
 import { confetti } from "./fx.js";
 import { analyzeFen, describeEval, evalNumber, whiteShare } from "./analysis.js";
 
@@ -26,6 +29,17 @@ export const TIME_CONTROLS = [
   { id: "15+10", base: 900, inc: 10, label: "15+10", sub: "Rapid" },
 ];
 const DEFAULT_GAME = { color: "r", time: "none", help: true, evalBar: true };
+
+// Rating change. A new player moves faster (K 40 for 10 games, then 32, then 24 from game 30). The built-in bots are
+// rated with an uncertainty of about 150, so their results count 30 percent less, and a loss to a bot far below you
+// never costs more than 15 points.
+function ratingChange(before, opponent, score, games, builtIn) {
+  const k = games < 10 ? 40 : games < 30 ? 32 : 24;
+  let { delta } = eloDelta(before, opponent, score, k);
+  if (builtIn) delta = Math.round(delta * 0.7);
+  if (score === 0 && opponent <= before - 300) delta = Math.max(delta, -15);
+  return { delta, rating: Math.max(400, Math.min(2600, before + delta)) };
+}
 
 /* ---------- engine worker ---------- */
 
@@ -116,8 +130,11 @@ export function createPlayView(ui) {
   ui.resign.addEventListener("click", () => {
     if (meta && !meta.result) finish("loss", "You resigned");
   });
+  // Rematch: same opponent and rules, colours swapped.
   ui.again.addEventListener("click", () => {
-    if (lastSetup) startGame(lastSetup);
+    if (!lastSetup) return;
+    const swapped = meta && meta.playerColor ? (meta.playerColor === "w" ? "b" : "w") : lastSetup.color;
+    startGame({ ...lastSetup, color: swapped });
   });
   ui.setupBack.addEventListener("click", () => {
     if (meta && meta.mode === "league" && meta.result && meta.onExit) meta.onExit();
@@ -304,7 +321,8 @@ export function createPlayView(ui) {
     if (!game || !meta) return;
     const mine = ++evalToken;
     const session = meta;
-    const analysis = await analyzeFen(game.fen(), { sfDepth: 12, sfTime: 160, depth: 3, budget: 220 });
+    if (document.hidden || window.__lowPower) return; // battery: no analysis in the background or in Low Power Mode
+    const analysis = await analyzeFen(game.fen(), { sfDepth: 10, sfTime: 110, depth: 3, budget: 160 });
     if (mine !== evalToken || session !== meta || !analysis) return;
     meta.lastEval = analysis;
     paintEval();
@@ -337,7 +355,7 @@ export function createPlayView(ui) {
       control,
       clock: control ? (resume && resume.clock ? { ...resume.clock } : { w: control.base * 1000, b: control.base * 1000 }) : null,
       lastTick: performance.now(),
-      help: resume ? resume.help !== false : setup.help !== false,
+      help: setup.mode === "league" ? false : resume ? resume.help !== false : setup.help !== false, // a league game is a rated match: no hints, no take backs
       evalBar: resume ? resume.evalBar !== false : setup.evalBar !== false,
       casual: resume ? !!resume.casual : false,
       mode: setup.mode || "play",
@@ -348,6 +366,8 @@ export function createPlayView(ui) {
       face: setup.face,
       playerColor,
       lastMove: last ? { from: last.from, to: last.to } : null,
+      view: null, // null: the live position; a number: looking at the position after that many moves
+      unseen: false,
       thinking: false,
       result: null,
       hint: null,
@@ -373,6 +393,10 @@ export function createPlayView(ui) {
     // The rules chosen for this game: help buttons and the evaluation bar can be switched off.
     ui.hint.classList.toggle("hidden", !meta.help);
     ui.undo.classList.toggle("hidden", !meta.help);
+    if (window.__lowPower && meta.evalBar) {
+      meta.evalBar = false;
+      toast("Low Power Mode: the evaluation bar is off to save battery");
+    }
     ui.evalBar.classList.toggle("hidden", !meta.evalBar);
     ui.evalText.textContent = "";
     window.dispatchEvent(new Event("resize"));
@@ -501,6 +525,7 @@ export function createPlayView(ui) {
   // m:ss, and tenths of a second in the last ten seconds of a countdown.
   function formatTime(ms, countdown) {
     if (countdown && ms < 10000) return (Math.max(0, ms) / 1000).toFixed(1);
+    if (!countdown && ms < 10000) return `${(ms / 1000).toFixed(1)} s`; // time used, in tenths while it is short
     const seconds = countdown ? Math.ceil(ms / 1000) : Math.floor(ms / 1000);
     return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   }
@@ -515,12 +540,14 @@ export function createPlayView(ui) {
     const turn = meta.result ? null : game.turn();
     ui.botClock.classList.toggle("active", turn === theirs);
     ui.meClock.classList.toggle("active", turn === meta.playerColor);
+    ui.botClock.classList.toggle("elapsed", !countdown);
+    ui.meClock.classList.toggle("elapsed", !countdown);
     ui.botClock.classList.toggle("low", countdown && meta.clock[theirs] < 10000);
     ui.meClock.classList.toggle("low", countdown && meta.clock[meta.playerColor] < 10000);
   }
 
   function isPlayerTurn() {
-    return !!meta && !meta.result && !meta.thinking && game.turn() === meta.playerColor;
+    return !!meta && !meta.result && !meta.thinking && meta.view == null && game.turn() === meta.playerColor;
   }
 
   function orientation() {
@@ -530,16 +557,25 @@ export function createPlayView(ui) {
 
   function render() {
     if (!game || !meta) return;
-    const targets = selected ? legalTargets(game, selected) : new Map();
+    const total = game.history().length;
+    const live = meta.view == null || meta.view >= total;
+    const shown = live ? game : positionAt(meta.view);
+    const shownHistory = shown.history({ verbose: true });
+    const lastShown = shownHistory[shownHistory.length - 1];
+    const lastMove = live ? meta.lastMove : lastShown ? { from: lastShown.from, to: lastShown.to } : null;
+    // An arrow shows the move that was just played, so you never lose track of what the opponent did.
+    const arrow = lastMove && (!live || isPlayerTurn() || meta.result) ? lastMove : null;
+    const targets = live && selected ? legalTargets(game, selected) : new Map();
     drawBoard(ui.board, {
-      game,
+      game: shown,
       orientation: orientation(),
-      selected,
+      selected: live ? selected : null,
       targets,
-      lastMove: meta.lastMove,
-      checkSquare: game.inCheck() ? findKing(game, game.turn()) : null,
+      lastMove,
+      checkSquare: shown.inCheck() ? findKing(shown, shown.turn()) : null,
       locked: !isPlayerTurn(),
-      hint: meta.hint,
+      hint: live ? meta.hint : null,
+      marks: arrow ? { arrows: [{ from: arrow.from, to: arrow.to, color: "gold" }] } : null,
     });
 
     const opponentColor = meta.playerColor === "w" ? "b" : "w";
@@ -579,33 +615,73 @@ export function createPlayView(ui) {
     renderClocks();
   }
 
+  // The game as it stood after `ply` moves.
+  function positionAt(ply) {
+    const replay = new Chess();
+    for (const move of game.history({ verbose: true }).slice(0, ply)) replay.move(move);
+    return replay;
+  }
+
   function renderMoves() {
     const history = game.history({ verbose: true });
+    const viewing = meta.view != null && meta.view < history.length;
+    const current = viewing ? meta.view : history.length;
     ui.moves.innerHTML = "";
     if (!history.length) {
-      const empty = document.createElement("div");
+      const empty = document.createElement("span");
       empty.className = "move-empty";
-      empty.textContent = "No moves yet.";
+      empty.textContent = "Moves will show up here. Tap one to look back at it.";
       ui.moves.appendChild(empty);
-      return;
     }
-    for (let i = 0; i < history.length; i += 2) {
-      const row = document.createElement("div");
-      row.className = "move-row";
-      const number = document.createElement("span");
-      number.className = "move-no";
-      number.textContent = `${i / 2 + 1}.`;
-      row.appendChild(number);
-      for (const move of [history[i], history[i + 1]]) {
-        const cell = document.createElement("span");
-        cell.className = "move-san";
-        cell.textContent = move ? move.san : "";
-        row.appendChild(cell);
+    history.forEach((move, index) => {
+      if (index % 2 === 0) {
+        const number = document.createElement("span");
+        number.className = "mv-no";
+        number.textContent = `${index / 2 + 1}.`;
+        ui.moves.appendChild(number);
       }
-      ui.moves.appendChild(row);
-    }
-    ui.moves.scrollTop = ui.moves.scrollHeight;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "mv-chip" + (index + 1 === current ? " current" : "");
+      chip.dataset.ply = String(index + 1);
+      chip.textContent = move.san;
+      ui.moves.appendChild(chip);
+    });
+    const active = ui.moves.querySelector(".mv-chip.current");
+    if (active) ui.moves.scrollLeft = active.offsetLeft - ui.moves.clientWidth / 2 + active.clientWidth / 2;
+    ui.navFirst.disabled = ui.navPrev.disabled = current === 0;
+    ui.navNext.disabled = ui.navLast.disabled = !viewing;
+    ui.navLive.classList.toggle("hidden", !viewing);
+    ui.navLive.classList.toggle("fresh", viewing && meta.unseen);
+    ui.navLive.textContent = meta.unseen ? "New move: back to the game" : "Back to the game";
   }
+
+  // Look back at the game: step through it or tap any move. The board is read-only until you return.
+  function viewPly(ply) {
+    if (!meta || !game) return;
+    const total = game.history().length;
+    selected = null;
+    const next = Math.max(0, ply);
+    const before = meta.view == null ? total : meta.view;
+    meta.view = next >= total ? null : next;
+    if (meta.view == null) meta.unseen = false;
+    render();
+    // stepping forward replays the move with its sound
+    if (next === before + 1) {
+      const move = game.history({ verbose: true })[next - 1];
+      if (move) moveSound(move, false);
+    }
+  }
+  const currentPly = () => (meta.view == null ? game.history().length : meta.view);
+  ui.navFirst.addEventListener("click", () => meta && viewPly(0));
+  ui.navPrev.addEventListener("click", () => meta && viewPly(currentPly() - 1));
+  ui.navNext.addEventListener("click", () => meta && viewPly(currentPly() + 1));
+  ui.navLast.addEventListener("click", () => meta && viewPly(game.history().length));
+  ui.navLive.addEventListener("click", () => meta && viewPly(game.history().length));
+  ui.moves.addEventListener("click", (event) => {
+    const chip = event.target.closest(".mv-chip");
+    if (chip && meta) viewPly(Number(chip.dataset.ply));
+  });
 
   function onSquare(square) {
     if (!game || !meta || !isPlayerTurn()) return;
@@ -645,7 +721,6 @@ export function createPlayView(ui) {
     selected = null;
     render();
     moveSound(move, game.inCheck());
-    if (meta.evalBar) updateEval();
     saveOngoing();
 
     if (checkEnd()) return;
@@ -677,6 +752,7 @@ export function createPlayView(ui) {
     const played = game.move(move);
     addIncrement(played.color);
     meta.lastMove = { from: move.from, to: move.to };
+    if (meta.view != null) meta.unseen = true;
     meta.thinking = false;
     render();
     moveSound(played, game.inCheck());
@@ -721,12 +797,17 @@ export function createPlayView(ui) {
     const score = result === "win" ? 1 : result === "draw" ? 0.5 : 0;
     const before = play.rating;
     // A game where you used a hint or a take back is casual: it counts in your record but not in your rating.
-    const { delta, rating } = meta.casual ? { delta: 0, rating: before } : eloDelta(before, meta.botRating, score, 32);
+    const { delta, rating } = meta.casual ? { delta: 0, rating: before } : ratingChange(before, meta.botRating, score, play.games, !meta.level.engine);
     play.rating = rating;
     play.games += 1;
     if (result === "win") play.wins += 1;
     else if (result === "draw") play.draws += 1;
     else play.losses += 1;
+
+    // XP: 10 for a win, 6 for a draw, 4 for a loss; half in a casual game.
+    let xp = result === "win" ? 10 : result === "draw" ? 6 : 4;
+    if (meta.casual) xp = Math.max(1, Math.floor(xp / 2));
+    awardXp(xp);
 
     const verb = result === "win" ? "You won" : result === "draw" ? "Draw" : "You lost";
     if (meta.mode !== "league") ui.again.classList.remove("hidden");
@@ -736,18 +817,19 @@ export function createPlayView(ui) {
     ui.result.className = `result ${result}`;
     ui.result.innerHTML = `
       <b>${verb}</b>
-      <span>${reason} · ${meta.botName} ${meta.botRating ? `(${meta.botRating})` : ""} · ${meta.casual ? "casual, rating unchanged" : `rating ${delta >= 0 ? "+" : ""}${delta}`}</span>
+      <span>${reason} · ${meta.botName} ${meta.botRating ? `(${meta.botRating})` : ""} · ${meta.casual ? "casual, rating unchanged" : `rating ${delta >= 0 ? "+" : ""}${delta}`} · +${xp} XP</span>
     `;
     ui.status.textContent = `${verb} - ${reason}`;
 
     setTimeout(() => {
       if (result === "win") {
+        maybeAskForRating();
         sound.win();
         confetti();
-        window.webkit?.messageHandlers?.haptic?.postMessage("success");
+        haptic("success");
       } else if (result === "loss") {
         sound.loss();
-        window.webkit?.messageHandlers?.haptic?.postMessage("error");
+        haptic("error");
       } else sound.draw();
     }, 350);
 
@@ -774,7 +856,7 @@ export function createPlayView(ui) {
   }
 
   async function giveHint() {
-    if (!isPlayerTurn()) return;
+    if (!isPlayerTurn() || !meta.help) return;
     meta.hintUsed += 1;
     meta.casual = true; // help was used, so this game no longer changes your rating
     const session = meta;
@@ -794,7 +876,7 @@ export function createPlayView(ui) {
   }
 
   function takeBack() {
-    if (!meta || meta.result || meta.thinking) return;
+    if (!meta || meta.result || meta.thinking || !meta.help) return;
     if (game.history().length < 2) return;
     meta.casual = true;
     game.undo();

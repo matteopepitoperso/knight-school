@@ -69,6 +69,8 @@ a league, a profile and the Academy (Learn tab). Web app (`index.html`,
 WKWebView iOS shell (`App/`). Notes on what was learned live in
 `docs/LEARNINGS.md`; the Academy format is in `docs/ACADEMY.md`.
 
+Before any work read `docs/BACKLOG.md` (the owner-approved list of what to do, what was declined, and how). Update the status of each item you touch in the same PR. Do not redo items marked `declined`.
+
 ### Layout
 
 - `js/`, `app.js`, `styles.css`, `index.html`: the web app. `npm start` serves it.

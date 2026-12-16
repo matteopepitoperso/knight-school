@@ -304,6 +304,98 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **Board marks.** `drawBoard` takes `marks: { squares: [{ sq, color }], arrows: [{ from, to, color }] }`;
   arrows are an SVG layer scaled to the board (squares as units).
 
+## Owner feedback after build 13 (eleventh round)
+
+- **Drag and drop, everywhere.** `bindBoard` in `js/board.js` now supports dragging: past 8 px the piece is picked up
+  through the normal `handler(square)` (so every board and every rule keeps working), a floating copy follows the
+  finger, and a drop plays `handler(target)`. The click that ends a drag is ignored for 450 ms. The board and its
+  squares need `touch-action: none`, because the global `touch-action: manipulation` on buttons still lets the page
+  scroll under a drag. Use window-level pointer listeners: the board is re-rendered when the piece is picked up.
+- **Onboarding that looks like an app.** A logo, one question ("How well do you play?"), three rows with a real
+  piece each, a radio check, and a Continue that stays disabled until you choose. Cards with a number badge and a
+  tap-to-commit look like a prototype.
+- **A toggle that re-opens itself is a bug.** The recommended chapter was re-opened on every render, so tapping it
+  never closed it. Auto-open once, then leave the toggles to the user.
+- **Levels are pieces, and they unlock things.** Pawn, Knight, Bishop, Rook, Queen, King, Grandmaster, each with the
+  real piece in a badge (`js/academy/levels.js`). Each level unlocks board styles (two new ones for King and
+  Grandmaster), shown in the Profile as a ladder with what is coming, as locks with the level needed in the board
+  picker, and as a "Level up! Unlocked: ..." line on the lesson result. A board you already chose stays yours.
+- **Sound on iOS.** Web Audio in a WKWebView is silenced by the ringer switch, and a `pointerdown` does not unlock
+  it: a finished touch does. Set `AVAudioSession` to `.playback` with `.mixWithOthers` in the app's `init`, and keep
+  trying to unlock on every gesture until `ctx.state === "running"` (the old code removed its listeners after the
+  first event). This cannot be tested headless: ask for a phone check.
+- **Confetti.** CSS keyframes with `fill: forwards` freeze the pieces at the end and the layer is then removed, which
+  looks like a bug. Use one canvas with a burst, gravity, air drag, a tumble and a fade to nothing, and remove the
+  canvas when the last piece is gone.
+- **A long path needs a way back.** A floating "My lesson" button with an arrow up or down appears when your next
+  lesson is off screen, and scrolls to it (opening its chapter first).
+- **A league game is a match.** No hints and no take backs (the buttons are hidden and the functions refuse).
+- **See the game you are playing.** The move list is always open as a horizontal strip of tappable moves with step
+  buttons (first, back, forward, latest). Looking back locks the board and shows a "Back to the game" pill (gold when
+  a new move arrived). The opponent's last move also gets an arrow.
+- **Review with arrows and a graph you can use.** Your move is drawn in red and the better move in green, with a
+  legend; the "who was ahead" graph is tappable and draggable, mistake dots are tappable, and there are previous
+  and next mistake buttons. Arrows come from `drawBoard`'s `marks.arrows`.
+
+## Audit batch A (twelfth round)
+
+- **Size the board to the room that is left.** A footer that grows (hint, error, explanation) must not cover the
+  board on a 375x667 phone. The lesson computes the board width from `body.clientHeight` minus what is above it and
+  re-fits on every banner change (ResizeObserver on the footer). `fitBoards` skips `#lessonWrap`.
+- **Centred flex plus overflow hides the top.** `align-items: center` on a scrolling flex container makes tall content
+  overflow equally on both ends and the top cannot be reached. Use `align-items: flex-start` with `margin: auto` on the
+  child. Add a `max-height: 700px` media query: the iPhone SE class is 667 points tall.
+- **A sticky action bar over a list is a bug on short screens.** Keep the primary button in the flow.
+- **Re-check floating UI on every tab change**, not only on scroll and resize.
+- **Drag and scroll can coexist.** `touch-action: none` only on squares that hold a piece (`.sq:has(img)`) and only when
+  the board is not locked; empty squares and locked boards still scroll the page.
+- **Tap targets of 44 points** for header buttons, and the faint and muted greys at 4.5:1 or more on every surface.
+- **No-clock games** show "used 2.5 s" for each side, not a bare 0:00.
+
+## Audit batch D (thirteenth round)
+
+- **Never replace a whole save on sync.** `mergeStates(local, remote)` in `js/store.js` keeps the best of both
+  (lessons by best stars, XP and counters by max, histories united by id, streak days united) and the merged result is
+  pushed back. `node tools/test-merge.mjs` is the safety net: run it after any change to the state shape.
+- **chess.js throws on an illegal move**, it does not return null. Any replay of saved moves needs try/catch and a
+  visible error state, plus a Cancel for long jobs.
+- **Dynamic Type in a WKWebView.** A hidden element styled `font: -apple-system-body` reports the user's text size;
+  publish `size / 17` as `--ts` (clamped 1 to 1.35) and write every `font-size` as `calc(Npx * var(--ts, 1))`
+  (a regex over `styles.css`, 157 rules). Re-read it when the app returns to the foreground.
+- **Second cue for colour.** Review arrows: your move is dashed, the better move solid, and the legend says so.
+- **The Lichess puzzle CSV.** `zstd` is more tolerant than Node's built-in zstd (it rejected the file's skippable
+  frame). The build script uses `zstd -dc` first.
+
+## Audit batch B (fourteenth round)
+
+- **One XP currency.** Lessons, puzzles (5 first try, 2 after a slip, 1 with the solution) and games (10, 6, 4; half when
+  casual) all call `awardXp()` in `js/academy/levels.js`. It adds to the level XP and to `xpToday`, and toasts when the daily
+  goal is reached. The header ring is today's XP over the goal (20, 50 or 100, Profile). The header shows the level piece.
+- **Daily puzzle without a server.** The same puzzle for everyone: sort the rating 1000 to 1600 short puzzles by id and
+  pick `hash(today) % length`. Load the whole band first so the pool is identical on every device.
+- **A big library needs lazy loading.** `js/puzzle-data.js` reads `data/puzzles/index.json` and loads only the rating
+  shards near the player (and the ones a lesson asks for). `puzzles.js` widens the window when a rare theme has too few
+  puzzles near you. Keep the old file as a fallback until the shards are proven.
+- **Rating.** K 40 for 10 games, 32 to game 30, then 24; built-in bots count 30 percent less; a loss to a bot 300 or more
+  below you costs at most 15.
+- **Battery.** One evaluation per move pair (after the opponent's move), depth 10 and 110 ms, nothing in the
+  background, and nothing in Low Power Mode (the iOS shell sets `window.__lowPower` and calls `window.onPowerState`).
+- **Native hooks added:** `haptic` kinds (light, medium, rigid, success, error, selection) and `rate`
+  (`SKStoreReviewController`, asked after a win or a 3-star lesson, at most every 120 days, only for people with a
+  3-day streak or 5 lessons).
+- **Bundling.** `scripts/bundle.mjs` (esbuild) makes `App/Web/js/app.bundle.js` and points the bundled page at it. Put the
+  bundle inside `js/` so `new URL("./engine-worker.js", import.meta.url)` still resolves. A static splash covers the
+  page until `boot()` has rendered. `npm install --no-save esbuild` is needed once per checkout.
+- **Dev server** `tools/serve.mjs` now serves `.wasm` with the right type; Python's `http.server` is single threaded and
+  stalls a test that loads many files at once.
+
+## Theme picker (fifteenth round)
+
+- **Do not scroll 24 pills.** A horizontal chip row hides most options. One "Focus" button shows the current theme and
+  its puzzle count and opens a bottom sheet with the themes in groups (2-column grid, counts, the current one outlined).
+  Homework and All tactics sit on top. Group lists live in `THEME_GROUPS` in `js/puzzles.js`; a theme shows only if
+  the library has at least 20 puzzles for it.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

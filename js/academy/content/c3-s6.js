@@ -17,7 +17,7 @@ export default {
           fen: "6R1/5p2/p6p/P1Q3pk/7P/1r3qP1/5P1K/8 w - - 0 1",
           line: ["g8g5", "h6g5", "c5g5"],
           hint: "A rook check on g5 drags a pawn away.",
-          explain: "Rxg5+ hxg5 removes the pawn on h6, and Qxg5 is checkmate.",
+          explain: "Rxg5+ hxg5 drags the pawn off h6, and Qxg5 is checkmate: the pawn on h4 protects the queen, so the king cannot take it.",
         },
         {
           type: "move",
@@ -27,7 +27,7 @@ export default {
           orientation: "b",
           line: ["e2g3", "h2g3", "g8h8"],
           hint: "A knight check on g3 pulls the pawn away from h2.",
-          explain: "Ng3+ hxg3 opens the h-file, and Rh8 is checkmate.",
+          explain: "Ng3+ hxg3 opens the h-file, and Rh8 is checkmate: the white king has no flight squares and nothing can block the file.",
         },
         {
           type: "move",
@@ -36,7 +36,7 @@ export default {
           fen: "4r2k/pQ4Rp/2p1q1b1/3p2pN/3P4/6P1/PP5P/6K1 w - - 0 1",
           line: ["g7h7", "g6h7", "b7g7"],
           hint: "Check on h7 with the rook.",
-          explain: "Rxh7+ Bxh7 pulls the bishop off the long diagonal, and Qg7 is checkmate.",
+          explain: "Rxh7+ Bxh7 puts the bishop on h7, where it blocks its own king. Qg7 is then checkmate, because the knight on h5 guards g7.",
         },
         { type: "puzzles", theme: "sacrifice", count: 2, minRating: 1000, maxRating: 1300 },
         { type: "puzzles", theme: "mateIn2", count: 3, minRating: 1100, maxRating: 1400 },
@@ -51,12 +51,12 @@ export default {
       steps: [
         {
           type: "move",
-          text: "The Greek gift: a bishop takes h7 with check. If the king takes, Qh5+ Kg8 Qh7 is mate, because the knight on g5 guards h7. Look for the knight, the queen, and a bishop on the b1-h7 diagonal.",
+          text: "The Greek gift: a bishop takes h7 with check. If the king takes, Qh5+ Kg8 Qh7 is mate, because the knight on g5 guards h7. You need the knight, the queen and a bishop on the b1-h7 diagonal.",
           prompt: "Play the Greek gift.",
           fen: "r2q1rk1/pp1bbppp/2p5/6N1/8/3B4/PPP2PPP/R1BQ1RK1 w - - 0 1",
           line: ["d3h7", "g8h8", "d1h5"],
           hint: "Bishop to h7, with check.",
-          explain: "Bxh7+ wins a pawn and opens the king. If the king takes, Qh5+ Kg8 and Qh7 is mate.",
+          explain: "Bxh7+ wins a pawn with check. If the king takes, Qh5+ Kg8 Qh7 is checkmate. If it steps to h8, you are a pawn up and Qh5 keeps the attack going.",
         },
         {
           type: "move",
@@ -65,7 +65,7 @@ export default {
           fen: "2r2b1k/1pq2pp1/p3pN1p/7Q/P7/2P1P3/6RP/6K1 w - - 0 1",
           line: ["h5h6", "g7h6", "g2g8"],
           hint: "Take on h6 with the queen. The pawn must recapture.",
-          explain: "Qxh6+ gxh6 opens the g-file, and Rg8 is mate with the knight on f6 guarding.",
+          explain: "Qxh6+ is a queen sacrifice: gxh6 opens the g-file, and Rg8 is checkmate. The knight on f6 guards g8 and covers h7.",
         },
         {
           type: "move",
@@ -75,7 +75,7 @@ export default {
           orientation: "b",
           line: ["h8h2", "g2h2", "g3g1"],
           hint: "Take on h2 with check.",
-          explain: "Rxh2+ Rxh2 drags the rook away, and Qg1 is mate.",
+          explain: "Rxh2+ Rxh2 drags the white rook off g2, and Qg1 is checkmate: the bishop on c5 guards g1, and the knight on b1 blocks the other rook.",
         },
         { type: "puzzles", theme: "mateIn2", count: 2, minRating: 1100, maxRating: 1400 },
         { type: "puzzles", theme: "sacrifice", count: 3, minRating: 1200, maxRating: 1500 },
@@ -86,7 +86,7 @@ export default {
       id: "c3s6l3",
       title: "Combine two tactics",
       goal: "Chain a sacrifice with a second idea",
-      themes: ["sacrifice", "backRankMate"],
+      themes: ["sacrifice", "backRankMate", "deflection"],
       steps: [
         {
           type: "move",
@@ -96,7 +96,7 @@ export default {
           orientation: "b",
           line: ["b2c1", "d2c1", "e8e1"],
           hint: "The queen takes the rook with check.",
-          explain: "Qxc1+ Bxc1 deflects the bishop, and Re1 is checkmate on the back rank.",
+          explain: "Qxc1+ Bxc1 drags away the bishop on d2, the only piece guarding e1. Then Re1 is checkmate on the back rank.",
         },
         {
           type: "move",
@@ -106,7 +106,7 @@ export default {
           orientation: "b",
           line: ["f2g1", "h1g1", "f3f1"],
           hint: "The queen can check on g1.",
-          explain: "Qxg1+ Kxg1 forces the king to take, and Rf1 is checkmate.",
+          explain: "Qxg1+ Kxg1 drags the king onto g1, where Rf1 is checkmate: the king on g3 covers g2, h2 and f2, and the rook on f8 guards f1.",
         },
         {
           type: "move",
@@ -116,7 +116,7 @@ export default {
           orientation: "b",
           line: ["a5e1", "e2e1", "e8e1"],
           hint: "The queen can check on e1.",
-          explain: "Qxe1+ Rxe1 and Rxe1 is mate. The queen deflected the rook from the 2nd rank.",
+          explain: "Qe1+ can only be taken by the rook, because the king is too far away. Then Rxe1 is a back rank mate: the pawns on f2, g2 and h2 box in the king.",
         },
         { type: "puzzles", theme: "backRankMate", count: 2, minRating: 900, maxRating: 1300 },
         { type: "puzzles", theme: "sacrifice", count: 3, minRating: 1300, maxRating: 1600 },
@@ -135,7 +135,7 @@ export default {
           prompt: "Tap every square where White can give check.",
           fen: "r3k3/8/8/3n4/8/2N5/8/R2QK3 w - - 0 1",
           targets: ["a8", "a4", "e2", "h5"],
-          explain: "The queen checks from a4, e2 or h5, and the rook captures on a8 with check. Knights and the king have no checks here.",
+          explain: "The queen checks from a4, e2 or h5, and the rook captures on a8 with check. The knight and the king have no checks here.",
         },
         {
           type: "squares",
@@ -161,7 +161,7 @@ export default {
           fen: "r2r4/5kb1/6p1/2B2pQ1/1P1p1P2/p1p3R1/2P1q1P1/6K1 w - - 0 1",
           line: ["g5g6", "f7g8", "g6g7"],
           hint: "Look at the checks first: the queen can take on g6.",
-          explain: "Qxg6+ is check, and the king has to go to g8. Then Qxg7 is checkmate.",
+          explain: "Qxg6+ is check, and the king has to go to g8. Then Qxg7 is checkmate: the rook on g3 backs up the queen.",
         },
         { type: "puzzles", theme: "mateIn2", count: 3, minRating: 1200, maxRating: 1500 },
         { type: "puzzles", theme: "sacrifice", count: 3, minRating: 1300, maxRating: 1600 },
@@ -171,7 +171,7 @@ export default {
       id: "c3s6l5",
       title: "Chapter 3 test",
       goal: "Mixed tactics from every section",
-      themes: ["fork", "pin", "discoveredAttack", "deflection", "sacrifice", "mateIn2"],
+      themes: ["fork", "pin", "discoveredAttack", "deflection", "hangingPiece", "sacrifice", "mateIn2"],
       steps: [
         { type: "puzzles", theme: "fork", count: 3, minRating: 1300, maxRating: 1600 },
         { type: "puzzles", theme: "pin", count: 3, minRating: 1300, maxRating: 1600 },

@@ -3,7 +3,9 @@
 import { currentStreak, getState, saveState, setCloudPush, todayKey } from "./store.js";
 import { DIVISIONS } from "./league.js";
 import { faceImg, myFaceImg, PRESET_FACES } from "./faces.js";
-import { applyBoardTheme, DEFAULT_BOARD, renderBoardPicker } from "./themes.js";
+import { applyBoardTheme, boardTheme, DEFAULT_BOARD, renderBoardPicker } from "./themes.js";
+import { BOARD_LEVEL, isBoardUnlocked, LEVELS, levelFor, pieceSrc, unlockText } from "./academy/levels.js";
+import { toast } from "./fx.js";
 
 /* ---------- server ---------- */
 
@@ -324,6 +326,31 @@ export function createProfileView(ui) {
     closeAvatarSheet();
   });
 
+  /* ---------- Academy level: where you are and what is coming ---------- */
+
+  function renderLevel(xp) {
+    const info = levelFor(xp);
+    $("profLevelBadge").innerHTML = `<img src="${pieceSrc(info.level)}" alt="" draggable="false">`;
+    $("profLevelBadge").classList.toggle("gold", !!info.level.gold);
+    $("profLevelName").textContent = info.level.name;
+    $("profLevelXp").textContent = `${xp} XP`;
+    $("profLevelMeter").style.width = `${info.next ? Math.round((info.into / info.span) * 100) : 100}%`;
+    $("profLevelNext").innerHTML = info.next
+      ? `<b>${info.toNext} XP</b> to become a <b>${info.next.name}</b>${unlockText(info.index + 1) ? `, which unlocks the ${unlockText(info.index + 1)}` : ""}.`
+      : "You reached the top. Every board is yours.";
+    $("levelLadder").innerHTML = LEVELS.map((level, i) => {
+      const state = i < info.index ? "reached" : i === info.index ? "current" : "ahead";
+      const reward = unlockText(i);
+      return `<li class="rung ${state}${level.gold ? " gold" : ""}">
+        <span class="rung-piece"><img src="${pieceSrc(level)}" alt="" draggable="false"></span>
+        <span class="rung-text"><b>${level.name}</b><small>${level.xp} XP${reward ? ` - unlocks ${reward}` : ""}</small></span>
+        <span class="rung-state">${state === "reached" ? "Done" : state === "current" ? "You" : ""}</span>
+      </li>`;
+    }).join("");
+  }
+
+  $("profOpenAcademy").addEventListener("click", () => ui.onOpenAcademy && ui.onOpenAcademy());
+
   function setUser(next) {
     user = next;
     render();
@@ -370,17 +397,35 @@ export function createProfileView(ui) {
     renderChart(state);
 
     const board = state.profile.board || DEFAULT_BOARD;
-    if (board !== pickerBoard) {
-      pickerBoard = board;
-      renderBoardPicker($("boardThemes"), board, (id) => {
-        getState().profile.board = id;
-        applyBoardTheme(id);
-        saveState();
-      });
+    const xp = (state.academy && state.academy.xp) || 0;
+    const pickerKey = `${board}:${levelFor(xp).index}`;
+    if (pickerKey !== pickerBoard) {
+      pickerBoard = pickerKey;
+      renderBoardPicker(
+        $("boardThemes"),
+        board,
+        (id, locked) => {
+          if (locked) {
+            toast(`Reach <b>${locked}</b> in the Academy to unlock the ${boardTheme(id).name} board`);
+            return;
+          }
+          getState().profile.board = id;
+          applyBoardTheme(id);
+          saveState();
+        },
+        // A style you already chose stays yours, even if it needs a level you have not reached.
+        (id) => (isBoardUnlocked(id, xp) || id === board ? "" : LEVELS[BOARD_LEVEL[id] ?? 0].name),
+        (id) => BOARD_LEVEL[id] ?? 0,
+      );
     }
+    renderLevel(xp);
     $("remindToggle").checked = state.profile.remind !== false;
     $("sfxToggle").checked = state.profile.sfx !== false;
     $("musicToggle").checked = state.profile.music !== false;
+    $("hapticsToggle").checked = state.profile.haptics !== false;
+    for (const button of document.querySelectorAll("#goalSeg [data-goal]")) {
+      button.setAttribute("aria-checked", String(Number(button.dataset.goal) === (state.profile.dailyGoal || 50)));
+    }
 
     ui.historyList.innerHTML = "";
     if (!state.history.length) {

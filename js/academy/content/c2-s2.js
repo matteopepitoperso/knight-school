@@ -59,6 +59,7 @@ export default {
         {
           "type": "choose",
           "prompt": "White plays Ra8+. Is it checkmate?",
+          "text": "Look at the pawns in front of the black king. Is there a square left for it?",
           "fen": "6k1/5pp1/7p/8/8/8/8/R3K3 w - - 0 1",
           "options": [
             "Yes, it is mate",
@@ -70,23 +71,24 @@ export default {
         {
           "type": "move",
           "prompt": "White to play. Checkmate in one.",
+          "text": "Now in a real game position. Look at the king: is it boxed in on the back rank?",
           "fen": "3r1k1N/p3n1q1/np5p/5p2/5p2/P5P1/1P3P1P/3RK2b w - - 0 25",
           "line": [
             "d1d8"
           ],
-          "hint": "A rook mates on a rank or a file. Which check leaves no escape?",
-          "explain": "Rxd8# is checkmate on the back rank: the rook checks along the edge and the king has no safe square.",
-          "text": "Now in a real game position. Look at the king: is it boxed in on the back rank?"
+          "hint": "The rook on d8 is not protected. Take it.",
+          "explain": "Rxd8+ takes a rook that nothing protects. Black's own knight and queen fill e7 and g7, your knight on h8 covers f7, and e8 is on the rook's line."
         },
         {
           "type": "move",
           "prompt": "Black to play. Checkmate in one.",
+          "text": "Same pattern against the white king. Which square next to the rook does your bishop guard?",
           "fen": "2kr4/ppp1b2B/8/4Q3/6b1/8/PPP2PPP/R1BNK2R b KQ - 0 16",
           "line": [
             "d8d1"
           ],
-          "hint": "A rook mates on a rank or a file. Which check leaves no escape?",
-          "explain": "Rxd1# is checkmate on the back rank: the rook checks along the edge and the king has no safe square."
+          "hint": "Take the knight on d1 with the rook.",
+          "explain": "Rxd1+ takes the knight and the bishop on g4 guards the rook, so the king cannot recapture. The rook covers d2, the bishop covers e2, f1 is on the rook's line, and White's own pawn fills f2."
         },
         {
           "type": "puzzles",
@@ -179,6 +181,7 @@ export default {
         {
           "type": "choose",
           "prompt": "White threatens Ra8 mate. Which Black move makes luft?",
+          "text": "Ra8 is coming. Pick the move that gives the king a square off the back rank, not one that leaves it stuck.",
           "fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 b - - 0 1",
           "options": [
             "Kh8",
@@ -209,78 +212,80 @@ export default {
         {
           "type": "move",
           "prompt": "Black to play. Mate in two.",
+          "text": "Black has a sacrifice that tears open White's back rank. Find it.",
           "fen": "5r2/pQ3Rpk/3p4/8/8/8/4q1PP/5R1K b - - 0 28",
           "line": [
             "e2f1",
             "f7f1",
             "f8f1"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
-          "explain": "Qxf1+ gives check and Rxf1 is the only reply. Then Rxf1# is checkmate. A back rank mate.",
-          "text": "Black has a sacrifice that tears open White's back rank. Find it."
+          "hint": "Which sacrifice with check forces White's rook to leave the f-file?",
+          "explain": "Qxf1+ forces the rook on f7 to recapture, which opens the f-file. Your rook on f8 then takes on f1 with check, and White's pawns on g2 and h2 trap the king."
         },
         {
           "type": "move",
           "prompt": "White to play. Mate in two.",
+          "text": "The enemy rook guards the back rank. Lure it away or take it.",
           "fen": "1k6/ppp5/1q6/4Q3/5Pp1/4r3/2K5/8 w - - 0 42",
           "line": [
             "e5h8",
             "e3e8",
             "h8e8"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
-          "explain": "Qh8+ gives check and Re8 is the only reply. Then Qxe8# is checkmate. A back rank mate.",
-          "text": "The enemy rook guards the back rank. Lure it away or take it."
+          "hint": "Check on the eighth rank and see which piece has to block.",
+          "explain": "Qh8+ forces the rook on e3 to block on e8, and then Qxe8+ takes it. The pawns on a7, b7 and c7 fence the king in on b8."
         },
         {
           "type": "move",
           "prompt": "White to play. Mate in two.",
+          "text": "A rook sacrifice pulls the king off its square.",
           "fen": "R4nk1/5ppp/8/3Q4/8/p7/5PKP/2q5 w - - 0 33",
           "line": [
             "a8f8",
             "g8f8",
             "d5d8"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
-          "explain": "Rxf8+ gives check and Kxf8 is the only reply. Then Qd8# is checkmate. The first move is a sacrifice.",
-          "text": "A rook sacrifice pulls the king off its square."
+          "hint": "Give up the rook on f8 to pull the king onto that square.",
+          "explain": "Rxf8+ makes the king recapture, which drags it from g8 to f8. Then Qd8+ covers e7 and e8, the pawns on f7 and g7 close the other squares, and g8 is on the queen's line."
         },
         {
           "type": "move",
           "prompt": "White to play. Mate in two.",
+          "text": "Attack the rook that guards the back rank.",
           "fen": "r5k1/5rpp/p7/1p6/8/5Q2/q5PP/5R1K w - - 0 30",
           "line": [
             "f3a8",
             "f7f8",
             "a8f8"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
-          "explain": "Qxa8+ gives check and Rf8 is the only reply. Then Qxf8# is checkmate.",
-          "text": "Attack the rook that guards the back rank."
+          "hint": "Take the rook on a8 with check and see how Black must answer.",
+          "explain": "Qxa8+ wins the rook that guarded the back rank, and Rf8 is the only block. Then Qxf8+ is protected by your rook on f1, so the king cannot recapture, and its own pawns fill g7 and h7."
         },
         {
           "type": "move",
           "prompt": "Black to play. Mate in two.",
+          "text": "A queen sacrifice can drag a defender onto the back rank. Which capture is check and forces a block?",
           "fen": "3R1r1k/1p2QBqp/2b5/2P5/1P2p3/P3P3/5PPP/R5K1 b - - 4 30",
           "line": [
             "g7a1",
             "d8d1",
             "a1d1"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
-          "explain": "Qxa1+ gives check and Rd1 is the only reply. Then Qxd1# is checkmate. A back rank mate."
+          "hint": "Take the rook on a1 with check.",
+          "explain": "Qxa1+ forces the other rook to block on d1, and then Qxd1+ takes it. The pawns on f2, g2 and h2 leave the king only f1 and h1, and both are on the queen's line."
         },
         {
           "type": "move",
           "prompt": "Black to play. Mate in two.",
+          "text": "Trade your queen for the rook, then use the other rook. Which capture checks first?",
           "fen": "r3r1k1/ppp3pp/2p2B2/8/2PP2Q1/2q5/P1P1RPPP/4R1K1 b - - 0 18",
           "line": [
             "c3e1",
             "e2e1",
             "e8e1"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
-          "explain": "Qxe1+ gives check and Rxe1 is the only reply. Then Rxe1# is checkmate. A back rank mate."
+          "hint": "Take the rook on e1 with your queen.",
+          "explain": "Qxe1+ forces Rxe1, which pulls White's rook onto e1. Your rook on e8 then takes it with check, and the pawns on f2, g2 and h2 trap the king."
         },
         {
           "type": "puzzles",
@@ -302,33 +307,35 @@ export default {
         {
           "type": "move",
           "prompt": "Black to play. Checkmate in one.",
+          "text": "White's rook on f1 is the only guard of the first rank. Take it with check.",
           "fen": "5r2/pQ4pk/3p4/8/8/8/6PP/5R1K b - - 0 29",
           "line": [
             "f8f1"
           ],
-          "hint": "A rook mates on a rank or a file. Which check leaves no escape?",
-          "explain": "Rxf1# is checkmate on the back rank: the rook checks along the edge and the king has no safe square.",
-          "text": "Real game positions. Look at the enemy king first: is it boxed in on the back rank?"
+          "hint": "Capture the rook on f1.",
+          "explain": "Rxf1+ removes White's only guard of the back rank. The pawns on g2 and h2 box the king in, g1 is on the rook's line, and nothing can recapture on f1."
         },
         {
           "type": "move",
           "prompt": "Black to play. Checkmate in one.",
+          "text": "The white king is walled in by its own pawns. Which queen move checks along the first rank?",
           "fen": "7k/ppp3p1/5BQp/8/8/1P6/P2q1PPP/5K2 b - - 0 28",
           "line": [
             "d2d1"
           ],
-          "hint": "Find a queen move that checks and leaves the king no square.",
-          "explain": "Qd1# is checkmate on the back rank: the queen checks along the edge and the king has no safe square."
+          "hint": "Slide the queen to the first rank.",
+          "explain": "Qd1+ checks along the first rank. White's pawns fill f2 and g2, the queen covers e1 and e2, g1 is on her line, and the white queen and bishop are too far away to capture or block."
         },
         {
           "type": "move",
           "prompt": "White to play. Checkmate in one.",
+          "text": "Black's king is stuck behind its own queen and pawn. Find the check on the eighth rank.",
           "fen": "5k1r/p1pQ1pq1/2B1p3/4b1pp/2P5/4P1P1/P4P1P/1r3RK1 w - - 1 21",
           "line": [
             "d7d8"
           ],
-          "hint": "Find a queen move that checks and leaves the king no square.",
-          "explain": "Qd8# is checkmate on the back rank: the queen checks along the edge and the king has no safe square.",
+          "hint": "Your queen can slide to d8.",
+          "explain": "Qd8+ checks along the eighth rank, and the bishop on c6 guards e8 too. Black's queen and pawn fill g7 and f7, and the rook on h8 is cut off by its own king.",
           "alt": [
             "d7e8"
           ]
@@ -336,32 +343,35 @@ export default {
         {
           "type": "move",
           "prompt": "White to play. Checkmate in one.",
+          "text": "Two pawns wall in the black king. Which rook move gives check along the back rank?",
           "fen": "4b2k/p1q3pp/2p5/2pp4/5R1P/1P4P1/PB4P1/6K1 w - - 0 24",
           "line": [
             "f4f8"
           ],
-          "hint": "A rook mates on a rank or a file. Which check leaves no escape?",
-          "explain": "Rf8# is checkmate on the back rank: the rook checks along the edge and the king has no safe square."
+          "hint": "Slide the rook to the eighth rank.",
+          "explain": "Rf8+ checks along the back rank, and the bishop on e8 cannot capture it because bishops move on diagonals. The pawns on g7 and h7 fill the king's squares, and g8 is covered by the rook."
         },
         {
           "type": "move",
           "prompt": "White to play. Checkmate in one.",
+          "text": "Black's own pawn shields your queen from Black's queen. Where does she check from?",
           "fen": "r4k2/3n1ppQ/b4q2/3p4/p2p4/P6P/1PB2P2/1NK1R3 w - - 2 25",
           "line": [
             "h7h8"
           ],
-          "hint": "Find a queen move that checks and leaves the king no square.",
-          "explain": "Qh8# is checkmate on the back rank: the queen checks along the edge and the king has no safe square."
+          "hint": "The queen on h7 can step to the corner.",
+          "explain": "Qh8+ checks along the eighth rank, and Black's pawn on g7 stops the queen on f6 from taking her. The rook on e1 covers e7 and e8, and the pawns on f7 and g7 fill the rest."
         },
         {
           "type": "move",
           "prompt": "Black to play. Checkmate in one.",
+          "text": "Your queen can step next to the king if a piece protects her. Which of your pieces watches g1?",
           "fen": "1r3rk1/pPp2pp1/1b6/4p1N1/8/6P1/PPQB1q1P/R4B1K b - - 1 19",
           "line": [
             "f2g1"
           ],
-          "hint": "Find a queen move that checks and leaves the king no square.",
-          "explain": "Qg1# is checkmate on the back rank: the queen checks along the edge and the king has no safe square."
+          "hint": "Move the queen to g1.",
+          "explain": "Qg1+ is guarded by the bishop on b6, so the king cannot take her. White's own bishop on f1 blocks the rook on a1, the pawn on h2 fills that square, and the queen covers g2."
         },
         {
           "type": "puzzles",
@@ -384,58 +394,63 @@ export default {
         {
           "type": "move",
           "prompt": "White to play. Checkmate in one.",
+          "text": "Your queen already sits next to the king. Which capture gives check and ends the game?",
           "fen": "5r1k/1p6/p1p3Qp/P3p1b1/3pP3/1N1P3P/q1P3P1/5RK1 w - - 4 28",
           "line": [
             "f1f8"
           ],
-          "hint": "A rook mates on a rank or a file. Which check leaves no escape?",
-          "explain": "Rxf8# is checkmate on the back rank: the rook checks along the edge and the king has no safe square."
+          "hint": "Take the rook on f8.",
+          "explain": "Rxf8+ takes the rook that guarded the back rank. Your queen on g6 covers g7, h7 and g8, so the king has no square, and nothing can recapture."
         },
         {
           "type": "move",
           "prompt": "Black to play. Checkmate in one.",
+          "text": "Take the rook that guards the back rank. Can anything of White's recapture?",
           "fen": "8/5pkp/8/5b2/3b1Q2/1P1P1BPq/P3P2P/5R1K b - - 6 34",
           "line": [
             "h3f1"
           ],
-          "hint": "Find a queen move that checks and leaves the king no square.",
-          "explain": "Qxf1# is checkmate on the back rank: the queen checks along the edge and the king has no safe square."
+          "hint": "Capture the rook on f1 with your queen.",
+          "explain": "Qxf1+ takes the rook with check. White's bishop on f3 blocks the queen on f4 from recapturing, the pawn on h2 fills that square, and the queen covers g1 and g2."
         },
         {
           "type": "move",
           "prompt": "White to play. Mate in two.",
+          "text": "Your bishop can open the line for your rook. Which bishop move is a discovered check?",
           "fen": "RB4k1/p2r1ppp/1p6/8/1b6/6P1/5P1P/6K1 w - - 0 31",
           "line": [
             "b8d6",
             "d7d8",
             "a8d8"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
-          "explain": "Bd6+ gives check and Rd8 is the only reply. Then Rxd8# is checkmate. A back rank mate."
+          "hint": "Move the bishop off b8 with check from the rook.",
+          "explain": "Bd6 uncovers the rook on a8, a discovered check, so Black must block with Rd8. Then Rxd8+ mates: the bishop on d6 covers f8 and Black's pawns fill f7, g7 and h7."
         },
         {
           "type": "move",
           "prompt": "White to play. Mate in two.",
+          "text": "Sacrifice the queen to pull a defender away from its post. Which check forces the rook to take?",
           "fen": "1Rr3k1/5ppp/3Qp3/p2p4/3P4/2q1P2P/5PP1/6K1 w - - 2 30",
           "line": [
             "d6d8",
             "c8d8",
             "b8d8"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
-          "explain": "Qd8+ gives check and Rxd8 is the only reply. Then Rxd8# is checkmate. A back rank mate."
+          "hint": "Put the queen on d8 with check.",
+          "explain": "Qd8+ drags the rook from c8 to d8, which opens the path for your rook on b8. Rxd8+ then mates: the pawns on f7, g7 and h7 leave the king nowhere, and f8 is on the rook's line."
         },
         {
           "type": "move",
           "prompt": "Black to play. Mate in two.",
+          "text": "Trade your queen for the rook that guards the back rank. Which capture checks first?",
           "fen": "2qr4/5kpp/pp2pp2/8/1n2P3/1P4Q1/PB3PPP/2R3K1 b - - 4 25",
           "line": [
             "c8c1",
             "b2c1",
             "d8d1"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
-          "explain": "Qxc1+ gives check and Bxc1 is the only reply. Then Rd1# is checkmate. A back rank mate."
+          "hint": "Take the rook on c1 with your queen.",
+          "explain": "Qxc1+ trades the queen for White's only back rank guard. After Bxc1, Rd1+ is mate: the pawns on f2, g2 and h2 box the king in, and neither the bishop nor the queen can capture or block."
         },
         {
           "type": "puzzles",

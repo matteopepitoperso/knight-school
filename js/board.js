@@ -144,11 +144,62 @@ function animateMove(root, game, move, elapsed = 0) {
   }
 }
 
+// Taps select and move, and pieces can be dragged: a drag selects the piece, a floating copy follows the finger,
+// and dropping on a square plays it. Both go through the same handler(square), so every board gets it.
 export function bindBoard(root, handler) {
+  let drag = null;
   root.addEventListener("click", (event) => {
+    if (Date.now() < (root._noClickUntil || 0)) return; // the click that ends a drag is not a tap
     const cell = event.target.closest(".sq");
     if (cell) handler(cell.dataset.square);
   });
+
+  root.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (root.classList.contains("locked")) return;
+    const cell = event.target.closest(".sq");
+    if (!cell || !cell.querySelector("img")) return;
+    drag = { from: cell.dataset.square, x: event.clientX, y: event.clientY, id: event.pointerId, started: false, ghost: null, size: cell.getBoundingClientRect().width };
+  });
+
+  window.addEventListener("pointermove", (event) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    if (!drag.started) {
+      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
+      handler(drag.from); // picks the piece up (shows where it can go)
+      const origin = root.querySelector(`[data-square="${drag.from}"]`);
+      const image = origin && origin.querySelector("img");
+      if (!origin || !image || !origin.classList.contains("sel")) {
+        drag = null; // not a piece you can move right now
+        return;
+      }
+      drag.started = true;
+      drag.origin = image;
+      image.style.opacity = "0.3";
+      const ghost = image.cloneNode();
+      ghost.className = "drag-ghost";
+      ghost.style.cssText = `position:fixed;z-index:9999;pointer-events:none;width:${drag.size * 1.25}px;height:${drag.size * 1.25}px;left:0;top:0;`;
+      document.body.appendChild(ghost);
+      drag.ghost = ghost;
+    }
+    const half = drag.size * 0.625;
+    drag.ghost.style.transform = `translate(${event.clientX - half}px, ${event.clientY - half - drag.size * 0.5}px)`;
+  });
+
+  const end = (event) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const current = drag;
+    drag = null;
+    if (!current.started) return; // a plain tap: the click handler takes it from here
+    current.ghost.remove();
+    if (current.origin) current.origin.style.opacity = "";
+    root._noClickUntil = Date.now() + 450;
+    const under = document.elementFromPoint(event.clientX, event.clientY);
+    const cell = under && under.closest ? under.closest(".sq") : null;
+    if (event.type === "pointerup" && cell && root.contains(cell) && cell.dataset.square !== current.from) handler(cell.dataset.square);
+  };
+  window.addEventListener("pointerup", end);
+  window.addEventListener("pointercancel", end);
 }
 
 export function legalTargets(game, square) {
@@ -244,6 +295,7 @@ function arrowLayer(arrows, orientation) {
     line.setAttribute("stroke-width", "0.17");
     line.setAttribute("stroke-linecap", "round");
     line.setAttribute("opacity", "0.9");
+    if (arrow.dashed) line.setAttribute("stroke-dasharray", "0.34 0.26");
     const tip = document.createElementNS(ns, "polygon");
     tip.setAttribute("points", `${x2},${y2} ${bx - uy * 0.26},${by + ux * 0.26} ${bx + uy * 0.26},${by - ux * 0.26}`);
     tip.setAttribute("fill", color);
