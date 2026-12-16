@@ -304,6 +304,39 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **Board marks.** `drawBoard` takes `marks: { squares: [{ sq, color }], arrows: [{ from, to, color }] }`;
   arrows are an SVG layer scaled to the board (squares as units).
 
+## Owner feedback after build 13 (eleventh round)
+
+- **Drag and drop, everywhere.** `bindBoard` in `js/board.js` now supports dragging: past 8 px the piece is picked up
+  through the normal `handler(square)` (so every board and every rule keeps working), a floating copy follows the
+  finger, and a drop plays `handler(target)`. The click that ends a drag is ignored for 450 ms. The board and its
+  squares need `touch-action: none`, because the global `touch-action: manipulation` on buttons still lets the page
+  scroll under a drag. Use window-level pointer listeners: the board is re-rendered when the piece is picked up.
+- **Onboarding that looks like an app.** A logo, one question ("How well do you play?"), three rows with a real
+  piece each, a radio check, and a Continue that stays disabled until you choose. Cards with a number badge and a
+  tap-to-commit look like a prototype.
+- **A toggle that re-opens itself is a bug.** The recommended chapter was re-opened on every render, so tapping it
+  never closed it. Auto-open once, then leave the toggles to the user.
+- **Levels are pieces, and they unlock things.** Pawn, Knight, Bishop, Rook, Queen, King, Grandmaster, each with the
+  real piece in a badge (`js/academy/levels.js`). Each level unlocks board styles (two new ones for King and
+  Grandmaster), shown in the Profile as a ladder with what is coming, as locks with the level needed in the board
+  picker, and as a "Level up! Unlocked: ..." line on the lesson result. A board you already chose stays yours.
+- **Sound on iOS.** Web Audio in a WKWebView is silenced by the ringer switch, and a `pointerdown` does not unlock
+  it: a finished touch does. Set `AVAudioSession` to `.playback` with `.mixWithOthers` in the app's `init`, and keep
+  trying to unlock on every gesture until `ctx.state === "running"` (the old code removed its listeners after the
+  first event). This cannot be tested headless: ask for a phone check.
+- **Confetti.** CSS keyframes with `fill: forwards` freeze the pieces at the end and the layer is then removed, which
+  looks like a bug. Use one canvas with a burst, gravity, air drag, a tumble and a fade to nothing, and remove the
+  canvas when the last piece is gone.
+- **A long path needs a way back.** A floating "My lesson" button with an arrow up or down appears when your next
+  lesson is off screen, and scrolls to it (opening its chapter first).
+- **A league game is a match.** No hints and no take backs (the buttons are hidden and the functions refuse).
+- **See the game you are playing.** The move list is always open as a horizontal strip of tappable moves with step
+  buttons (first, back, forward, latest). Looking back locks the board and shows a "Back to the game" pill (gold when
+  a new move arrived). The opponent's last move also gets an arrow.
+- **Review with arrows and a graph you can use.** Your move is drawn in red and the better move in green, with a
+  legend; the "who was ahead" graph is tappable and draggable, mistake dots are tappable, and there are previous
+  and next mistake buttons. Arrows come from `drawBoard`'s `marks.arrows`.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

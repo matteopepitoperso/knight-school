@@ -8,7 +8,7 @@ import { createLeagueView, DIVISIONS } from "./js/league.js";
 import { createProfileView, fetchSession, pullCloud, pushCloud } from "./js/profile.js";
 import { currentStreak, defaultState, getState, loadState, replaceState, saveState, setCloudPush, subscribe, todayKey } from "./js/store.js";
 import { applyBoardTheme, DEFAULT_BOARD } from "./js/themes.js";
-import { setMusic, setSfx, sound, unlockAudio } from "./js/sound.js";
+import { audioReady, setMusic, setSfx, sound, unlockAudio } from "./js/sound.js";
 import { confetti, toast } from "./js/fx.js";
 
 const $ = (id) => document.getElementById(id);
@@ -82,6 +82,11 @@ const playView = createPlayView({
   botList: $("botList"),
   status: $("playStatus"),
   moves: $("playMoves"),
+  navFirst: $("mvFirst"),
+  navPrev: $("mvPrev"),
+  navNext: $("mvNext"),
+  navLast: $("mvLast"),
+  navLive: $("mvLive"),
   botAvatar: $("botAvatar"),
   botName: $("botName"),
   botSub: $("botSub"),
@@ -123,9 +128,16 @@ const leagueView = createLeagueView(
   }
 );
 
-const academyView = createAcademyView({ refresh: () => updateAll() });
+const academyView = createAcademyView({
+  refresh: () => updateAll(),
+  openLevel: () => {
+    setView("profile");
+    setTimeout(() => $("levelCard").scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  },
+});
 
 const profileView = createProfileView({
+  onOpenAcademy: () => setView("learn"),
   onReview: (game) => {
     setView("play");
     review.open(game);
@@ -394,13 +406,13 @@ function applySound() {
   setMusic(profile.music !== false);
 }
 
-// Browsers only start audio after a tap: the first one unlocks it.
-const UNLOCK_EVENTS = ["pointerdown", "touchend", "click"];
-function unlockOnce() {
-  unlockAudio();
-  for (const name of UNLOCK_EVENTS) window.removeEventListener(name, unlockOnce, true);
+// Browsers only start audio after a tap, and iOS can need more than the first one (a pointerdown does not count,
+// a finished touch does). So every gesture tries until the audio is really running.
+const UNLOCK_EVENTS = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
+function tryUnlock() {
+  if (!audioReady()) unlockAudio();
 }
-for (const name of UNLOCK_EVENTS) window.addEventListener(name, unlockOnce, true);
+for (const name of UNLOCK_EVENTS) window.addEventListener(name, tryUnlock, true);
 
 for (const [id, key] of [["sfxToggle", "sfx"], ["musicToggle", "music"]]) {
   $(id).addEventListener("change", (event) => {
