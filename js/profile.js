@@ -1,6 +1,6 @@
 // Profile, sign-in state and history. Works offline; syncs when signed in.
 
-import { currentStreak, getState, saveState, setCloudPush, todayKey } from "./store.js";
+import { currentStreak, forSync, getState, saveState, setCloudPush, todayKey } from "./store.js";
 import { DIVISIONS } from "./league.js";
 import { faceImg, myFaceImg, PRESET_FACES } from "./faces.js";
 import { applyBoardTheme, boardTheme, DEFAULT_BOARD, renderBoardPicker } from "./themes.js";
@@ -47,7 +47,8 @@ export async function pullCloud() {
   }
 }
 
-export async function pushCloud(state) {
+export async function pushCloud(full) {
+  const state = forSync(full);
   if (iCloud()) {
     try {
       await iCloud().postMessage({ action: "push", payload: JSON.stringify({ state, updatedAt: state.updatedAt || 0 }) });
@@ -218,6 +219,12 @@ for (const button of document.querySelectorAll(".legend-btn")) {
 export function createProfileView(ui) {
   let user = null;
   let pickerBoard = null;
+  let historyShown = 20;
+
+  document.getElementById("historyMore").addEventListener("click", () => {
+    historyShown += 20;
+    render();
+  });
 
   ui.clearHistory.addEventListener("click", () => {
     if (!window.confirm("Clear your game history? Your ratings stay.")) return;
@@ -436,7 +443,8 @@ export function createProfileView(ui) {
       return;
     }
 
-    for (const item of state.history.slice(0, 20)) {
+    const shown = state.history.slice(0, historyShown);
+    for (const item of shown) {
       const row = document.createElement("li");
       row.className = "history-item";
       const delta = (item.ratingAfter ?? 0) - (item.ratingBefore ?? 0);
@@ -453,6 +461,10 @@ export function createProfileView(ui) {
       `;
       ui.historyList.appendChild(row);
     }
+    const more = document.getElementById("historyMore");
+    const left = state.history.length - shown.length;
+    more.classList.toggle("hidden", left <= 0);
+    more.textContent = `Show ${Math.min(left, 20)} more (${left} older)`;
   }
 
   return { setUser, render, getUser: () => user };

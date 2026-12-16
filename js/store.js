@@ -3,7 +3,8 @@
 
 const STORE_KEY = "knight-school-v2";
 const LEGACY_KEY = "knight-school-v1";
-const MAX_HISTORY = 60;
+const MAX_PUZZLE_HISTORY = 60; // puzzle results are small news; games are kept for good on the device
+const MAX_SYNCED_GAMES = 200; // iCloud and the server get the newest games plus the puzzle log
 const MAX_RATING_LOG = 300;
 export const RATING_START_PLAY = 1000;
 
@@ -159,9 +160,24 @@ function notify() {
 
 /* ---------- history ---------- */
 
+/** Newest first. Every game stays; only the puzzle log is capped. `games` caps games too (used for syncing). */
+export function trimHistory(list, games = Infinity) {
+  let puzzles = 0;
+  let kept = 0;
+  return list.filter((item) => {
+    if (item.kind === "puzzle") return ++puzzles <= MAX_PUZZLE_HISTORY;
+    return ++kept <= games;
+  });
+}
+
+/** What leaves the device: the newest 200 games and the puzzle log. */
+export function forSync(state) {
+  return { ...state, history: trimHistory(state.history || [], MAX_SYNCED_GAMES) };
+}
+
 export function addHistory(entry) {
   state.history.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, at: Date.now(), ...entry });
-  if (state.history.length > MAX_HISTORY) state.history.length = MAX_HISTORY;
+  state.history = trimHistory(state.history);
 
   // Rating over time, one line per kind. The first point is where the rating started.
   if (typeof entry.ratingAfter === "number") {
@@ -292,7 +308,7 @@ export function mergeStates(local, remote) {
   const ga = { ...fresh.play, ...(local.play || {}) };
   const gb = { ...fresh.play, ...(remote.play || {}) };
   out.play = (ga.games || 0) >= (gb.games || 0) ? ga : gb;
-  out.history = byNewest([...(local.history || []), ...(remote.history || [])], (h) => h.id || `${h.at}`, (h) => h.at, MAX_HISTORY);
+  out.history = trimHistory(byNewest([...(local.history || []), ...(remote.history || [])], (h) => h.id || `${h.at}`, (h) => h.at));
   out.ratingLog = byNewest([...(local.ratingLog || []), ...(remote.ratingLog || [])], (p) => `${p.kind}:${p.at}`, (p) => p.at, MAX_RATING_LOG).reverse();
   out.ongoing = byNewest([...(local.ongoing || []), ...(remote.ongoing || [])], (g) => g.id, (g) => g.at, 12);
 

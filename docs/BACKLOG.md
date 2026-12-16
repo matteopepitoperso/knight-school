@@ -41,7 +41,7 @@ status. Statuses: `todo`, `doing`, `done` (put the PR number), `declined` (owner
 | A9 | Sound unproven on a device | High | Owner will test | owner |
 | A10 | The board blocks page scrolling | Med | Yes | done (batch A) |
 | A11 | Review hangs forever on an invalid saved move | Med | OK | done (batch D) |
-| A12 | Review time unknown | Med | "?" see below | doing: ETA and Cancel done, measure on a phone, browse-while-analysing not built |
+| A12 | Review time unknown | Med | "?" see below | done (batch E): the board is usable while the analysis runs; measure speed on a phone |
 | A13 | Daily goal and XP are inconsistent | Med | OK | done (batch B) |
 | A14 | The header is confusing | Med | OK | done (batch B) |
 | A15 | First-visit tip cards are big, say "click" | Med | OK | done (batch B) |
@@ -254,6 +254,15 @@ share cards, an opening trainer with spaced repetition, an in-app feedback link,
 
 ## Change log
 
+- 2026-12-16 (batch E, owner answers to the next-steps list): every game is kept for good on the device (only the puzzle
+  log is capped at 60) and sync sends the newest 200 games; the Profile history lists 20 at a time with "Show more".
+  A12 review browse-while-analysing done. New "Course progress" card and sheet on the Learn tab (all lessons done, stars,
+  per chapter and per section, with counts on each section title). Milestone celebration when a lesson finishes a
+  section or a chapter (bigger confetti, gold card with lessons and stars). Store screenshots rebuilt without the
+  web-only "Sign in with Freebuff" link (the shipped app already hides it) and with the new Learn header; capture script
+  is `tools/store/capture.mjs`. Regression suite: handed to an agent (own PR). Parked by the owner: sound test on a
+  phone (his), VoiceOver pass (his), new screen recording (his). Asked what a widget and the opening trainer are: a
+  Home Screen tile with streak and daily puzzle, and a drill that repeats opening lines you get wrong (not decided).
 - 2026-12-16: owner feedback on build 15: 24 theme pills were hard to reach. Replaced by one Focus button and a grouped sheet (Checkmates, Win material, Clever ideas, Endgames and pawns). Done.
 - 2026-12-16: batch B (A13 unified XP and daily goal with a header ring, A14 header with the level piece, A15 compact
   tips, A23 ratings, A26 haptics, A28 cheaper evaluation bar and Low Power Mode, A29 rematch with swapped colours,
