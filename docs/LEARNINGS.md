@@ -406,6 +406,18 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   changes do not break them. Playwright `click()` often says "not visible" here, so `tap()` clicks through the DOM.
 - **Chromium.** playwright-core only; the browser is found in `~/Library/Caches/ms-playwright` (headless shell) or via
   `PLAYWRIGHT_CHROMIUM`. Each test starts its own dev server on a free port.
+## Batch E (seventeenth round)
+
+- **Keep what people made.** Games are the user's own record: never cap them locally. Cap only the cheap puzzle log (60).
+  Cap what leaves the device (newest 200 games, `forSync` in `js/store.js`) because iCloud key-value storage is small.
+  `trimHistory` is used both when adding and when merging, so the cap cannot be bypassed by a sync.
+- **Show the board before the work is done.** The review builds the position list in a few ms, so it shows the board and
+  step buttons at once and fills the evaluation in as each position is analysed (`data.pending`); the summary appears at
+  the end. Every function that reads `data.evals[cur]` must cope with a missing entry.
+- **A milestone is a lesson that finishes something.** `celebrate(lesson, chapter, first)` returns an object only when
+  this lesson was the last unfinished one of a section or chapter; replays do not repeat it.
+- **Store screenshots come from a plain browser**, so web-only UI (the Freebuff sign-in link) leaks in. The capture script
+  hides it; the iOS shell already hides it in the real app.
 
 ## Open items
 

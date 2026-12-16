@@ -35,11 +35,15 @@ export function createAcademyView(hooks = {}) {
       const index = all.findIndex((entry) => entry.lesson.id === lesson.id);
       return index >= 0 && index < all.length - 1 ? all[index + 1] : null;
     },
-    celebrate: (lesson, chapter) => {
-      const sectionDone = chapter.sections.some((section) => section.lessons.some((l) => l.id === lesson.id) && section.lessons.every((l) => stars(l.id) > 0));
-      const chapterDone = chapter.sections.every((section) => section.lessons.every((l) => stars(l.id) > 0));
-      if (chapterDone) return `Chapter complete: ${chapter.title}. Well done, that is a real milestone.`;
-      return sectionDone ? "Section complete. On to the next one." : "";
+    // A milestone only when this lesson was the last one left: finishing a section or a whole chapter.
+    celebrate: (lesson, chapter, first) => {
+      if (!first) return null;
+      const section = chapter.sections.find((s) => s.lessons.some((l) => l.id === lesson.id));
+      const count = (lessons) => `${lessons.length} lessons, ${lessons.reduce((n, l) => n + stars(l.id), 0)} of ${lessons.length * 3} stars`;
+      const chapterLessons = chapter.sections.flatMap((s) => s.lessons);
+      if (chapterLessons.every((l) => stars(l.id) > 0)) return { big: true, title: `Chapter ${chapter.number} complete`, text: `${chapter.title}: ${count(chapterLessons)}. A real milestone.` };
+      if (section && section.lessons.every((l) => stars(l.id) > 0)) return { big: false, title: "Section complete", text: `${section.title}: ${count(section.lessons)}. On to the next one.` };
+      return null;
     },
     onComplete: () => render(),
     onClose: () => {
@@ -83,6 +87,7 @@ export function createAcademyView(hooks = {}) {
     $("learnXp").textContent = info.next ? `${state.xp || 0} XP - ${info.toNext} to ${info.next.name}` : `${state.xp || 0} XP - top level`;
     $("learnMeter").style.width = `${info.next ? Math.round((info.into / info.span) * 100) : 100}%`;
 
+    renderProgress();
     const next = recommended();
     const button = $("learnContinue");
     button.classList.toggle("hidden", !next);
@@ -107,6 +112,63 @@ export function createAcademyView(hooks = {}) {
     for (const chapter of CHAPTERS) path.appendChild(chapterBlock(chapter, next));
     updateJump();
   }
+
+  /* ---------- course progress: everything you have learned, by chapter and section ---------- */
+
+  function tally(lessons) {
+    const real = lessons.filter((l) => l.steps.length);
+    return {
+      total: real.length,
+      done: real.filter((l) => stars(l.id) > 0).length,
+      perfect: real.filter((l) => stars(l.id) === 3).length,
+      stars: real.reduce((n, l) => n + stars(l.id), 0),
+      maxStars: real.length * 3,
+    };
+  }
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+
+  function renderProgress() {
+    const all = tally(lessonList().map((entry) => entry.lesson));
+    const share = pct(all.done, all.total);
+    $("progressPct").textContent = `${share}%`;
+    $("progressRing").style.setProperty("--p", `${share}%`);
+    $("progressLine").textContent = `${all.done} of ${all.total} lessons done`;
+    $("progressSub").textContent = `${all.stars} of ${all.maxStars} stars. See every chapter`;
+  }
+
+  function openProgress() {
+    sound.tap();
+    const all = tally(lessonList().map((entry) => entry.lesson));
+    $("progressSheetSub").textContent = `${all.done} of ${all.total} lessons, ${all.perfect} perfect, ${all.stars} of ${all.maxStars} stars`;
+    const bar = (done, total) => `<span class="mini-bar"><i style="width:${pct(done, total)}%"></i></span>`;
+    let html = `<div class="progress-big"><b>${pct(all.done, all.total)}%</b><span>of the course completed</span>${bar(all.done, all.total)}</div>`;
+    for (const chapter of CHAPTERS) {
+      const t = tally(chapter.sections.flatMap((s) => s.lessons));
+      if (!t.total) continue;
+      html += `<button type="button" class="chapter-row" data-chapter="${chapter.id}" style="--accent:${chapter.color}">
+        <span class="chapter-row-head"><b>Chapter ${chapter.number}: ${chapter.title}</b><em>${t.done}/${t.total} · ${pct(t.done, t.total)}%</em></span>${bar(t.done, t.total)}</button>`;
+      html += '<ul class="section-rows">';
+      for (const section of chapter.sections) {
+        const s = tally(section.lessons);
+        html += `<li class="${s.done === s.total ? "full" : ""}"><span>${section.title}</span><em>${s.done}/${s.total}${s.perfect ? ` · ${s.perfect} perfect` : ""}</em></li>`;
+      }
+      html += "</ul>";
+    }
+    $("progressBody").innerHTML = html;
+    $("progressSheet").classList.remove("hidden");
+  }
+  const closeProgress = () => $("progressSheet").classList.add("hidden");
+  $("learnProgress").addEventListener("click", openProgress);
+  $("progressBackdrop").addEventListener("click", closeProgress);
+  $("progressClose").addEventListener("click", closeProgress);
+  $("progressBody").addEventListener("click", (event) => {
+    const row = event.target.closest(".chapter-row");
+    if (!row) return;
+    closeProgress();
+    open.add(row.dataset.chapter);
+    render();
+    document.querySelector(`.chapter[data-chapter="${row.dataset.chapter}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 
   function chapterBlock(chapter, next) {
     const lessons = chapter.sections.flatMap((section) => section.lessons);
@@ -148,7 +210,8 @@ export function createAcademyView(hooks = {}) {
     for (const section of chapter.sections) {
       const title = document.createElement("div");
       title.className = "section-title";
-      title.innerHTML = `<b>${section.title}</b><small>${section.blurb}</small>`;
+      const sectionDone = section.lessons.filter((l) => stars(l.id) > 0).length;
+      title.innerHTML = `<b>${section.title}<span class="section-count${sectionDone === section.lessons.length ? " full" : ""}">${sectionDone}/${section.lessons.length}</span></b><small>${section.blurb}</small>`;
       block.appendChild(title);
       const trail = document.createElement("div");
       trail.className = "trail";

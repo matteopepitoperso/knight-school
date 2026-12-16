@@ -1060,3 +1060,31 @@ button.rank { min-height: 44px; }
 .theme-opt small { color: var(--muted); font-size: calc(11.5px * var(--ts, 1)); }
 .theme-opt.on { border-color: var(--gold); background: rgba(242, 180, 65, 0.12); }
 #themeGroups { padding-bottom: 6px; }
+
+/* ================= course progress and milestones ================= */
+.progress-card { display: flex; align-items: center; gap: 14px; width: 100%; margin: 12px 0 0; padding: 12px 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); text-align: left; }
+.progress-ring { --p: 0%; flex: 0 0 auto; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: conic-gradient(var(--gold) var(--p), var(--surface-2) 0); position: relative; }
+.progress-ring::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--surface); }
+.progress-ring b { position: relative; font-size: calc(13px * var(--ts, 1)); }
+.progress-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.progress-text b { font-size: calc(15.5px * var(--ts, 1)); }
+.progress-text small { color: var(--muted); font-size: calc(12.5px * var(--ts, 1)); }
+.mini-bar { display: block; height: 7px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.mini-bar i { display: block; height: 100%; border-radius: 4px; background: var(--accent, var(--gold)); }
+.progress-big { display: flex; flex-direction: column; gap: 6px; padding: 4px 0 14px; }
+.progress-big b { font-size: calc(40px * var(--ts, 1)); line-height: 1; color: var(--gold-light); }
+.progress-big span:not(.mini-bar) { color: var(--muted); font-size: calc(13.5px * var(--ts, 1)); }
+.chapter-row { display: block; width: 100%; margin-top: 12px; padding: 10px 12px 12px; border-radius: 14px; background: var(--surface-2); text-align: left; }
+.chapter-row-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.chapter-row-head b { color: var(--accent); font-size: calc(14.5px * var(--ts, 1)); }
+.chapter-row-head em { font-style: normal; color: var(--muted); font-size: calc(12.5px * var(--ts, 1)); white-space: nowrap; }
+.section-rows { list-style: none; margin: 4px 0 0; padding: 0 4px; }
+.section-rows li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: calc(13.5px * var(--ts, 1)); }
+.section-rows li em { font-style: normal; color: var(--muted); white-space: nowrap; }
+.section-rows li.full em { color: var(--green, #58cc02); }
+.section-count { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: calc(11.5px * var(--ts, 1)); font-weight: 800; }
+.section-count.full { background: rgba(88, 204, 2, 0.16); color: #7bdc2f; }
+.done-more.milestone { padding: 14px 16px; border: 1.5px solid var(--gold); background: linear-gradient(135deg, rgba(242, 180, 65, 0.24), rgba(242, 180, 65, 0.08)); animation: milestonePop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.done-more.milestone strong { display: block; margin-bottom: 2px; font-size: calc(18px * var(--ts, 1)); color: var(--gold-light); }
+@keyframes milestonePop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .done-more.milestone { animation: none; } }

@@ -93,6 +93,11 @@
       </div>
       <span class="chevron-right" aria-hidden="true"></span>
     </button>
+    <button id="learnProgress" class="progress-card" type="button" aria-label="Your course progress">
+      <span class="progress-ring" id="progressRing" aria-hidden="true"><b id="progressPct">0%</b></span>
+      <span class="progress-text"><b id="progressLine">0 of 0 lessons</b><small id="progressSub">See every chapter and section</small></span>
+      <span class="chevron-right" aria-hidden="true"></span>
+    </button>
     <div class="learn-actions">
       <button id="learnContinue" class="primary big" type="button">Continue learning</button>
       <button id="learnPractice" class="ghost big hidden" type="button">Practise your weak spots</button>
@@ -432,6 +437,7 @@
   <section class="card">
     <h3 class="label">History</h3>
     <ul id="historyList" class="history"></ul>
+    <button id="historyMore" class="link center-link hidden" type="button">Show more</button>
     <button id="clearHistory" class="link center-link" type="button">Clear history</button>
   </section>
 
@@ -495,6 +501,19 @@
     <button id="doneBack" class="ghost wide" type="button">Back to the path</button>
     <button id="doneAgain" class="link center-link" type="button">Play this lesson again</button>
   </section>
+</div>
+
+<!-- Everything you have learned, by chapter and section. -->
+<div id="progressSheet" class="sheet hidden" role="dialog" aria-label="Course progress">
+  <div class="sheet-backdrop" id="progressBackdrop"></div>
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div class="who"><b>Your course progress</b><small class="muted" id="progressSheetSub"></small></div>
+      <button id="progressClose" class="round" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div id="progressBody"></div>
+  </div>
 </div>
 
 <!-- Start a lesson from the path. -->
