@@ -40,6 +40,8 @@ the right build number (`node tools/asc.mjs GET "/v1/appStoreVersions/<id>?inclu
 
 ## 4. After
 
+- `node tools/asc_stats.mjs`: installs, sessions, crashes and tester feedback per build (read only, from Apple).
+  Zero installs of the new build means nobody has tried it yet.
 - Update the memory or notes file with: build in review, build on TestFlight, what is still open.
 - Add what went wrong to `docs/LEARNINGS.md` before reporting. A step done by hand twice belongs in a script.
 
