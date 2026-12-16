@@ -8,8 +8,8 @@
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.16);
   --text: #eef2f9;
-  --muted: #8b98b2;
-  --faint: #5f6d89;
+  --muted: #97a3bb;
+  --faint: #8391ad;
 
   --gold: #f2b441;
   --gold-light: #ffd479;
@@ -594,8 +594,8 @@ h2 { font-size: 20px; letter-spacing: -0.01em; }
 
 /* ---------- welcome ---------- */
 
-.welcome { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: calc(var(--safe-top) + 24px) 24px calc(var(--safe-bottom) + 24px); background: radial-gradient(120% 70% at 50% 0%, #22366a 0%, var(--bg) 70%); overflow-y: auto; }
-.welcome-inner { width: 100%; max-width: 380px; text-align: center; }
+.welcome { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-start; justify-content: center; padding: calc(var(--safe-top) + 24px) 24px calc(var(--safe-bottom) + 24px); background: radial-gradient(120% 70% at 50% 0%, #22366a 0%, var(--bg) 70%); overflow-y: auto; }
+.welcome-inner { width: 100%; max-width: 380px; margin: auto 0; text-align: center; }
 .welcome-logo { display: grid; place-items: center; width: 96px; height: 96px; margin: 0 auto 18px; border-radius: 28px; background: linear-gradient(180deg, var(--gold-light), var(--gold)); color: var(--gold-ink); font-size: 58px; line-height: 1; box-shadow: 0 6px 0 var(--gold-deep), 0 20px 40px rgba(242, 180, 65, 0.25); }
 .welcome-title { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; }
 .welcome-lede { margin: 6px 0 22px; color: var(--muted); font-size: 16px; }
@@ -869,7 +869,8 @@ body.in-lesson .tabbar { display: none; }
 
 /* ---------- dragging pieces ---------- */
 
-.board, .board .sq { touch-action: none; }
+.board, .board .sq { touch-action: pan-y; }
+.board:not(.locked) .sq:has(img) { touch-action: none; }
 .drag-ghost { filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.45)); }
 
 /* ---------- onboarding: how well do you play? ---------- */
@@ -890,7 +891,7 @@ body.in-lesson .tabbar { display: none; }
 .choice[aria-checked="true"] { border-color: var(--gold); background: rgba(242, 180, 65, 0.1); }
 .choice[aria-checked="true"] .choice-check { border-color: var(--gold); background: var(--gold); }
 .choice[aria-checked="true"] .choice-check::after { content: ""; position: absolute; left: 7px; top: 3px; width: 6px; height: 11px; border: solid #161006; border-width: 0 3px 3px 0; transform: rotate(45deg); }
-#onboardGo { margin-top: auto; position: sticky; bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 28px); }
+#onboardGo { margin-top: auto; }
 .onboard .choice-list { margin-bottom: 22px; }
 
 /* ---------- level badges: the piece itself ---------- */
@@ -970,3 +971,32 @@ body.in-lesson .jump { display: none; }
 .legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
 .legend .dot.red { background: #ff5d6c; }
 .legend .dot.green { background: #35d3b0; margin-left: 8px; }
+
+/* ================= batch A ================= */
+
+/* short phones: a compact welcome screen and a tighter onboarding */
+@media (max-height: 700px) {
+  .welcome { padding-top: calc(var(--safe-top) + 14px); padding-bottom: calc(var(--safe-bottom) + 14px); }
+  .welcome-logo { width: 72px; height: 72px; margin-bottom: 10px; }
+  .welcome-lede { margin-bottom: 12px; }
+  .welcome-points { gap: 6px; margin-bottom: 14px; }
+  .welcome-points li { padding: 9px 12px; font-size: 13.5px; }
+  .welcome .apple-btn { height: 48px; font-size: 17px; }
+  .welcome-legal { margin-top: 8px; font-size: 11.5px; }
+  .onboard-top { padding-bottom: 12px; }
+  .onboard-logo { width: 64px; height: 64px; margin-bottom: 10px; }
+  .onboard-top h2 { font-size: 24px; }
+  .choice { padding: 10px 14px; }
+  .choice-piece { width: 46px; height: 46px; }
+  .onboard .choice-list { gap: 8px; margin-bottom: 14px; }
+}
+
+/* tap targets of at least 44 points */
+button.rank { min-height: 44px; }
+.stat-chip.flame { min-height: 44px; padding-left: 14px; padding-right: 14px; }
+.ring { width: 44px; height: 44px; }
+.nav-btn { width: 44px; height: 44px; }
+.moves-nav { gap: 4px; }
+
+/* no clock: the pair of clocks shows the time each side has used */
+.clock.elapsed::before { content: "used "; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }

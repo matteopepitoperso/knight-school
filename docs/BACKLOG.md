@@ -30,16 +30,16 @@ status. Statuses: `todo`, `doing`, `done` (put the PR number), `declined` (owner
 
 | ID | Finding | Sev | Decision | Status |
 |---|---|---|---|---|
-| A1 | Lesson footer covers the board on small phones | High | OK | todo |
-| A2 | Onboarding Continue overlaps the third choice | High | OK | todo |
-| A3 | Welcome screen clipped on small phones | High | OK | todo |
-| A4 | "My lesson" arrow stays visible on other tabs | High | OK | todo |
+| A1 | Lesson footer covers the board on small phones | High | OK | done (batch A) |
+| A2 | Onboarding Continue overlaps the third choice | High | OK | done (batch A) |
+| A3 | Welcome screen clipped on small phones | High | OK | done (batch A) |
+| A4 | "My lesson" arrow stays visible on other tabs | High | OK | done (batch A) |
 | A5 | Resign has no confirmation, costs rating | High | **No** | declined |
 | A6 | Cross-device sync overwrites the whole save | High | OK | todo |
 | A7 | Privacy policy says "no photos" but a photo can be chosen | High | OK | todo |
 | A8 | French listing with an English-only app | High | **No** | declined |
 | A9 | Sound unproven on a device | High | Owner will test | owner |
-| A10 | The board blocks page scrolling | Med | Yes | todo |
+| A10 | The board blocks page scrolling | Med | Yes | done (batch A) |
 | A11 | Review hangs forever on an invalid saved move | Med | OK | todo |
 | A12 | Review time unknown | Med | "?" see below | todo |
 | A13 | Daily goal and XP are inconsistent | Med | OK | todo |
@@ -48,12 +48,12 @@ status. Statuses: `todo`, `doing`, `done` (put the PR number), `declined` (owner
 | A16 | Lesson content gaps (templated, no text, few themes) | Med | **Yes, big: use agents** | todo |
 | A17 | League is simulated but not labelled | Med | **No** | declined |
 | A18 | Finite puzzles (2,053, 900-1899 only) | Med | **Yes, big: use agents** | todo |
-| A19 | Tap targets under 44 points | Med | OK | todo |
-| A20 | Faint text contrast too low | Med | OK | todo |
+| A19 | Tap targets under 44 points | Med | OK | done (batch A) |
+| A20 | Faint text contrast too low | Med | OK | done (batch A) |
 | A21 | Accessibility is thin | Med | OK | todo |
 | A22 | 33 module requests, blank until JS runs | Med | OK | todo |
 | A23 | Ratings are harsh, no provisional period | Med | OK | todo |
-| A24 | No-clock games show a confusing "0:00" | Med | Keep the clock, show elapsed time | todo |
+| A24 | No-clock games show a confusing "0:00" | Med | Keep the clock, show elapsed time | done (batch A) |
 | A25 | Evaluation bar in league games | Med | **Keep it** | declined |
 | A26 | Haptics only on success and error | Low | Yes | todo |
 | A27 | iPhone only, tab bar stretches on iPad | Low | OK, later | parked |
@@ -66,7 +66,7 @@ status. Statuses: `todo`, `doing`, `done` (put the PR number), `declined` (owner
 
 ## Details and planned solutions
 
-### A1 Lesson footer covers the board (High, todo)
+### A1 Lesson footer covers the board (High, done in batch A)
 Seen at 375x667: a hint, error or "Correct" banner makes `#lessonFoot` taller and the board's bottom ranks (your own
 king) end up under it. The footer is in the flex flow, so the scroll area shrinks and the board is cut.
 **Fix:** size the lesson board to the space that is really left. A `fitLessonBoard()` in `js/academy/lesson.js` sets the
@@ -74,18 +74,18 @@ board width to `min(width, bodyHeight - promptAndTextHeight - gaps)` (a multiple
 every banner change (use a `ResizeObserver` on `#lessonFoot` and `#lessonBody`). Clamp long explanations to about four
 lines with a "More" toggle. Test with the longest `explain` and `text` in `js/academy/content`.
 
-### A2 Onboarding Continue overlaps the third choice (High, todo)
+### A2 Onboarding Continue overlaps the third choice (High, done in batch A)
 `#onboardGo` is `position: sticky` inside `.onboard` (`styles.css`). At 375x667 it sits on top of "I want to get much
 better". **Fix:** put it in the normal flow with a bottom margin that clears the tab bar, or hide the tab bar while the
 level question is open (`body.onboarding .tabbar {display:none}`), and keep the three rows above the fold.
 
-### A3 Welcome screen clipped (High, todo)
+### A3 Welcome screen clipped (High, done in batch A)
 `.welcome` uses `align-items: center` with `overflow-y: auto`, so content taller than the screen overflows equally at
 the top and bottom and the top is unreachable: the logo is cut off and the legal text cannot be read.
 **Fix:** `align-items: flex-start` on `.welcome` and `margin: auto` on `.welcome-inner`; shrink the logo, spacing and
 the four bullet cards under 700 px of height (`@media (max-height: 700px)`).
 
-### A4 "My lesson" arrow shows on other tabs (High, todo)
+### A4 "My lesson" arrow shows on other tabs (High, done in batch A)
 `updateJump()` in `js/academy/academy.js` only runs on scroll, resize and render, so switching to Puzzles leaves the
 button on screen over the board. **Fix:** export `academyView.updateJump` and call it from `setView` in `app.js`; also
 hide it when any sheet or overlay is open.
@@ -255,3 +255,4 @@ share cards, an opening trainer with spaced repetition, an in-app feedback link,
 ## Change log
 
 - 2026-12-16: written from the audit and the owner's replies. All items `todo` except where marked.
+- 2026-12-16: batch A done (A1, A2, A3, A4, A10, A19, A20, A24). Headless-tested at 375x667.

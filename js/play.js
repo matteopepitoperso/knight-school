@@ -503,6 +503,7 @@ export function createPlayView(ui) {
   // m:ss, and tenths of a second in the last ten seconds of a countdown.
   function formatTime(ms, countdown) {
     if (countdown && ms < 10000) return (Math.max(0, ms) / 1000).toFixed(1);
+    if (!countdown && ms < 10000) return `${(ms / 1000).toFixed(1)} s`; // time used, in tenths while it is short
     const seconds = countdown ? Math.ceil(ms / 1000) : Math.floor(ms / 1000);
     return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   }
@@ -517,6 +518,8 @@ export function createPlayView(ui) {
     const turn = meta.result ? null : game.turn();
     ui.botClock.classList.toggle("active", turn === theirs);
     ui.meClock.classList.toggle("active", turn === meta.playerColor);
+    ui.botClock.classList.toggle("elapsed", !countdown);
+    ui.meClock.classList.toggle("elapsed", !countdown);
     ui.botClock.classList.toggle("low", countdown && meta.clock[theirs] < 10000);
     ui.meClock.classList.toggle("low", countdown && meta.clock[meta.playerColor] < 10000);
   }
