@@ -1,16 +1,77 @@
-# Knight School: instructions for any coding agent or IDE
+# AGENTS.md: rules for any agent
 
-This file is the single source of truth. `CLAUDE.md`, `.cursorrules` and
-`.github/copilot-instructions.md` only point here.
+Personal project under GitHub `matteopepitoperso`. No Defacto work, data or
+tooling here. These rules come from `matteopepitoperso/personal-agent-memory`
+(`PERSONAL-AGENTS.md`) and apply to every agent or coding tool in this repo.
+Keep them in sync with that file.
 
-## What this is
+## 1. Read first
 
-Chess tactics trainer: puzzles, games vs bots, league, profile.
-Web app (`index.html`, `app.js`, `js/`, `styles.css`, `worker.js`) wrapped in a
-small SwiftUI + WKWebView iOS shell (`App/`). The app loads the site at `AppURL`
-in `App/project.yml`.
+- Read this repo's learnings file (`docs/LEARNINGS.md` unless the Project
+  section below names another path) and the project docs it points to.
+- Cross-project memory: if you can read
+  `matteopepitoperso/personal-agent-memory`, check `.claude/memory/MEMORY.md`
+  first and open the files that fit the task. Extend an existing file before
+  you create a new one.
 
-## Layout
+## 2. Before you change code
+
+- Say your assumptions. Ask when a guess would waste work.
+- Choose the smallest change that meets the request.
+- Keep the project's style. Do not touch code you were not asked to touch.
+- Do not use em dashes or long dashes. Use a hyphen or rewrite the sentence.
+- Define the check that proves the change works, then run it.
+
+## 3. Learn from the session
+
+When Matteo corrects you, when he types `/continuous-improvement`, or when a
+mistake needs rework, run the continuous-improvement loop (full skill in
+`matteopepitoperso/personal-agent-memory`, `skills/continuous-improvement/SKILL.md`):
+
+1. List each miss in one line.
+2. Find the root cause.
+3. Turn it into a reusable check.
+4. Save it: a project-specific lesson goes in this repo's learnings file; a
+   general one goes in `personal-agent-memory/.claude/memory/`, in the house
+   format, with one new line in `MEMORY.md`.
+5. Report it in three lines or less.
+
+## 4. Record learnings
+
+- Before the final report of a session that taught something durable, update
+  the learnings file (create `docs/LEARNINGS.md` if it is missing).
+- Newest first, under today's date. One bullet per lesson: a rule, pitfall,
+  fact or taste, with the command or error as evidence. No guesses.
+- If a new fact contradicts the file, fix the old line. Do not duplicate.
+- This file is the project's durable memory, not a diary.
+
+## 5. Git
+
+- Personal work lives on GitHub under `matteopepitoperso`; use HTTPS remotes.
+- Work on a branch and open a PR. Do not push to main. Do not merge unless
+  Matteo authorised it. Never force-push.
+- Do not leave work only on disk, and not only in a cloud chat. Commit and push
+  before the session ends.
+- Never commit keys, `.env` files, or secrets.
+
+## 6. Writing
+
+- Reply in the language Matteo uses. Keep it short: active voice, one idea per
+  sentence. Explain jargon he did not use.
+
+---
+
+## Project
+
+Knight School Chess Tactics: chess tactics trainer with puzzles, games vs bots,
+a league, a profile and the Academy (Learn tab). Web app (`index.html`,
+`app.js`, `js/`, `styles.css`, `worker.js`) bundled inside a small SwiftUI +
+WKWebView iOS shell (`App/`). Notes on what was learned live in
+`docs/LEARNINGS.md`; the Academy format is in `docs/ACADEMY.md`.
+
+Before any work read `docs/BACKLOG.md` (the owner-approved list of what to do, what was declined, and how). Update the status of each item you touch in the same PR. Do not redo items marked `declined`.
+
+### Layout
 
 - `js/`, `app.js`, `styles.css`, `index.html`: the web app. `npm start` serves it.
 - `worker.js`: server side (Cloudflare-style worker).
@@ -21,28 +82,18 @@ in `App/project.yml`.
 - `tools/asc*.mjs`: App Store Connect API client (`cd tools && npm install`).
 - `website/`: landing, privacy, support pages for matteomajnoni.com/knightschool.
 
-## Identifiers
+### Identifiers
 
 - Bundle id: `com.matteomajnoni.knightschool` (permanent once the app record exists).
 - Team: `PHMYT9RVCR`. ASC API key: `~/.appstoreconnect/private_keys/AuthKey_94BHS8Z6V5.p8`.
 - Never commit keys (`*.p8`, `.env`, provisioning profiles).
 
-## Rules
-
-- Before any work read `docs/BACKLOG.md` (the owner-approved list of what to do, what was declined, and how). Update
-  the status of each item you touch in the same PR. Do not redo items marked `declined`.
-- Smallest change that meets the request. Keep the existing style. Do not touch unrelated code.
-- State assumptions; ask when a guess would waste work.
-- Do not use em dashes or long dashes. Use a hyphen or rewrite the sentence.
-- Work on a branch and open a PR on GitHub (`matteopepitoperso/knight-school`). Do not leave work only on disk.
-- Reply in the language the user writes in. Keep it short.
-
-## iOS and TestFlight
+### iOS and TestFlight
 
 - TestFlight only. Submit to App Review only when the owner says so explicitly.
 - Build and upload: `scripts/testflight.sh <build-number>`. Build numbers only go up.
 - Needs macOS, Xcode and `brew install xcodegen`. Check status via `node tools/asc.mjs GET ...`.
 - First App Review submission needs the screen recording and review notes
   (see `appstore/PLAYBOOK.md`).
-- Before a real App Store release: delete-my-account in the app, App Privacy answers,
-  real support email on `website/` pages, production `AppURL`.
+- Before a real App Store release: App Privacy answers, real support email on
+  `website/` pages, production `AppURL`.
