@@ -10,7 +10,7 @@ mkdirSync(OUT, { recursive: true });
 const exe = globSync(`${process.env.HOME}/Library/Caches/ms-playwright/chromium_headless_shell-*/*/headless_shell`)[0];
 
 const SHOTS = [
-  ["1-path", "Learn chess,<br>completely free", "193 lessons from the first move to strategy", "#5b8cff"],
+  ["1-path", "Learn chess,<br>completely free", "193 lessons, tracked chapter by chapter", "#5b8cff"],
   ["2-lesson", "Learn by doing,<br>not by reading", "Every lesson is moves to find. No limits, ever", "#35d3b0"],
   ["3-homework", "Puzzles that match<br>your lessons", "Homework on what you just studied", "#ff8a4c"],
   ["4-opponents", "12 opponents,<br>up to Stockfish", "From a gentle first game to a real challenge", "#b07cff"],

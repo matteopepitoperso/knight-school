@@ -71,17 +71,27 @@ export function createReview(ui) {
     const unread = moves.length - played.length;
     ui.cancel.textContent = "Cancel";
 
+    // The board is usable straight away: step through the game while the engine works in the background.
     const evals = [];
+    data = { pending: true, fens, evals, entries: played.map((move, ply) => ({ ply, move, yours: move.color === color, loss: 0, grade: null })), color, opponent, result };
+    marks = null;
+    cur = fens.length - 1;
+    ui.wrap.classList.remove("hidden");
+    if (ui.onShow) ui.onShow();
+    go(cur);
+
     const startedAt = performance.now();
     for (let i = 0; i < fens.length; i += 1) {
       if (mine !== token) return;
       // After a few positions we know the pace, so say how long is left.
       const left = i >= 3 ? Math.max(1, Math.round(((performance.now() - startedAt) / i) * (fens.length - i) / 1000)) : null;
-      ui.progressText.textContent = `Looking at move ${Math.ceil(i / 2)} of ${Math.ceil(played.length / 2)}…${left ? ` about ${left} s left` : ""}`;
+      ui.progressText.textContent = `Looking at move ${Math.ceil(i / 2)} of ${Math.ceil(played.length / 2)}…${left ? ` about ${left} s left` : ""} You can step through the game meanwhile.`;
       ui.progressBar.style.width = `${Math.round((i / fens.length) * 100)}%`;
-      evals.push(await analyzeFen(fens[i], { sfDepth: 14, sfTime: 300, depth: 4, budget: 320 }));
+      const got = await analyzeFen(fens[i], { sfDepth: 14, sfTime: 300, depth: 4, budget: 320 });
+      if (mine !== token) return;
+      evals.push(got);
+      if (i === cur && data.pending) go(cur, marks);
     }
-    if (mine !== token) return;
 
     const sign = color === "w" ? 1 : -1;
     const entries = played.map((move, ply) => {
@@ -324,13 +334,12 @@ export function createReview(ui) {
     });
 
     const analysis = data.evals[cur];
-    const share = whiteShare(analysis.score);
     const bottomWhite = data.color === "w";
-    const bottomShare = bottomWhite ? share : 1 - share;
+    const bottomShare = analysis ? (bottomWhite ? whiteShare(analysis.score) : 1 - whiteShare(analysis.score)) : 0.5;
     ui.evalFill.style.height = `${Math.round(bottomShare * 100)}%`;
     ui.evalFill.classList.toggle("fill-black", !bottomWhite);
     ui.evalBar.classList.toggle("bar-white", !bottomWhite);
-    ui.evalNum.textContent = evalNumber(analysis, data.color);
+    ui.evalNum.textContent = analysis ? evalNumber(analysis, data.color) : "…";
 
     ui.cursor.textContent = marks
       ? `Before move ${Math.floor(cur / 2) + 1}`
@@ -357,7 +366,7 @@ export function createReview(ui) {
   }
 
   function captionFor(entry) {
-    if (!entry || !entry.yours) return "";
+    if (!entry || !entry.yours || !entry.grade) return "";
     if (entry.grade.id === "best") return `<b>${entry.move.san}</b> is the engine's choice. Well played.`;
     if (entry.grade.id === "good") return `<b>${entry.move.san}</b> is a good move.`;
     return `<span class="grade-chip ${entry.grade.id}">${entry.grade.label}</span> <b>${entry.move.san}</b> lost about ${pawns(entry.loss)} pawns. Better: <b>${entry.before.best ? entry.before.best.san : "-"}</b>.`;

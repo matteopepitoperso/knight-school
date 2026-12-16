@@ -55,4 +55,18 @@ const n = mergeStates(ipad, phone);
 assert.equal(n.academy.xp, m.academy.xp);
 assert.equal(n.puzzles.attempts, m.puzzles.attempts);
 assert.equal(n.history.length, m.history.length);
+
+// Games are kept for good; only the puzzle log is capped, and sync sends the newest 200 games.
+import { forSync, trimHistory } from "../js/store.js";
+const many = [];
+for (let i = 0; i < 250; i++) many.push({ id: `g${i}`, at: 10000 - i, kind: "play" });
+for (let i = 0; i < 90; i++) many.push({ id: `p${i}`, at: 9000 - i, kind: "puzzle" });
+many.sort((a, b) => b.at - a.at);
+const kept = trimHistory(many);
+assert.equal(kept.filter((h) => h.kind === "play").length, 250, "every game kept");
+assert.equal(kept.filter((h) => h.kind === "puzzle").length, 60, "puzzle log capped at 60");
+const synced = forSync({ history: many }).history;
+assert.equal(synced.filter((h) => h.kind === "play").length, 200, "sync sends the newest 200 games");
+assert.equal(synced.find((h) => h.kind === "play" && h.id === "g199") !== undefined, true);
+assert.equal(synced.find((h) => h.id === "g200"), undefined);
 console.log("mergeStates: all checks passed");

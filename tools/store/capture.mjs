@@ -1,5 +1,5 @@
 // Captures the raw app screenshots (1320x2868) into build/store/raw. Needs `npm i playwright-core`, a headless
-// chromium, and the web app served on http://localhost:8099 (python3 -m http.server 8099). Run from the repo root.
+// chromium, and the web app served on http://localhost:8099 (PORT=8099 node tools/serve.mjs). Run from the repo root.
 import { chromium } from "playwright-core";
 import { globSync, mkdirSync, rmSync } from "node:fs";
 const ROOT = process.cwd();
@@ -12,18 +12,19 @@ const ctx = await browser.newContext({ viewport: { width: 440, height: 956 }, de
 const page = await ctx.newPage();
 const wait = (ms) => page.waitForTimeout(ms);
 const shot = (name) => page.screenshot({ path: `${DIR}/${name}.png` });
-const instant = () => page.addStyleTag({ content: "html{scroll-behavior:auto!important} .view{animation:none!important}" });
+const instant = () => page.addStyleTag({ content: "html{scroll-behavior:auto!important} .view{animation:none!important} #freebuffSignIn{display:none!important}" });
 
 await page.goto("http://localhost:8099/");
 await wait(3500);
-await page.click('.level-card[data-level="advanced"]');
+await page.$eval('.choice[data-level="advanced"]', (e) => e.click());
+await page.$eval('#onboardGo', (e) => e.click());
 await wait(400);
 // a lived-in profile: a streak, a rating history, some finished lessons
 await page.evaluate(() => {
   const key = "knight-school-v2";
   const s = JSON.parse(localStorage.getItem(key));
   const day = (n) => { const d = new Date(Date.now() - n * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-  s.academy.xp = 460;
+  s.academy.xp = 520; s.xpToday = { date: day(0), xp: 35 };
   s.academy.lessons = {};
   for (const id of ["c3s1l1", "c3s1l2", "c3s1l3", "c3s2l1", "c3s2l2"]) s.academy.lessons[id] = { stars: 3, plays: 1 };
   s.academy.lessons.c3s1l3 = { stars: 2, plays: 1 };
@@ -42,14 +43,14 @@ await wait(3000);
 await instant();
 
 // 1. the path
-await page.evaluate(() => { document.querySelector(".chapter.open .trail").scrollIntoView({ block: "start" }); window.scrollBy(0, -120); });
+await page.evaluate(() => { window.scrollTo(0, 0); });
 await wait(500);
 await shot("1-path");
 
 // 2. a lesson, answered
 await page.evaluate(() => { const n = [...document.querySelectorAll(".node")].find((x) => x.querySelector(".node-name").textContent === "Knight forks"); n.click(); });
 await wait(400);
-await page.click("#startGo");
+await page.$eval("#startGo", (e) => e.click());
 await wait(900);
 const sq = (s) => page.click(`#lessonBoard [data-square="${s}"]`);
 await sq("e4"); await sq("d6");
