@@ -20,10 +20,15 @@ export function defaultState() {
       // Last choices in the new game sheet, and which tip cards you have dismissed.
       game: { color: "r", time: "none", help: true, evalBar: true },
       tips: [],
+      dailyGoal: 50, // XP a day
+      haptics: true,
+      rateAskedAt: 0,
       avatar: null, // { face: "bella" } or { photo: "data:image/jpeg..." }; null is the default face
     },
     // The Academy: your chosen level, XP, and the stars you earned on each lesson.
     academy: { level: null, xp: 0, lessons: {}, seen: [] },
+    // XP earned today, from lessons, puzzles and games. The ring in the header fills towards the daily goal.
+    xpToday: { date: "", xp: 0 },
     // Games you have started and not finished, so you can leave and come back to them.
     ongoing: [],
     // Days you played in a row. `days` keeps the last 60 played dates (YYYY-MM-DD).
@@ -41,6 +46,7 @@ export function defaultState() {
       seen: [],
       review: [],
       filter: "all",
+      dailyPuzzle: { date: "", result: "" },
     },
     play: { rating: RATING_START_PLAY, wins: 0, draws: 0, losses: 0, games: 0 },
     league: { division: 0, season: 1, round: 0, yourResults: [] },
@@ -305,6 +311,11 @@ export function mergeStates(local, remote) {
     best: Math.max(da.best || 0, db.best || 0),
     days: [...new Set([...(da.days || []), ...(db.days || [])])].sort().slice(-60),
   };
+
+  // XP today: the same day takes the larger count, otherwise the later day.
+  const xa = local.xpToday || fresh.xpToday;
+  const xb = remote.xpToday || fresh.xpToday;
+  out.xpToday = xa.date === xb.date ? { date: xa.date, xp: Math.max(xa.xp || 0, xb.xp || 0) } : (xa.date || "") >= (xb.date || "") ? xa : xb;
   return out;
 }
 

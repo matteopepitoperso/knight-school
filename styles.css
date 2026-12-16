@@ -1003,3 +1003,45 @@ button.rank { min-height: 44px; }
 
 /* ================= batch D ================= */
 .legend .dot.red { background: none; box-sizing: border-box; border: 2px dashed #ff5d6c; }
+
+/* ================= batch B ================= */
+
+/* header: your level piece, streak and the daily XP ring */
+.level-badge.mini { width: 40px; height: 40px; border-width: 2px; box-shadow: none; }
+.rank { gap: 10px; }
+
+/* compact tips: one short line, not a card */
+.intro { align-items: center; padding: 10px 12px; border-radius: 14px; }
+.intro-icon { display: none; }
+.intro-text { font-size: calc(13.5px * var(--ts, 1)); line-height: 1.4; color: var(--muted); }
+.intro-text b { display: inline; margin: 0; font-size: inherit; color: var(--text); }
+.intro-close { padding: 8px 12px; }
+
+/* daily puzzle */
+.daily { background: linear-gradient(135deg, rgba(255, 138, 76, 0.18), var(--surface) 70%); border-color: rgba(255, 138, 76, 0.4); }
+.daily-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.daily-head h3 { margin: 0; font-size: calc(17px * var(--ts, 1)); }
+.daily-head p { margin: 2px 0 0; font-size: calc(13px * var(--ts, 1)); }
+.daily-icon { flex: 0 0 auto; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: rgba(255, 138, 76, 0.22); }
+.daily-icon svg { width: 23px; height: 23px; fill: none; stroke: #ffb48a; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.daily.done { opacity: 0.85; }
+.daily.done #dailyGo { display: none; }
+
+/* weak spots on the path */
+#learnPractice { margin-top: 2px; }
+.node.weak .node-disc { box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(255, 138, 76, 0.55); }
+
+/* profile: daily goal */
+.goal-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.goal-row span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.goal-row small { display: block; }
+#goalSeg { width: 168px; flex: 0 0 auto; }
+#goalSeg button { padding: 10px 4px; }
+
+.badge { white-space: nowrap; }
+.puzzle-meta { flex-wrap: wrap; row-gap: 6px; }
+
+/* splash: shown from the first paint until the app is ready */
+#splash { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: var(--bg); transition: opacity 0.35s ease; }
+#splash img { border-radius: 24px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); }
+#splash.gone { opacity: 0; pointer-events: none; }

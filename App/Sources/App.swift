@@ -1,6 +1,7 @@
 // Knight School for iOS: a small native shell that shows the web app.
 import AuthenticationServices
 import AVFoundation
+import StoreKit
 import SwiftUI
 import WebKit
 
@@ -56,8 +57,9 @@ struct WebView: UIViewRepresentable {
         config.userContentController.add(context.coordinator, name: "apple")
         config.userContentController.add(context.coordinator, name: "notify")
         config.userContentController.add(context.coordinator, name: "haptic")
+        config.userContentController.add(context.coordinator, name: "rate")
         config.userContentController.addScriptMessageHandler(context.coordinator.cloud, contentWorld: .page, name: "cloud")
-        var boot = "window.__appleUser = \(AppleAccount.json(AppleAccount.load()));"
+        var boot = "window.__appleUser = \(AppleAccount.json(AppleAccount.load())); window.__lowPower = \(ProcessInfo.processInfo.isLowPowerModeEnabled);"
         #if DEBUG
         boot += " window.__errs = []; window.addEventListener('error', e => window.__errs.push(String(e.message) + ' @' + e.filename + ':' + e.lineno)); window.addEventListener('unhandledrejection', e => window.__errs.push('rejection: ' + String(e.reason)));"
         #endif
@@ -89,6 +91,11 @@ struct WebView: UIViewRepresentable {
             super.init()
             cloud.onExternalChange = { [weak self] in
                 self?.webView?.evaluateJavaScript("window.onCloudChange && window.onCloudChange()")
+            }
+            // Low Power Mode: tell the page so it can save battery (the evaluation bar goes quiet).
+            NotificationCenter.default.addObserver(forName: .NSProcessInfoPowerStateDidChange, object: nil, queue: .main) { [weak self] _ in
+                let low = ProcessInfo.processInfo.isLowPowerModeEnabled
+                self?.webView?.evaluateJavaScript("window.__lowPower = \(low); window.onPowerState && window.onPowerState(\(low))")
             }
         }
 
@@ -160,6 +167,13 @@ struct WebView: UIViewRepresentable {
             }
             if message.name == "haptic" {
                 Haptics.play(message.body as? String)
+                return
+            }
+            if message.name == "rate" {
+                // The system decides whether to show the rating sheet; the page only asks at a happy moment.
+                if let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
+                    SKStoreReviewController.requestReview(in: scene)
+                }
                 return
             }
             switch message.body as? String {

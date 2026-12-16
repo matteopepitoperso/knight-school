@@ -9,5 +9,7 @@ cp index.html styles.css app.js App/Web/
 for dir in js vendor assets data; do
   cp -R "$dir" "App/Web/$dir"
 done
+# One minified file instead of 33 requests (see scripts/bundle.mjs).
+node scripts/bundle.mjs
 find App/Web -name '.DS_Store' -delete
 echo "Web app copied into App/Web ($(du -sh App/Web | cut -f1))"

@@ -95,8 +95,10 @@ pieces); then `targets` is checked against it. Always supply `targets` as well.
 ```js
 { type: "puzzles", theme: "fork", count: 3, minRating: 900, maxRating: 1300 }
 ```
-`theme` is one of: `mateIn2 sacrifice discoveredAttack fork pin deflection discoveredCheck attraction skewer
-hangingPiece trappedPiece doubleCheck backRankMate`. The dataset has 2053 puzzles, ratings 900 to 1899.
+`theme` is one of the puzzle themes in `data/puzzles/index.json` (for example `mateIn1 mateIn2 mateIn3 fork pin skewer
+discoveredAttack discoveredCheck doubleCheck deflection attraction sacrifice hangingPiece trappedPiece backRankMate
+smotheredMate quietMove intermezzo xRayAttack clearance interference capturingDefender advancedPawn promotion
+endgame`). The library has about 25,000 puzzles, ratings 500 to 2800.
 Use these for practice at the end of a lesson, and as the "test" step of a lesson. `count` 2 to 4.
 
 ### `play`: play out a position against the engine

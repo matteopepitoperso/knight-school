@@ -5,8 +5,11 @@ import { bindBoard, drawBoard, legalTargets, askPromotion, colorName, findKing, 
 import { chooseMove, levelById, levelForRating, LEVELS, STRONG_BOTS, ADAPTIVE } from "./engine.js";
 import { searchStockfish } from "./stockfish.js";
 import { addHistory, eloDelta, getState, saveState } from "./store.js";
+import { awardXp } from "./academy/levels.js";
+import { maybeAskForRating } from "./rate.js";
+import { toast } from "./fx.js";
 import { faceImg, myFaceImg } from "./faces.js";
-import { moveSound, sound } from "./sound.js";
+import { moveSound, sound, haptic } from "./sound.js";
 import { confetti } from "./fx.js";
 import { analyzeFen, describeEval, evalNumber, whiteShare } from "./analysis.js";
 
@@ -26,6 +29,17 @@ export const TIME_CONTROLS = [
   { id: "15+10", base: 900, inc: 10, label: "15+10", sub: "Rapid" },
 ];
 const DEFAULT_GAME = { color: "r", time: "none", help: true, evalBar: true };
+
+// Rating change. A new player moves faster (K 40 for 10 games, then 32, then 24 from game 30). The built-in bots are
+// rated with an uncertainty of about 150, so their results count 30 percent less, and a loss to a bot far below you
+// never costs more than 15 points.
+function ratingChange(before, opponent, score, games, builtIn) {
+  const k = games < 10 ? 40 : games < 30 ? 32 : 24;
+  let { delta } = eloDelta(before, opponent, score, k);
+  if (builtIn) delta = Math.round(delta * 0.7);
+  if (score === 0 && opponent <= before - 300) delta = Math.max(delta, -15);
+  return { delta, rating: Math.max(400, Math.min(2600, before + delta)) };
+}
 
 /* ---------- engine worker ---------- */
 
@@ -116,8 +130,11 @@ export function createPlayView(ui) {
   ui.resign.addEventListener("click", () => {
     if (meta && !meta.result) finish("loss", "You resigned");
   });
+  // Rematch: same opponent and rules, colours swapped.
   ui.again.addEventListener("click", () => {
-    if (lastSetup) startGame(lastSetup);
+    if (!lastSetup) return;
+    const swapped = meta && meta.playerColor ? (meta.playerColor === "w" ? "b" : "w") : lastSetup.color;
+    startGame({ ...lastSetup, color: swapped });
   });
   ui.setupBack.addEventListener("click", () => {
     if (meta && meta.mode === "league" && meta.result && meta.onExit) meta.onExit();
@@ -304,7 +321,8 @@ export function createPlayView(ui) {
     if (!game || !meta) return;
     const mine = ++evalToken;
     const session = meta;
-    const analysis = await analyzeFen(game.fen(), { sfDepth: 12, sfTime: 160, depth: 3, budget: 220 });
+    if (document.hidden || window.__lowPower) return; // battery: no analysis in the background or in Low Power Mode
+    const analysis = await analyzeFen(game.fen(), { sfDepth: 10, sfTime: 110, depth: 3, budget: 160 });
     if (mine !== evalToken || session !== meta || !analysis) return;
     meta.lastEval = analysis;
     paintEval();
@@ -375,6 +393,10 @@ export function createPlayView(ui) {
     // The rules chosen for this game: help buttons and the evaluation bar can be switched off.
     ui.hint.classList.toggle("hidden", !meta.help);
     ui.undo.classList.toggle("hidden", !meta.help);
+    if (window.__lowPower && meta.evalBar) {
+      meta.evalBar = false;
+      toast("Low Power Mode: the evaluation bar is off to save battery");
+    }
     ui.evalBar.classList.toggle("hidden", !meta.evalBar);
     ui.evalText.textContent = "";
     window.dispatchEvent(new Event("resize"));
@@ -699,7 +721,6 @@ export function createPlayView(ui) {
     selected = null;
     render();
     moveSound(move, game.inCheck());
-    if (meta.evalBar) updateEval();
     saveOngoing();
 
     if (checkEnd()) return;
@@ -776,12 +797,17 @@ export function createPlayView(ui) {
     const score = result === "win" ? 1 : result === "draw" ? 0.5 : 0;
     const before = play.rating;
     // A game where you used a hint or a take back is casual: it counts in your record but not in your rating.
-    const { delta, rating } = meta.casual ? { delta: 0, rating: before } : eloDelta(before, meta.botRating, score, 32);
+    const { delta, rating } = meta.casual ? { delta: 0, rating: before } : ratingChange(before, meta.botRating, score, play.games, !meta.level.engine);
     play.rating = rating;
     play.games += 1;
     if (result === "win") play.wins += 1;
     else if (result === "draw") play.draws += 1;
     else play.losses += 1;
+
+    // XP: 10 for a win, 6 for a draw, 4 for a loss; half in a casual game.
+    let xp = result === "win" ? 10 : result === "draw" ? 6 : 4;
+    if (meta.casual) xp = Math.max(1, Math.floor(xp / 2));
+    awardXp(xp);
 
     const verb = result === "win" ? "You won" : result === "draw" ? "Draw" : "You lost";
     if (meta.mode !== "league") ui.again.classList.remove("hidden");
@@ -791,18 +817,19 @@ export function createPlayView(ui) {
     ui.result.className = `result ${result}`;
     ui.result.innerHTML = `
       <b>${verb}</b>
-      <span>${reason} · ${meta.botName} ${meta.botRating ? `(${meta.botRating})` : ""} · ${meta.casual ? "casual, rating unchanged" : `rating ${delta >= 0 ? "+" : ""}${delta}`}</span>
+      <span>${reason} · ${meta.botName} ${meta.botRating ? `(${meta.botRating})` : ""} · ${meta.casual ? "casual, rating unchanged" : `rating ${delta >= 0 ? "+" : ""}${delta}`} · +${xp} XP</span>
     `;
     ui.status.textContent = `${verb} - ${reason}`;
 
     setTimeout(() => {
       if (result === "win") {
+        maybeAskForRating();
         sound.win();
         confetti();
-        window.webkit?.messageHandlers?.haptic?.postMessage("success");
+        haptic("success");
       } else if (result === "loss") {
         sound.loss();
-        window.webkit?.messageHandlers?.haptic?.postMessage("error");
+        haptic("error");
       } else sound.draw();
     }, 350);
 

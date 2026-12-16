@@ -48,6 +48,18 @@ export function createAcademyView(hooks = {}) {
     },
   });
 
+  // Lessons finished with 1 or 2 stars come back for practice: a 1-star lesson after 12 hours, a 2-star one after a day.
+  const COOL_DOWN = { 1: 12 * 3600 * 1000, 2: 24 * 3600 * 1000 };
+  function weakLessons() {
+    const now = Date.now();
+    return lessonList()
+      .filter(({ lesson }) => {
+        const result = academy().lessons[lesson.id];
+        return result && result.stars > 0 && result.stars < 3 && now - (result.at || 0) >= COOL_DOWN[result.stars];
+      })
+      .sort((a, b) => (academy().lessons[a.lesson.id].at || 0) - (academy().lessons[b.lesson.id].at || 0));
+  }
+
   // The lesson to do next: the first one you have not finished, from your starting chapter on.
   function recommended() {
     const all = lessonList().filter((entry) => entry.lesson.steps.length);
@@ -75,6 +87,15 @@ export function createAcademyView(hooks = {}) {
     const button = $("learnContinue");
     button.classList.toggle("hidden", !next);
     if (next) button.textContent = `${academy().lessons[next.lesson.id] ? "Continue" : "Start"}: ${next.lesson.title}`;
+    const weak = weakLessons();
+    const practise = $("learnPractice");
+    practise.classList.toggle("hidden", weak.length === 0);
+    practise.textContent = `Practise ${weak.length} weak spot${weak.length === 1 ? "" : "s"}`;
+    practise.onclick = () => {
+      const target = weakLessons()[0];
+      if (target) runner.open(target.lesson, target.chapter);
+    };
+
     // Open the chapter you are on the first time only; after that the toggles are yours.
     if (next && !autoOpened) {
       open.add(next.chapter.id);
@@ -138,7 +159,8 @@ export function createAcademyView(hooks = {}) {
         nodeIndex += 1;
         const node = document.createElement("button");
         node.type = "button";
-        node.className = "node" + (earned ? " done" : "") + (isNext ? " next" : "");
+        const due = weakLessons().some((entry) => entry.lesson.id === lesson.id);
+        node.className = "node" + (earned ? " done" : "") + (isNext ? " next" : "") + (due ? " weak" : "");
         node.style.setProperty("--x", `${offset}px`);
         node.setAttribute("aria-label", `${lesson.title}, ${earned} of 3 stars`);
         node.innerHTML = `
@@ -236,6 +258,10 @@ export function createAcademyView(hooks = {}) {
     const target = learnVisible && !document.body.classList.contains("in-lesson") ? targetElement() : null;
     if (!target) {
       jump.classList.add("hidden");
+      return;
+    }
+    if (window.scrollY < 260) {
+      jump.classList.add("hidden"); // the Continue button is right there
       return;
     }
     const box = target.getBoundingClientRect();

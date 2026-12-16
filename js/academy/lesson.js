@@ -5,10 +5,12 @@ import { Chess } from "../../vendor/chess.js";
 import { askPromotion, bindBoard, drawBoard, legalTargets } from "../board.js";
 import { analyzeFen } from "../analysis.js";
 import { confetti } from "../fx.js";
-import { moveSound, sound } from "../sound.js";
+import { moveSound, sound, haptic } from "../sound.js";
 import { THEMES } from "../puzzles.js";
+import { puzzlesBetween } from "../puzzle-data.js";
 import { getState, markPlayedToday, saveState } from "../store.js";
-import { levelUpMessage } from "./levels.js";
+import { awardXp } from "./levels.js";
+import { maybeAskForRating } from "../rate.js";
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -18,18 +20,6 @@ const uciMove = (uci) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotio
 const PRAISE = ["Correct!", "Nice!", "Exactly!", "Well spotted!", "Great!", "Yes!"];
 const praise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
 
-let puzzleCache = null;
-async function loadPuzzles() {
-  if (!puzzleCache) {
-    try {
-      const data = await fetch("data/puzzles.json").then((response) => response.json());
-      puzzleCache = Array.isArray(data) ? data : data.puzzles || [];
-    } catch {
-      puzzleCache = [];
-    }
-  }
-  return puzzleCache;
-}
 
 // A puzzles step becomes a few move steps taken from the real puzzle set.
 async function expandSteps(steps) {
@@ -41,9 +31,12 @@ async function expandSteps(steps) {
     }
     const academy = getState().academy;
     const seen = new Set(academy.seen || []);
-    const pool = (await loadPuzzles()).filter(
-      (p) => p.themes.includes(step.theme) && p.rating >= (step.minRating ?? 0) && p.rating <= (step.maxRating ?? 9999),
-    );
+    let pool = [];
+    try {
+      pool = (await puzzlesBetween(step.minRating ?? 0, step.maxRating ?? 9999)).filter((p) => p.themes.includes(step.theme));
+    } catch {
+      pool = [];
+    }
     let fresh = pool.filter((p) => !seen.has(p.id));
     if (fresh.length < (step.count ?? 3)) fresh = pool;
     const picked = [];
@@ -264,7 +257,7 @@ export function createLessonRunner(hooks) {
   function mistake() {
     run.mistakes += 1;
     sound.wrong();
-    window.webkit?.messageHandlers?.haptic?.postMessage("error");
+    haptic("error");
     board.classList.remove("shake");
     void board.offsetWidth;
     board.classList.add("shake");
@@ -590,9 +583,7 @@ export function createLessonRunner(hooks) {
     const before = academy.lessons[lesson.id] || { stars: 0, plays: 0 };
     const first = !before.stars;
     const xp = first ? 20 + stars * 10 : 5 + stars * 2;
-    const xpBefore = academy.xp || 0;
-    academy.xp = xpBefore + xp;
-    const levelUp = levelUpMessage(xpBefore, academy.xp);
+    const { levelUp } = awardXp(xp, { toastLevelUp: false }); // the result screen announces a level up itself
     academy.lessons[lesson.id] = { stars: Math.max(before.stars, stars), plays: (before.plays || 0) + 1, at: Date.now() };
     markPlayedToday();
     saveState();
@@ -615,7 +606,8 @@ export function createLessonRunner(hooks) {
     sound.win?.();
     confetti({ count: levelUp ? 120 : stars === 3 ? 90 : 50, duration: 1600 });
     if (levelUp) setTimeout(() => sound.streak?.(), 500);
-    window.webkit?.messageHandlers?.haptic?.postMessage("success");
+    haptic("success");
+    if (stars === 3) maybeAskForRating();
     hooks.onComplete?.(lesson, chapter);
   }
 

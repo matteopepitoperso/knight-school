@@ -18,7 +18,7 @@ if (!file) {
   process.exit(2);
 }
 
-const THEMES = new Set(["mateIn2", "sacrifice", "discoveredAttack", "fork", "pin", "deflection", "discoveredCheck", "attraction", "skewer", "hangingPiece", "trappedPiece", "doubleCheck", "backRankMate"]);
+const THEMES = new Set(["mateIn1", "mateIn2", "mateIn3", "sacrifice", "discoveredAttack", "fork", "pin", "deflection", "discoveredCheck", "attraction", "skewer", "hangingPiece", "trappedPiece", "doubleCheck", "backRankMate", "smotheredMate", "quietMove", "intermezzo", "xRayAttack", "clearance", "interference", "capturingDefender", "advancedPawn", "promotion", "exposedKing", "kingsideAttack", "queensideAttack", "defensiveMove", "zugzwang", "endgame", "opening", "middlegame"]);
 const STEP_TYPES = new Set(["learn", "move", "choose", "squares", "puzzles", "play"]);
 const COLORS = new Set(["gold", "green", "red", "blue"]);
 const ICONS = new Set(["board", "crown", "bolt", "flag", "book", "compass"]);
@@ -27,8 +27,15 @@ const warns = [];
 const err = (where, message) => errors.push(`${where}: ${message}`);
 const warn = (where, message) => warns.push(`${where}: ${message}`);
 
-const puzzles = JSON.parse(readFileSync(join(ROOT, "data/puzzles.json"), "utf8"));
-const puzzleList = Array.isArray(puzzles) ? puzzles : puzzles.puzzles;
+// The puzzle library is sharded by rating band (data/puzzles/); fall back to the old single file.
+let puzzleList = [];
+const indexFile = join(ROOT, "data/puzzles/index.json");
+if (existsSync(indexFile)) {
+  for (const band of JSON.parse(readFileSync(indexFile, "utf8")).bands) puzzleList.push(...JSON.parse(readFileSync(join(ROOT, "data/puzzles", band.file), "utf8")));
+} else {
+  const legacy = JSON.parse(readFileSync(join(ROOT, "data/puzzles.json"), "utf8"));
+  puzzleList = Array.isArray(legacy) ? legacy : legacy.puzzles;
+}
 
 /* ---------- helpers ---------- */
 
