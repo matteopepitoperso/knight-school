@@ -366,6 +366,29 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **The Lichess puzzle CSV.** `zstd` is more tolerant than Node's built-in zstd (it rejected the file's skippable
   frame). The build script uses `zstd -dc` first.
 
+## Audit batch B (fourteenth round)
+
+- **One XP currency.** Lessons, puzzles (5 first try, 2 after a slip, 1 with the solution) and games (10, 6, 4; half when
+  casual) all call `awardXp()` in `js/academy/levels.js`. It adds to the level XP and to `xpToday`, and toasts when the daily
+  goal is reached. The header ring is today's XP over the goal (20, 50 or 100, Profile). The header shows the level piece.
+- **Daily puzzle without a server.** The same puzzle for everyone: sort the rating 1000 to 1600 short puzzles by id and
+  pick `hash(today) % length`. Load the whole band first so the pool is identical on every device.
+- **A big library needs lazy loading.** `js/puzzle-data.js` reads `data/puzzles/index.json` and loads only the rating
+  shards near the player (and the ones a lesson asks for). `puzzles.js` widens the window when a rare theme has too few
+  puzzles near you. Keep the old file as a fallback until the shards are proven.
+- **Rating.** K 40 for 10 games, 32 to game 30, then 24; built-in bots count 30 percent less; a loss to a bot 300 or more
+  below you costs at most 15.
+- **Battery.** One evaluation per move pair (after the opponent's move), depth 10 and 110 ms, nothing in the
+  background, and nothing in Low Power Mode (the iOS shell sets `window.__lowPower` and calls `window.onPowerState`).
+- **Native hooks added:** `haptic` kinds (light, medium, rigid, success, error, selection) and `rate`
+  (`SKStoreReviewController`, asked after a win or a 3-star lesson, at most every 120 days, only for people with a
+  3-day streak or 5 lessons).
+- **Bundling.** `scripts/bundle.mjs` (esbuild) makes `App/Web/js/app.bundle.js` and points the bundled page at it. Put the
+  bundle inside `js/` so `new URL("./engine-worker.js", import.meta.url)` still resolves. A static splash covers the
+  page until `boot()` has rendered. `npm install --no-save esbuild` is needed once per checkout.
+- **Dev server** `tools/serve.mjs` now serves `.wasm` with the right type; Python's `http.server` is single threaded and
+  stalls a test that loads many files at once.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

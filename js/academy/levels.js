@@ -2,6 +2,8 @@
 // unlocks board styles, so levelling up is something you can see and use.
 
 import { BOARD_THEMES } from "../themes.js";
+import { getState, todayKey } from "../store.js";
+import { toast } from "../fx.js";
 
 export const LEVELS = [
   { id: "pawn", name: "Pawn", piece: "P", xp: 0, tagline: "Every master started here." },
@@ -63,4 +65,28 @@ export function levelUpMessage(xpBefore, xpAfter) {
   const level = LEVELS[after];
   const unlocked = unlockText(after);
   return `Level up! You are now a ${level.name}.${unlocked ? ` Unlocked: ${unlocked}.` : ""}`;
+}
+
+/** XP earned today (resets at midnight). */
+export function xpTodayOf(state = getState()) {
+  return state.xpToday && state.xpToday.date === todayKey() ? state.xpToday.xp : 0;
+}
+
+/**
+ * Give XP for a lesson, a puzzle or a game. It counts towards the level and towards today's goal.
+ * The caller saves the state. Shows a toast when the daily goal is reached (and, unless told not to, a level up).
+ */
+export function awardXp(amount, { toastLevelUp = true } = {}) {
+  const state = getState();
+  const academy = state.academy;
+  const before = academy.xp || 0;
+  const todayBefore = xpTodayOf(state);
+  academy.xp = before + amount;
+  state.xpToday = { date: todayKey(), xp: todayBefore + amount };
+  const goal = state.profile.dailyGoal || 50;
+  const goalReached = todayBefore < goal && todayBefore + amount >= goal;
+  const levelUp = levelUpMessage(before, academy.xp);
+  if (levelUp && toastLevelUp) toast(levelUp, { duration: 4200 });
+  else if (goalReached) toast("Daily goal reached. Well done!", { duration: 3200 });
+  return { amount, levelUp, goalReached };
 }

@@ -42,26 +42,26 @@ status. Statuses: `todo`, `doing`, `done` (put the PR number), `declined` (owner
 | A10 | The board blocks page scrolling | Med | Yes | done (batch A) |
 | A11 | Review hangs forever on an invalid saved move | Med | OK | done (batch D) |
 | A12 | Review time unknown | Med | "?" see below | doing: ETA and Cancel done, measure on a phone, browse-while-analysing not built |
-| A13 | Daily goal and XP are inconsistent | Med | OK | todo |
-| A14 | The header is confusing | Med | OK | todo |
-| A15 | First-visit tip cards are big, say "click" | Med | OK | todo |
-| A16 | Lesson content gaps (templated, no text, few themes) | Med | **Yes, big: use agents** | todo |
+| A13 | Daily goal and XP are inconsistent | Med | OK | done (batch B) |
+| A14 | The header is confusing | Med | OK | done (batch B) |
+| A15 | First-visit tip cards are big, say "click" | Med | OK | done (batch B) |
+| A16 | Lesson content gaps (templated, no text, few themes) | Med | **Yes, big: use agents** | done (all six chapters rewritten, validated, robot-tested) |
 | A17 | League is simulated but not labelled | Med | **No** | declined |
-| A18 | Finite puzzles (2,053, 900-1899 only) | Med | **Yes, big: use agents** | todo |
+| A18 | Finite puzzles (2,053, 900-1899 only) | Med | **Yes, big: use agents** | done: 25,304 puzzles in data/puzzles, wired in (batch B) |
 | A19 | Tap targets under 44 points | Med | OK | done (batch A) |
 | A20 | Faint text contrast too low | Med | OK | done (batch A) |
 | A21 | Accessibility is thin | Med | OK | doing: Dynamic Type, dashed arrows, label scan done; VoiceOver pass is the owner's |
-| A22 | 33 module requests, blank until JS runs | Med | OK | todo |
-| A23 | Ratings are harsh, no provisional period | Med | OK | todo |
+| A22 | 33 module requests, blank until JS runs | Med | OK | done (batch D): scripts/bundle.mjs, splash |
+| A23 | Ratings are harsh, no provisional period | Med | OK | done (batch B) |
 | A24 | No-clock games show a confusing "0:00" | Med | Keep the clock, show elapsed time | done (batch A) |
 | A25 | Evaluation bar in league games | Med | **Keep it** | declined |
-| A26 | Haptics only on success and error | Low | Yes | todo |
+| A26 | Haptics only on success and error | Low | Yes | done in code (batch B), feel to check on a phone |
 | A27 | iPhone only, tab bar stretches on iPad | Low | OK, later | parked |
-| A28 | Evaluation bar costs battery | Low | My call, compromise | todo |
-| A29 | Rematch is thin | Low | OK | todo |
-| W1 | Daily puzzle | Wish | Wanted ("we do not have one?") | todo |
-| W2 | Review of lessons scored 1 or 2 stars | Wish | Yes | todo |
-| W3 | Rate-the-app prompt | Wish | Yes | todo |
+| A28 | Evaluation bar costs battery | Low | My call, compromise | done (batch B), Low Power Mode needs a phone check |
+| A29 | Rematch is thin | Low | OK | done (batch B) |
+| W1 | Daily puzzle | Wish | Wanted ("we do not have one?") | done (batch B) |
+| W2 | Review of lessons scored 1 or 2 stars | Wish | Yes | done (batch B) |
+| W3 | Rate-the-app prompt | Wish | Yes | done in code (batch B), only a phone shows the sheet |
 | W4 | Tools (analysis board, PGN archive, timed puzzles) | Wish | Later | parked |
 
 ## Details and planned solutions
@@ -254,6 +254,10 @@ share cards, an opening trainer with spaced repetition, an in-app feedback link,
 
 ## Change log
 
+- 2026-12-16: batch B (A13 unified XP and daily goal with a header ring, A14 header with the level piece, A15 compact
+  tips, A23 ratings, A26 haptics, A28 cheaper evaluation bar and Low Power Mode, A29 rematch with swapped colours,
+  W1 daily puzzle, W2 weak-spot practice, W3 rate prompt), A18 integrated (puzzle library with lazy shards), A22 done
+  (one bundled file plus a splash). Content rewrite A16 done for all six chapters (about 40 percent of explanations rewritten, a coaching line on every interactive step, themes on more lessons, learn cards replaced by doing steps).
 - 2026-12-16: written from the audit and the owner's replies. All items `todo` except where marked.
 - 2026-12-16: batch D part 1 (A6 merge sync with tools/test-merge.mjs, A7 privacy text, A11 review guard and Cancel, A12 ETA, A21 Dynamic Type via --ts and dashed arrows). A22 (bundling) still to do at the end.
 - 2026-12-16: puzzle dataset for A18 built: 25,304 puzzles in data/puzzles/ (4.5 MB, 12 shards, index.json); integration in the app still to do.

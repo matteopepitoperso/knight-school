@@ -8,23 +8,26 @@ export default {
       "id": "c5s6l1",
       "title": "Fool's mate and Scholar's mate",
       "goal": "Mate in a few moves, and how to stop it",
+      "themes": [
+        "mateIn2"
+      ],
       "steps": [
         {
           "type": "move",
-          "text": "White's f- and g-pawns opened the diagonal to the king. Checkmate in one!",
+          "text": "White's f- and g-pawns opened the diagonal to the king. This is Fool's mate: checkmate in one!",
           "prompt": "Give the fastest checkmate.",
           "fen": "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2",
+          "orientation": "b",
           "line": [
             "d8h4"
           ],
           "check": "legal",
           "hint": "The queen slides to the h4-square.",
-          "explain": "Qh4# is checkmate: the king cannot go anywhere and nothing can block. Never open your king's diagonal early.",
-          "orientation": "b"
+          "explain": "Qh4# is checkmate: the king cannot go anywhere and nothing can block. Never open your king's diagonal early."
         },
         {
           "type": "move",
-          "text": "Scholar's mate: queen and bishop gang up on f7. Black ignored the threat.",
+          "text": "Scholar's mate: queen and bishop gang up on f7. Black ignored the threat. Deliver the mate.",
           "prompt": "Deliver Scholar's mate.",
           "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
           "line": [
@@ -36,9 +39,10 @@ export default {
         },
         {
           "type": "move",
-          "text": "White threatens Qxf7#. Hit the queen and stay safe.",
+          "text": "White threatens Qxf7#. Hit the queen with a pawn and stay safe.",
           "prompt": "Stop Scholar's mate with a pawn.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+          "orientation": "b",
           "line": [
             "g7g6",
             "h5f3",
@@ -46,27 +50,27 @@ export default {
           ],
           "check": "legal",
           "hint": "A pawn move attacks the queen.",
-          "explain": "...g6 attacks the queen. After Qf3 Nf6 the knight blocks the f-file and Black is a move ahead.",
-          "orientation": "b"
+          "explain": "...g6 attacks the queen. After Qf3 Nf6 the knight blocks the f-file and Black is a move ahead."
         },
         {
           "type": "move",
-          "text": "Another way: defend f7 with the queen.",
+          "text": "Another way to stop it: defend f7 with the queen.",
           "prompt": "Defend f7.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+          "orientation": "b",
           "line": [
             "d8e7"
           ],
           "check": "legal",
           "hint": "A queen move protects f7.",
-          "explain": "...Qe7 guards f7. Also ...Nh6 or ...g6 work.",
-          "orientation": "b"
+          "explain": "...Qe7 guards f7. Also ...Nh6 or ...g6 work."
         },
         {
           "type": "move",
-          "text": "White used a different move order: bishop first, then queen. Same answer.",
+          "text": "This time White played the bishop first, then the queen. The same answer works.",
           "prompt": "Stop the mate threat.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+          "orientation": "b",
           "line": [
             "g7g6",
             "h5f3",
@@ -74,8 +78,7 @@ export default {
           ],
           "check": "legal",
           "hint": "Attack the queen with a pawn.",
-          "explain": "The same defence works: ...g6 hits the queen, then ...Nf6.",
-          "orientation": "b"
+          "explain": "The same defence works: ...g6 hits the queen, then ...Nf6."
         },
         {
           "type": "squares",
@@ -90,15 +93,16 @@ export default {
         },
         {
           "type": "choose",
+          "text": "Think about what stops Qxf7#: attack the queen or add a defender.",
           "prompt": "What is the best way to stop Scholar's mate?",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
           "options": [
             "Attack the queen or defend f7 (...g6, ...Qe7, ...Nh6)",
             "Ignore it",
             "Castle on move 2"
           ],
           "answer": 0,
-          "explain": "Scholar's mate only works if you do not notice. Defend f7 or attack the queen.",
-          "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3"
+          "explain": "Scholar's mate only works if you do not notice the threat. Defend f7 or attack the queen."
         }
       ]
     },
@@ -112,7 +116,7 @@ export default {
       "steps": [
         {
           "type": "move",
-          "text": "Black has pinned your knight on f3. Develop the bishop and the knight.",
+          "text": "Black has pinned your knight on f3. Do not panic: develop the bishop, then the other knight.",
           "prompt": "Develop the bishop, then the knight.",
           "fen": "rnbqkbnr/ppp2ppp/3p4/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3",
           "line": [
@@ -126,7 +130,7 @@ export default {
         },
         {
           "type": "move",
-          "text": "Black thinks the knight is pinned and plays ...g6. Surprise!",
+          "text": "Black thinks the knight is pinned and plays ...g6. Surprise: take the e5 pawn with the pinned knight!",
           "prompt": "Play the shock sacrifice: Nxe5.",
           "fen": "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
           "line": [
@@ -142,9 +146,10 @@ export default {
         },
         {
           "type": "move",
-          "text": "Now Black. How to avoid Legall's mate? Develop and unpin.",
+          "text": "Now Black. To avoid Legall's mate, develop the king's knight so it guards d5.",
           "prompt": "Avoid the trap: develop the knight.",
           "fen": "rn1qkbnr/ppp2ppp/3p4/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 3 4",
+          "orientation": "b",
           "line": [
             "g8f6",
             "h2h3",
@@ -152,8 +157,7 @@ export default {
           ],
           "check": "legal",
           "hint": "A knight move defends e4.",
-          "explain": "...Nf6 develops and covers the squares. Do not grab for the knight on f3 too fast.",
-          "orientation": "b"
+          "explain": "...Nf6 develops and guards the d5 square where Legall's mate happens. Do not take on f3 or e4 too fast."
         },
         {
           "type": "puzzles",
@@ -164,6 +168,7 @@ export default {
         },
         {
           "type": "choose",
+          "text": "Think about what White gives up and what White gets.",
           "prompt": "Why does Black's pin on f3 not win the knight?",
           "options": [
             "White gives up the queen for a forced mate",
@@ -171,11 +176,11 @@ export default {
             "Queens cannot be captured"
           ],
           "answer": 0,
-          "explain": "The pinned knight captures anyway. Black wins the queen but is mated: a pin is only a threat if it wins something."
+          "explain": "The pinned knight captures anyway. Black wins the queen but is mated: a pin only matters if it really wins something."
         },
         {
           "type": "move",
-          "text": "Develop the bishop and knight safely and punish a pin.",
+          "text": "Black has pinned your knight with ...Bg4. Develop the other knight to c3: if Black plays ...g6?? next, Nxe5 wins.",
           "prompt": "Play Bc4 and Nc3.",
           "fen": "rn1qkbnr/ppp2ppp/3p4/4p3/2B1P1b1/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 4",
           "line": [
@@ -183,7 +188,7 @@ export default {
           ],
           "check": "legal",
           "hint": "A knight move.",
-          "explain": "Nc3 sets the trap: if Black plays ...g6?? Nxe5 wins."
+          "explain": "Nc3 sets the trap: if Black plays ...g6?? then Nxe5 wins."
         }
       ]
     },
@@ -191,10 +196,13 @@ export default {
       "id": "c5s6l3",
       "title": "The Fried Liver Attack",
       "goal": "What White hopes for and how to avoid it",
+      "themes": [
+        "sacrifice"
+      ],
       "steps": [
         {
           "type": "move",
-          "text": "Black took the pawn with the knight. Sacrifice!",
+          "text": "Black took the pawn on d5 with the knight. Sacrifice on f7!",
           "prompt": "Play the Fried Liver: Nxf7.",
           "fen": "r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 0 6",
           "line": [
@@ -208,7 +216,7 @@ export default {
         },
         {
           "type": "move",
-          "text": "After the queen check, the king goes to e6. White continues with Nc3.",
+          "text": "After the queen check, the king goes to e6. Continue with Nc3.",
           "prompt": "Continue the attack.",
           "fen": "r1bq1b1r/ppp3pp/2n1k3/3np3/2B5/5Q2/PPPP1PPP/RNB1K2R w KQ - 2 8",
           "line": [
@@ -222,9 +230,10 @@ export default {
         },
         {
           "type": "move",
-          "text": "Now Black. Avoid the trap with the right move after exd5.",
+          "text": "Now Black. Avoid the trap with the right move after exd5. Play ...Na5, not ...Nxd5.",
           "prompt": "Play 5...Na5, not Nxd5.",
           "fen": "r1bqkb1r/ppp2ppp/2n2n2/3Pp1N1/2B5/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
+          "orientation": "b",
           "line": [
             "c6a5",
             "c4b5",
@@ -232,14 +241,14 @@ export default {
           ],
           "check": "legal",
           "hint": "The knight retreats to a5.",
-          "explain": "...Na5 keeps everything safe. After Bb5+ c6 the position is fine.",
-          "orientation": "b"
+          "explain": "...Na5 keeps everything safe. After Bb5+ c6 the position is fine."
         },
         {
           "type": "move",
-          "text": "Finish the safe line: take on c6 and recapture.",
+          "text": "Finish the safe line: after Bb5+ c6 White takes on c6, so recapture.",
           "prompt": "Recapture on c6.",
           "fen": "r1bqkb1r/pp3ppp/2P2n2/nB2p1N1/8/8/PPPP1PPP/RNBQK2R b KQkq - 0 7",
+          "orientation": "b",
           "line": [
             "b7c6",
             "b5e2",
@@ -247,8 +256,7 @@ export default {
           ],
           "check": "legal",
           "hint": "Capture with the b-pawn.",
-          "explain": "...bxc6 Be2 h6 and Black has a lead in development for the pawn.",
-          "orientation": "b"
+          "explain": "...bxc6 Be2 h6 and Black has a lead in development for the pawn."
         },
         {
           "type": "squares",
@@ -268,6 +276,7 @@ export default {
         },
         {
           "type": "choose",
+          "text": "Think about what White gets for the knight.",
           "prompt": "What does White hope for in the Fried Liver?",
           "options": [
             "A king dragged to the centre with no pawn cover",
@@ -275,7 +284,7 @@ export default {
             "To win the queen at once"
           ],
           "answer": 0,
-          "explain": "White gives up a knight for two pawns and an exposed king. It is risky for both sides."
+          "explain": "White gives up a knight for a pawn, but Black's king is dragged into the open. It is risky for both sides."
         }
       ]
     },
@@ -283,10 +292,13 @@ export default {
       "id": "c5s6l4",
       "title": "Black's classic traps",
       "goal": "Set a trap, or dodge one",
+      "themes": [
+        "mateIn2"
+      ],
       "steps": [
         {
           "type": "move",
-          "text": "White grabbed the e5 pawn with the knight. Black can set a famous trap.",
+          "text": "White grabbed the e5 pawn with the knight. Black can set a famous trap: the Blackburne Shilling.",
           "prompt": "Play the Blackburne Shilling trap.",
           "fen": "r1bqkbnr/pppp1ppp/8/4N3/2BnP3/8/PPPP1PPP/RNBQK2R b KQkq - 0 4",
           "line": [
@@ -302,20 +314,20 @@ export default {
         },
         {
           "type": "move",
-          "text": "White got greedy and took the f7 pawn. Black now has a forced mate.",
+          "text": "White took the f7 pawn, Black's queen took on e4 with check and White blocked with Be2. Now Black has a forced mate.",
           "prompt": "Deliver checkmate.",
           "fen": "r1b1kbnr/pppp1Npp/8/8/3nq3/8/PPPPBP1P/RNBQKR2 b Qkq - 1 7",
+          "orientation": "b",
           "line": [
             "d4f3"
           ],
           "check": "legal",
           "hint": "A knight jump gives mate.",
-          "explain": "The knight gives check and the queen on e4 protects it, while the king is boxed in by its own pieces. Checkmate.",
-          "orientation": "b"
+          "explain": "The knight gives check and the queen on e4 protects it, while the king is boxed in by its own pieces. Checkmate."
         },
         {
           "type": "move",
-          "text": "White's correct answer: take the knight and do not fall for the trap.",
+          "text": "White's correct answer to the Blackburne Shilling: take the knight, do not grab more pawns.",
           "prompt": "Take the knight.",
           "fen": "r1bqkbnr/pppp1ppp/8/4p3/2BnP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
           "line": [
@@ -329,9 +341,10 @@ export default {
         },
         {
           "type": "move",
-          "text": "Englund Gambit trap: White's bishop went to c3. Play the surprise.",
+          "text": "Englund Gambit trap: White's bishop went to c3 and Black's queen is on b2. Play the surprise.",
           "prompt": "Play ...Bb4!",
           "fen": "r1b1kbnr/pppp1ppp/2n5/4P3/8/2B2N2/PqP1PPPP/RN1QKB1R b KQkq - 1 6",
+          "orientation": "b",
           "line": [
             "f8b4",
             "d1d2",
@@ -341,12 +354,11 @@ export default {
           ],
           "check": "legal",
           "hint": "A bishop move pins and attacks.",
-          "explain": "...Bb4 attacks the bishop on c3, which guards the rook on a1. If White takes back on c3, Qc1# is mate. A classic Englund Gambit trap.",
-          "orientation": "b"
+          "explain": "...Bb4 attacks the bishop on c3, which guards the rook on a1. If White takes back on c3, Qc1# is mate. A classic Englund Gambit trap."
         },
         {
           "type": "move",
-          "text": "Englund Gambit: Black offers a pawn. White should take it and develop.",
+          "text": "Englund Gambit: Black offers a pawn. As White, take it and develop.",
           "prompt": "Take the pawn: 2.dxe5.",
           "fen": "rnbqkbnr/pppp1ppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
           "line": [
@@ -360,6 +372,7 @@ export default {
         },
         {
           "type": "choose",
+          "text": "Think about what the poisoned pawn gave Black in each trap.",
           "prompt": "What is the lesson of these traps?",
           "options": [
             "Never take a free pawn without checking the threats",
@@ -375,12 +388,16 @@ export default {
       "id": "c5s6l5",
       "title": "Elephant and Noah's Ark traps",
       "goal": "Two more traps to know",
+      "themes": [
+        "trappedPiece"
+      ],
       "steps": [
         {
           "type": "move",
-          "text": "Queen's Gambit: Black can set the Elephant Trap. White takes on d5 and plays the greedy knight.",
+          "text": "Queen's Gambit: Black can set the Elephant Trap. White grabbed on d5 with the knight, so take it back with the knight.",
           "prompt": "Set the Elephant Trap: ...Nxd5.",
           "fen": "r1bqkb1r/pppn1ppp/5n2/3N2B1/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 6",
+          "orientation": "b",
           "line": [
             "f6d5",
             "g5d8",
@@ -390,12 +407,11 @@ export default {
           ],
           "check": "legal",
           "hint": "The knight takes on d5.",
-          "explain": "...Nxd5! Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8: the queens trade and Black finishes a piece up for a pawn.",
-          "orientation": "b"
+          "explain": "...Nxd5! Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8: the queens trade and Black finishes a piece up for a pawn."
         },
         {
           "type": "move",
-          "text": "White should avoid greed. Develop instead.",
+          "text": "White should avoid greed. Develop instead with e3.",
           "prompt": "Avoid the trap: play e3.",
           "fen": "r1bqkb1r/pppn1ppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR w KQkq - 4 5",
           "line": [
@@ -409,9 +425,10 @@ export default {
         },
         {
           "type": "move",
-          "text": "Noah's Ark trap in the Ruy Lopez: a pawn push traps a bishop.",
+          "text": "The Noah's Ark trap in the Ruy Lopez: White's queen took on d4. Attack it with a pawn.",
           "prompt": "Play ...c5.",
           "fen": "r1bqkbnr/2p2ppp/p2p4/1p6/3QP3/1B6/PPP2PPP/RNB1K2R b KQkq - 0 8",
+          "orientation": "b",
           "line": [
             "c7c5",
             "d4d5",
@@ -421,25 +438,24 @@ export default {
           ],
           "check": "legal",
           "hint": "A pawn move attacks the queen.",
-          "explain": "...c5 and ...Be6 gain tempi. After Qc6+ Bd7 the queen has to move again.",
-          "orientation": "b"
+          "explain": "...c5 and ...Be6 gain tempi. After Qc6+ Bd7 the queen has to move again."
         },
         {
           "type": "move",
-          "text": "The pawn on c4 traps the bishop on b3.",
+          "text": "The pawn on c4 traps the bishop on b3. Push it.",
           "prompt": "Trap the bishop.",
           "fen": "r2qkbnr/3b1ppp/p2p4/1ppQ4/4P3/1B6/PPP2PPP/RNB1K2R b KQkq - 5 11",
+          "orientation": "b",
           "line": [
             "c5c4"
           ],
           "check": "legal",
           "hint": "A pawn attacks the bishop.",
-          "explain": "The bishop on b3 has no safe squares: it is trapped by the pawn on c4. Black wins a piece.",
-          "orientation": "b"
+          "explain": "The bishop on b3 has no safe squares: it is trapped by the pawn on c4. Black wins a piece."
         },
         {
           "type": "move",
-          "text": "As White in the Ruy Lopez, do not rush the centre.",
+          "text": "As White in the Ruy Lopez, do not rush the centre. Play c3 first.",
           "prompt": "Avoid the Noah's Ark trap: play c3 first.",
           "fen": "r1bqkbnr/1pp2ppp/p1np4/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5",
           "line": [
@@ -453,6 +469,7 @@ export default {
         },
         {
           "type": "choose",
+          "text": "Think about what the victim does in both traps.",
           "prompt": "What do both traps have in common?",
           "options": [
             "A pawn or piece grabs 'free' material and loses a piece",
@@ -460,7 +477,7 @@ export default {
             "A king walk"
           ],
           "answer": 0,
-          "explain": "In both, taking material walks into a trap. Always check the next two moves."
+          "explain": "In both traps a player takes \"free\" material and loses a piece. Always check the next two moves."
         }
       ]
     },
@@ -471,7 +488,7 @@ export default {
       "steps": [
         {
           "type": "move",
-          "text": "Play the Italian Game.",
+          "text": "Play the Italian Game: e4, Nf3 and Bc4.",
           "prompt": "Start with Nf3 and Bc4.",
           "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
           "line": [
@@ -483,13 +500,14 @@ export default {
           ],
           "check": "legal",
           "hint": "e4, Nf3 and Bc4.",
-          "explain": "A classic start."
+          "explain": "A classic start: pawn, knight, then the bishop to c4, eyeing f7."
         },
         {
           "type": "move",
-          "text": "Black answers the Ruy Lopez.",
+          "text": "Black answers the Ruy Lopez. Ask the bishop a question with a pawn.",
           "prompt": "Ask the bishop a question.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+          "orientation": "b",
           "line": [
             "a7a6",
             "b5a4",
@@ -497,14 +515,14 @@ export default {
           ],
           "check": "legal",
           "hint": "A pawn move.",
-          "explain": "...a6 and ...Nf6: a main line.",
-          "orientation": "b"
+          "explain": "...a6 asks the bishop to decide, and ...Nf6 develops. This is a main line."
         },
         {
           "type": "move",
-          "text": "Black plays the Sicilian.",
+          "text": "Black plays the Sicilian. Take on d4 and develop.",
           "prompt": "Take on d4.",
           "fen": "rnbqkbnr/pp2pppp/3p4/2p5/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3",
+          "orientation": "b",
           "line": [
             "c5d4",
             "f3d4",
@@ -512,8 +530,7 @@ export default {
           ],
           "check": "legal",
           "hint": "Capture the pawn.",
-          "explain": "The Open Sicilian: a rich position.",
-          "orientation": "b"
+          "explain": "The Open Sicilian: a rich position where Black has the c-file and White has more space."
         },
         {
           "type": "move",
@@ -527,13 +544,14 @@ export default {
           ],
           "check": "legal",
           "hint": "d4 and c4.",
-          "explain": "The Queen's Gambit offers a pawn for the centre."
+          "explain": "The Queen's Gambit offers a pawn for the centre, but White can win it back."
         },
         {
           "type": "move",
           "text": "Black defends the Queen's Gambit solidly.",
           "prompt": "Play ...e6.",
           "fen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
+          "orientation": "b",
           "line": [
             "e7e6",
             "b1c3",
@@ -541,8 +559,7 @@ export default {
           ],
           "check": "legal",
           "hint": "A pawn move.",
-          "explain": "A solid Queen's Gambit Declined.",
-          "orientation": "b"
+          "explain": "...e6 is a solid Queen's Gambit Declined: it supports d5."
         },
         {
           "type": "puzzles",
@@ -560,9 +577,10 @@ export default {
         },
         {
           "type": "move",
-          "text": "Avoid Scholar's mate as Black.",
+          "text": "Avoid Scholar's mate as Black: hit the queen.",
           "prompt": "Stop the mate threat.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+          "orientation": "b",
           "line": [
             "g7g6",
             "h5f3",
@@ -570,8 +588,7 @@ export default {
           ],
           "check": "legal",
           "hint": "Hit the queen.",
-          "explain": "The pawn move stops the threat and gains time.",
-          "orientation": "b"
+          "explain": "The pawn move stops the threat and gains time by attacking the queen."
         }
       ]
     }

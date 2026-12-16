@@ -11,7 +11,7 @@ export default {
       "steps": [
         {
           "type": "move",
-          "text": "Answer the king pawn with the c-pawn: it fights for d4 and unbalances the game.",
+          "text": "Answer the king pawn with the c-pawn: it fights for d4 without copying White.",
           "prompt": "Play the Sicilian: ...c5.",
           "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
           "line": [
@@ -21,7 +21,7 @@ export default {
           ],
           "check": "legal",
           "hint": "Push the pawn in front of the queen's bishop two squares.",
-          "explain": "1...c5 attacks d4 and leads to an uneven fight: Black gets a central pawn majority later, White gets space and initiative."
+          "explain": "1...c5 attacks d4 and leads to an uneven fight. Black gets a central pawn majority later, White gets space and the initiative."
         },
         {
           "type": "squares",
@@ -59,9 +59,10 @@ export default {
         },
         {
           "type": "move",
-          "text": "Black gets a half-open c-file and develops with ...Nf6. Then ...a6!",
+          "text": "Black gets a half-open c-file and develops with ...Nf6. Then comes the famous pawn move ...a6.",
           "prompt": "Play the Najdorf idea: ...a6.",
           "fen": "rnbqkbnr/pp2pppp/3p4/8/3NP3/8/PPP2PPP/RNBQKB1R b KQkq - 0 4",
+          "orientation": "b",
           "line": [
             "g8f6",
             "b1c3",
@@ -69,14 +70,14 @@ export default {
           ],
           "check": "legal",
           "hint": "A rook-pawn move that stops White's knight from using b5.",
-          "explain": "...a6 stops Nb5 and Bb5+, prepares ...b5 and gives the bishop a retreat. The Najdorf is Black's most popular Sicilian.",
-          "orientation": "b"
+          "explain": "...a6 stops Nb5 and Bb5+, prepares ...b5 and gives the bishop a retreat. The Najdorf is one of the most popular Sicilians."
         },
         {
           "type": "move",
           "text": "Another good setup: develop the knight to c6 at once.",
           "prompt": "Answer 2.Nf3 with ...Nc6.",
           "fen": "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+          "orientation": "b",
           "line": [
             "b8c6",
             "d2d4",
@@ -84,8 +85,7 @@ export default {
           ],
           "check": "legal",
           "hint": "A knight move that attacks d4.",
-          "explain": "Nc6 adds a second attacker on d4. After d4 cxd4 the knight comes out.",
-          "orientation": "b"
+          "explain": "Nc6 adds a second attacker on d4. After d4 cxd4 the knight comes out."
         },
         {
           "type": "move",
@@ -103,6 +103,7 @@ export default {
         },
         {
           "type": "choose",
+          "text": "Think about what the rooks can do once Black's c-pawn is gone.",
           "prompt": "Black gives up the c-pawn to remove White's d-pawn. What does Black get?",
           "options": [
             "A free pawn",
@@ -110,7 +111,7 @@ export default {
             "A king-side attack"
           ],
           "answer": 1,
-          "explain": "With no c-pawn, Black's rooks use the open c-file against White's queenside. The pawn trade is the core of the Sicilian."
+          "explain": "With no c-pawn, Black's rooks use the half-open c-file against White's queenside. The pawn trade is the core of the Sicilian."
         }
       ]
     },
@@ -121,9 +122,10 @@ export default {
       "steps": [
         {
           "type": "move",
-          "text": "The Dragon: put the bishop on g7. It looks down the long diagonal.",
+          "text": "The Dragon: put the bishop on g7, where it looks down the long diagonal.",
           "prompt": "Play the Dragon: ...g6 and ...Bg7.",
           "fen": "rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 2 5",
+          "orientation": "b",
           "line": [
             "g7g6",
             "c1e3",
@@ -131,8 +133,7 @@ export default {
           ],
           "check": "legal",
           "hint": "The pawn goes to g6 so the bishop can come out.",
-          "explain": "...g6 and ...Bg7 make a king-side fianchetto. The bishop attacks the whole long diagonal.",
-          "orientation": "b"
+          "explain": "...g6 and ...Bg7 make a king-side fianchetto. The bishop attacks the whole long diagonal."
         },
         {
           "type": "squares",
@@ -150,7 +151,7 @@ export default {
         },
         {
           "type": "move",
-          "text": "White's usual plan: castle queenside and storm the kingside.",
+          "text": "White's usual plan: castle queenside and storm the kingside. Start with f3 and Qd2.",
           "prompt": "Play the Yugoslav plan: f3 and Qd2.",
           "fen": "rnbqk2r/pp2ppbp/3p1np1/8/3NP3/2N1B3/PPP2PPP/R2QKB1R w KQkq - 2 7",
           "line": [
@@ -164,9 +165,10 @@ export default {
         },
         {
           "type": "move",
-          "text": "Develop the queen's knight and the queen's bishop in the same plan.",
+          "text": "Black develops too: the queen's knight and the queen's bishop get ready for ...Rc8.",
           "prompt": "Develop with ...Nc6 then ...Bd7.",
           "fen": "rnbq1rk1/pp2ppbp/3p1np1/8/3NP3/2N1BP2/PPPQ2PP/R3KB1R b KQ - 2 8",
+          "orientation": "b",
           "line": [
             "b8c6",
             "f1c4",
@@ -174,14 +176,14 @@ export default {
           ],
           "check": "legal",
           "hint": "The knight from b8 goes to c6.",
-          "explain": "Nc6 and Bd7 get ready for ...Rc8. It's a race between kings.",
-          "orientation": "b"
+          "explain": "Nc6 and Bd7 get ready for ...Rc8. It's a race between kings."
         },
         {
           "type": "move",
-          "text": "White can avoid all this with 2.c3, the Alapin. The knight hits the e-pawn.",
+          "text": "White can avoid all this with 2.c3, the Alapin. Meet the e-pawn with a knight attack.",
           "prompt": "Answer the Alapin with ...Nf6.",
           "fen": "rnbqkbnr/pp1ppppp/8/2p5/4P3/2P5/PP1P1PPP/RNBQKBNR b KQkq - 0 2",
+          "orientation": "b",
           "line": [
             "g8f6",
             "e4e5",
@@ -191,8 +193,7 @@ export default {
           ],
           "check": "legal",
           "hint": "The knight from g8 attacks e4.",
-          "explain": "...Nf6 forces e5, then ...Nd5 and ...cxd4. Black has a healthy position.",
-          "orientation": "b"
+          "explain": "...Nf6 forces e5, then ...Nd5 and ...cxd4. Black has a healthy position."
         },
         {
           "type": "move",
@@ -210,6 +211,7 @@ export default {
         },
         {
           "type": "choose",
+          "text": "Think about which side Black attacks, and which side White attacks.",
           "prompt": "Where does Black usually attack in the Sicilian?",
           "options": [
             "In the centre only",
@@ -228,9 +230,10 @@ export default {
       "steps": [
         {
           "type": "move",
-          "text": "The French: ...e6 and ...d5. A solid pawn chain, and you only need to defend d5.",
+          "text": "The French: ...e6 and ...d5 make a solid pawn chain. You only have to defend d5.",
           "prompt": "Play the French: ...e6 then ...d5.",
           "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+          "orientation": "b",
           "line": [
             "e7e6",
             "d2d4",
@@ -238,8 +241,7 @@ export default {
           ],
           "check": "legal",
           "hint": "First e6, then d5.",
-          "explain": "...e6 supports d5. Black is solid, but the bishop on c8 is a bit stuck behind the chain.",
-          "orientation": "b"
+          "explain": "...e6 supports d5. Black is solid, but the bishop on c8 is a bit stuck behind the chain."
         },
         {
           "type": "squares",
@@ -255,7 +257,7 @@ export default {
         },
         {
           "type": "move",
-          "text": "White's main idea: advance with e5 and build a space advantage.",
+          "text": "White's main idea: advance with e5 and gain space. Black must attack the pawn chain.",
           "prompt": "Play the Advance: e5.",
           "fen": "rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
           "line": [
@@ -271,20 +273,20 @@ export default {
         },
         {
           "type": "move",
-          "text": "Attack the base of White's pawn chain: ...c5 hits d4. Then ...Qb6.",
+          "text": "Attack the base of White's pawn chain. ...c5 already hits d4, now pile on with the queen.",
           "prompt": "Pressure d4 with the queen.",
           "fen": "r1bqkbnr/pp3ppp/2n1p3/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R b KQkq - 2 5",
+          "orientation": "b",
           "line": [
             "d8b6"
           ],
           "check": "legal",
           "hint": "The queen goes to b6.",
-          "explain": "...Qb6 piles on d4 and also targets b2. Attack a pawn chain at its base.",
-          "orientation": "b"
+          "explain": "...Qb6 piles on d4 and also targets b2. Attack a pawn chain at its base."
         },
         {
           "type": "move",
-          "text": "White can instead develop: the Classical with Nc3 and Bg5.",
+          "text": "White can instead develop with Nc3 and Bg5 (the Classical). Pin the knight.",
           "prompt": "Pin the knight: Bg5.",
           "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/3PP3/2N5/PPP2PPP/R1BQKBNR w KQkq - 2 4",
           "line": [
@@ -298,9 +300,10 @@ export default {
         },
         {
           "type": "move",
-          "text": "Black can keep it solid with the Tarrasch Variation.",
+          "text": "White chooses the Tarrasch, 3.Nd2. Black can hit d4 at once with ...c5.",
           "prompt": "Meet Nd2 with ...c5.",
           "fen": "rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/8/PPPN1PPP/R1BQKBNR b KQkq - 1 3",
+          "orientation": "b",
           "line": [
             "c7c5",
             "e4d5",
@@ -308,20 +311,20 @@ export default {
           ],
           "check": "legal",
           "hint": "A pawn move hits the d4 pawn.",
-          "explain": "Against the Tarrasch, ...c5 hits d4 at once. After exd5 exd5 Black has an open, healthy position.",
-          "orientation": "b"
+          "explain": "Against the Tarrasch, ...c5 hits d4 at once. After exd5 exd5 Black has an open, healthy position."
         },
         {
           "type": "choose",
+          "text": "Think about where a pawn chain is weakest.",
           "prompt": "What is the French player's typical break?",
+          "fen": "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
           "options": [
             "...c5, hitting the base of the pawn chain",
             "...f5 at once",
             "...h5"
           ],
           "answer": 0,
-          "explain": "...c5 hits d4, the base of White's chain. If the base falls, the whole chain collapses.",
-          "fen": "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3"
+          "explain": "...c5 hits d4, the base of White's chain. If the base falls, the whole chain collapses."
         }
       ]
     },
@@ -332,9 +335,10 @@ export default {
       "steps": [
         {
           "type": "move",
-          "text": "The Caro-Kann: ...c6 first, then ...d5. Solid like the French, but with a free bishop.",
+          "text": "The Caro-Kann: ...c6 first, then ...d5. Solid like the French, but the c8 bishop stays free.",
           "prompt": "Play ...c6 and ...d5.",
           "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+          "orientation": "b",
           "line": [
             "c7c6",
             "d2d4",
@@ -342,8 +346,7 @@ export default {
           ],
           "check": "legal",
           "hint": "A pawn goes to c6 to support d5.",
-          "explain": "...c6 supports d5 without blocking the c8 bishop. That is the big difference with the French.",
-          "orientation": "b"
+          "explain": "...c6 supports d5 without blocking the c8 bishop. That is the big difference with the French."
         },
         {
           "type": "move",
@@ -363,9 +366,10 @@ export default {
         },
         {
           "type": "move",
-          "text": "Black retreats the bishop and prepares ...e6, ...Nd7.",
+          "text": "Black retreats the bishop to g6 and prepares ...e6 and ...Nd7.",
           "prompt": "Retreat the bishop to g6.",
           "fen": "rn1qkbnr/pp2pppp/2p5/5b2/3P4/6N1/PPP2PPP/R1BQKBNR b KQkq - 2 5",
+          "orientation": "b",
           "line": [
             "f5g6",
             "h2h4",
@@ -373,12 +377,11 @@ export default {
           ],
           "check": "legal",
           "hint": "A bishop retreat on the same diagonal.",
-          "explain": "...Bg6 avoids the bishop trade for now. After h4 h6, Black stops the h5 push.",
-          "orientation": "b"
+          "explain": "...Bg6 avoids the bishop trade for now. After h4 h6, Black stops the h5 push."
         },
         {
           "type": "move",
-          "text": "White develops the knight, then pushes the h-pawn to harass the bishop.",
+          "text": "White develops a knight, then pushes the h-pawn to harass the bishop.",
           "prompt": "Push the h-pawn: h5.",
           "fen": "rn1qkbnr/pp2ppp1/2p3bp/8/3P3P/6N1/PPP2PP1/R1BQKBNR w KQkq - 0 7",
           "line": [
@@ -392,9 +395,10 @@ export default {
         },
         {
           "type": "move",
-          "text": "Advance Variation: e5 gives space. Develop the bishop before ...e6.",
+          "text": "Against the Advance Variation (e5), put the bishop out before playing ...e6.",
           "prompt": "Play ...Bf5 before shutting the bishop in.",
           "fen": "rnbqkbnr/pp2pppp/2p5/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+          "orientation": "b",
           "line": [
             "c8f5",
             "g1f3",
@@ -402,8 +406,7 @@ export default {
           ],
           "check": "legal",
           "hint": "The bishop from c8 goes out to f5.",
-          "explain": "...Bf5 first, then ...e6: that is why the Caro-Kann is more comfortable than the French.",
-          "orientation": "b"
+          "explain": "...Bf5 first, then ...e6: that is why the Caro-Kann is more comfortable than the French."
         },
         {
           "type": "squares",
@@ -427,6 +430,7 @@ export default {
         },
         {
           "type": "choose",
+          "text": "Compare where the light bishop ends up in the French and in the Caro-Kann.",
           "prompt": "What is the Caro-Kann's main advantage over the French?",
           "options": [
             "It wins a pawn",
@@ -448,6 +452,7 @@ export default {
           "text": "Choose any sound reply to 1.e4: e5, c5, e6 or c6 all fight for the centre.",
           "prompt": "Answer 1.e4 with a good reply.",
           "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+          "orientation": "b",
           "line": [
             "e7e5"
           ],
@@ -458,13 +463,12 @@ export default {
           ],
           "check": "legal",
           "hint": "Pick a pawn move that fights for the centre.",
-          "explain": "All four are good defences. Pick the one that fits your style.",
-          "orientation": "b"
+          "explain": "All four are good defences. Pick the one that fits your style."
         },
         {
           "type": "move",
-          "text": "You like sharp fights: the Open Sicilian.",
-          "prompt": "Take on d4.",
+          "text": "You like sharp fights: the Open Sicilian. As White, push d4 and recapture with the knight.",
+          "prompt": "Open the centre with d4.",
           "fen": "rnbqkbnr/pp2pppp/3p4/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3",
           "line": [
             "d2d4",
@@ -480,6 +484,7 @@ export default {
           "text": "You like solid chains and plans: the French.",
           "prompt": "Answer 2.d4 with ...d5.",
           "fen": "rnbqkbnr/pppp1ppp/4p3/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2",
+          "orientation": "b",
           "line": [
             "d7d5",
             "b1c3",
@@ -487,14 +492,14 @@ export default {
           ],
           "check": "legal",
           "hint": "The d-pawn jumps two squares.",
-          "explain": "...d5 fights for the centre and the pawn chain is ready.",
-          "orientation": "b"
+          "explain": "...d5 fights for the centre and the pawn chain is ready."
         },
         {
           "type": "move",
           "text": "You like solid but free pieces: the Caro-Kann.",
           "prompt": "Answer 2.d4 with ...d5.",
           "fen": "rnbqkbnr/pp1ppppp/2p5/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2",
+          "orientation": "b",
           "line": [
             "d7d5",
             "b1c3",
@@ -502,11 +507,11 @@ export default {
           ],
           "check": "legal",
           "hint": "A centre pawn move.",
-          "explain": "...d5 challenges e4. After Nc3 dxe4 Black gets a healthy position.",
-          "orientation": "b"
+          "explain": "...d5 challenges e4. After Nc3 dxe4 Black gets a healthy position."
         },
         {
           "type": "choose",
+          "text": "Match the style to the opening: which reply leads to the sharpest fights?",
           "prompt": "You like open, tactical positions with both sides attacking. Which defence?",
           "options": [
             "Caro-Kann",
@@ -518,9 +523,10 @@ export default {
         },
         {
           "type": "move",
-          "text": "Or play the classical symmetric game: ...e5.",
+          "text": "Or play the classical game with ...e5: knight to c6 and bishop to c5.",
           "prompt": "Defend with ...e5 and develop.",
           "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+          "orientation": "b",
           "line": [
             "b8c6",
             "f1c4",
@@ -528,14 +534,14 @@ export default {
           ],
           "check": "legal",
           "hint": "Knight to c6 then bishop to c5.",
-          "explain": "The open game: simple development and a fast castle.",
-          "orientation": "b"
+          "explain": "The open game: simple development and a fast castle."
         },
         {
           "type": "move",
-          "text": "Black chooses the Najdorf setup against the open Sicilian.",
+          "text": "Black chooses a Najdorf setup against the Open Sicilian. Play ...a6.",
           "prompt": "Play ...a6.",
           "fen": "rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 2 5",
+          "orientation": "b",
           "line": [
             "a7a6",
             "c1e3",
@@ -543,8 +549,7 @@ export default {
           ],
           "check": "legal",
           "hint": "A rook-pawn move.",
-          "explain": "The Najdorf: ...a6, then ...e5 to take space in the centre.",
-          "orientation": "b"
+          "explain": "The Najdorf: ...a6, then ...e5 to take space in the centre. It is a popular main line."
         }
       ]
     }

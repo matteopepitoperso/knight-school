@@ -2,13 +2,14 @@
 
 import { Chess } from "../vendor/chess.js";
 import { bindBoard, drawBoard, legalTargets, askPromotion, colorName, findKing } from "./board.js";
-import { addHistory, defaultState, getState, saveState } from "./store.js";
-import { moveSound, sound } from "./sound.js";
+import { addHistory, defaultState, getState, saveState, todayKey } from "./store.js";
+import { awardXp, xpTodayOf } from "./academy/levels.js";
+import { moveSound, sound, haptic } from "./sound.js";
 import { confetti } from "./fx.js";
 import { analyzeFen } from "./analysis.js";
+import { puzzlesBetween, themeCounts } from "./puzzle-data.js";
 import { homeworkThemes } from "./academy/homework.js";
 
-const DAILY_GOAL = 5;
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
 const REVIEW_STEPS = [10 * MINUTE, DAY, 3 * DAY, 7 * DAY, 14 * DAY];
@@ -29,10 +30,41 @@ export const THEMES = {
   backRankMate: { chip: "Back rank", title: "Back-rank mate", text: "The king is trapped by its own pawns on the back rank." },
 };
 
+// More themes from the big library. Specific tactics come first, so a puzzle with several themes is named by the
+// most useful one; the general ones (how winning it is, how long) come last and have no chip of their own.
+Object.assign(THEMES, {
+  mateIn1: { chip: "Mate in 1", title: "Mate in 1", text: "One move gives checkmate. Look at every check." },
+  mateIn3: { chip: "Mate in 3", title: "Mate in 3", text: "Three moves to mate. Keep the king boxed in." },
+  smotheredMate: { chip: "Smothered mate", title: "Smothered mate", text: "A knight checks a king that its own pieces have boxed in." },
+  quietMove: { chip: "Quiet moves", title: "Quiet move", text: "A calm move, not a check or a capture, that sets up the win." },
+  intermezzo: { chip: "In-between moves", title: "In-between move", text: "Before you recapture, play a surprising move that changes everything." },
+  xRayAttack: { chip: "X-ray", title: "X-ray", text: "A piece attacks through another piece." },
+  clearance: { chip: "Clearance", title: "Clearance", text: "Move a piece out of the way to open a line for another." },
+  interference: { chip: "Interference", title: "Interference", text: "Put a piece between two enemy pieces to cut the link." },
+  capturingDefender: { chip: "Remove the defender", title: "Remove the defender", text: "Take the piece that guards your target." },
+  advancedPawn: { chip: "Advanced pawn", title: "Advanced pawn", text: "A pawn close to promotion changes the whole position." },
+  promotion: { chip: "Promotion", title: "Promotion", text: "Turn a pawn into a queen, or into whatever piece wins." },
+  exposedKing: { chip: "Exposed king", title: "Exposed king", text: "A king without cover is a target." },
+  kingsideAttack: { chip: "Kingside attack", title: "Kingside attack", text: "Bring your pieces to the king's side of the board." },
+  queensideAttack: { chip: "Queenside attack", title: "Queenside attack", text: "Bring your pieces to the queen's side of the board." },
+  defensiveMove: { chip: "Defence", title: "Defence", text: "Find the only move that holds the position." },
+  zugzwang: { chip: "Zugzwang", title: "Zugzwang", text: "Any move the opponent makes makes things worse." },
+  endgame: { chip: "Endgames", title: "Endgame", text: "Few pieces left. Precise moves decide it." },
+  opening: { chip: "Openings", title: "Opening", text: "An early tactic. Develop, then look for what the opponent allowed." },
+  middlegame: { chip: "Middlegame", title: "Middlegame", text: "Pieces are in play. Look for the tactic." },
+  crushing: { chip: "Crushing", title: "Winning position", text: "You are much better. Find the way to cash in." },
+  advantage: { chip: "Advantage", title: "Better position", text: "You have an edge. Find the move that keeps it." },
+  equality: { chip: "Equality", title: "Hold the balance", text: "Find the move that stops the opponent from winning." },
+  short: { chip: "Short", title: "Short puzzle", text: "Only a couple of moves, but they must be exact." },
+  long: { chip: "Long", title: "Long puzzle", text: "A longer line. Calculate it to the end." },
+});
+
 const THEME_ORDER = Object.keys(THEMES);
 const CHIP_THEMES = [
-  "mateIn2", "fork", "pin", "skewer", "sacrifice",
-  "discoveredAttack", "hangingPiece", "trappedPiece", "doubleCheck", "deflection",
+  "mateIn1", "mateIn2", "mateIn3", "fork", "pin", "skewer", "sacrifice",
+  "discoveredAttack", "hangingPiece", "trappedPiece", "doubleCheck", "deflection", "attraction", "backRankMate",
+  "smotheredMate", "quietMove", "intermezzo", "xRayAttack", "clearance", "interference", "capturingDefender",
+  "advancedPawn", "endgame",
 ];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -98,11 +130,29 @@ export function createPuzzlesView(ui) {
     return due[0] || null;
   }
 
-  function pickFresh() {
+  // The library is big, so only the rating bands near the player are in memory (see js/puzzle-data.js).
+  const loaded = new Set();
+  let counts = {};
+  async function ensureAround(rating, span) {
+    const min = Math.max(0, Math.round(rating - span));
+    const max = Math.round(rating + span);
+    const key = `${min}-${max}`;
+    if (loaded.has(key)) return;
+    loaded.add(key);
+    const have = new Set(puzzles.map((puzzle) => puzzle.id));
+    for (const puzzle of await puzzlesBetween(min, max)) if (!have.has(puzzle.id)) puzzles.push(puzzle);
+  }
+
+  function filterPool() {
     const s = state();
     const homework = s.filter === "homework" ? homeworkThemes(getState(), THEME_ORDER) : null;
-    let pool = puzzles.filter((puzzle) =>
+    return puzzles.filter((puzzle) =>
       homework ? (homework.length ? puzzle.themes.some((theme) => homework.includes(theme)) : true) : s.filter === "all" || puzzle.themes.includes(s.filter));
+  }
+
+  function pickFresh() {
+    const s = state();
+    let pool = filterPool();
     if (!pool.length) pool = puzzles;
 
     const seen = new Set(s.seen);
@@ -127,7 +177,15 @@ export function createPuzzlesView(ui) {
     return { puzzle: pickFresh(), review: false };
   }
 
-  function startPuzzle(forceFresh = false) {
+  async function startPuzzle(forceFresh = false) {
+    const rating = state().rating;
+    await ensureAround(rating, 400);
+    // A rare theme may have too few puzzles near you: widen the search until there are some.
+    for (const span of [900, 1600]) {
+      const near = filterPool().filter((puzzle) => Math.abs(puzzle.rating - rating) <= 300);
+      if (near.length >= 8) break;
+      await ensureAround(rating, span);
+    }
     if (!puzzles.length) return;
     showPuzzle(choosePuzzle(forceFresh));
   }
@@ -162,7 +220,7 @@ export function createPuzzlesView(ui) {
     feedback(
       review
         ? "This one came back from your review list. You missed it before - take your time."
-        : "Click a piece, then click the square you want."
+        : "Tap or drag a piece, then pick the square you want."
     );
     ui.next.className = "ghost";
     ui.next.textContent = "Skip puzzle";
@@ -229,7 +287,7 @@ export function createPuzzlesView(ui) {
     ui.board.classList.add("shake");
     setTimeout(() => ui.board.classList.remove("shake"), 400);
     sound.wrong();
-    window.webkit?.messageHandlers?.haptic?.postMessage("error");
+    haptic("error");
     feedback(
       current.wrong === 1
         ? "<strong>Not that move.</strong> You saw how they answer. Hint: the glowing piece is the one to move. This puzzle is now in your review list."
@@ -294,7 +352,7 @@ export function createPuzzlesView(ui) {
       setTimeout(() => sound.correct(), 220);
       if (clean) {
         confetti({ count: 36, duration: 1300 });
-        window.webkit?.messageHandlers?.haptic?.postMessage("success");
+        haptic("success");
       }
     }
     if (clean) {
@@ -312,6 +370,16 @@ export function createPuzzlesView(ui) {
     const before = s.rating;
     ratePuzzle(clean);
 
+    // XP: 5 for a first-try solve, 2 after a slip, 1 if you needed the solution. The daily puzzle pays a bonus once a day.
+    let xp = clean ? 5 : revealed ? 1 : 2;
+    let dailyNote = "";
+    if (current.daily && (s.dailyPuzzle || {}).date !== todayKey()) {
+      s.dailyPuzzle = { date: todayKey(), result: clean ? "solved" : "missed" };
+      xp += clean ? 10 : 5;
+      dailyNote = " Daily puzzle bonus earned.";
+    }
+    awardXp(xp);
+
     addHistory({
       kind: "puzzle",
       result: clean ? "solved" : "missed",
@@ -325,11 +393,11 @@ export function createPuzzlesView(ui) {
     const info = themeInfo(puzzle);
     const idea = info ? `<strong>${info.title}.</strong> ${info.text}` : "";
     if (clean) {
-      feedback(`<strong>Solved.</strong> ${idea}`, "good");
+      feedback(`<strong>Solved. +${xp} XP.</strong>${dailyNote} ${idea}`, "good");
     } else if (revealed) {
-      feedback(`<strong>Here is the idea.</strong> ${idea}`, "warn");
+      feedback(`<strong>Here is the idea. +${xp} XP.</strong>${dailyNote} ${idea}`, "warn");
     } else {
-      feedback(`<strong>Solved after a slip.</strong> This one will come back later. ${idea}`, "warn");
+      feedback(`<strong>Solved after a slip. +${xp} XP.</strong>${dailyNote} This one will come back later. ${idea}`, "warn");
     }
 
     ui.next.className = "primary";
@@ -410,11 +478,12 @@ export function createPuzzlesView(ui) {
   function updateStats() {
     const s = state();
     const pending = s.review.length;
-    ui.rating.textContent = s.rating;
-    ui.streak.textContent = s.streak;
-    ui.today.textContent = `${s.today.count} / ${DAILY_GOAL}`;
-    ui.todayLine.textContent = s.today.count >= DAILY_GOAL ? `Daily goal reached: ${s.today.count} puzzles` : `${s.today.count} of ${DAILY_GOAL} puzzles today`;
-    ui.todayBar.style.width = `${Math.min(100, (s.today.count / DAILY_GOAL) * 100)}%`;
+    ui.rating.textContent = `You ${s.rating}`;
+    renderDaily();
+    const goal = getState().profile.dailyGoal || 50;
+    const xp = xpTodayOf();
+    ui.todayLine.textContent = xp >= goal ? `Daily goal reached: ${xp} XP` : `${xp} of ${goal} XP today`;
+    ui.todayBar.style.width = `${Math.min(100, (xp / goal) * 100)}%`;
     ui.statSolved.textContent = s.solved;
     ui.statClean.textContent = s.attempts ? `${Math.round((s.clean / s.attempts) * 100)}%` : "-";
     ui.statBest.textContent = s.bestStreak;
@@ -431,8 +500,9 @@ export function createPuzzlesView(ui) {
     const homework = homeworkThemes(getState(), THEME_ORDER);
     if (homework.length) options.push({ key: "homework", label: "Homework", count: puzzles.filter((puzzle) => puzzle.themes.some((theme) => homework.includes(theme))).length });
     renderHomework(homework);
+    renderDaily();
     for (const key of CHIP_THEMES) {
-      const count = puzzles.filter((puzzle) => puzzle.themes.includes(key)).length;
+      const count = counts[key] || 0;
       if (count >= 20) options.push({ key, label: THEMES[key].chip, count });
     }
     for (const option of options) {
@@ -450,6 +520,37 @@ export function createPuzzlesView(ui) {
       });
       ui.themes.appendChild(chip);
     }
+  }
+
+  // The daily puzzle: the same one for everyone on a given day, picked from the date. Works offline.
+  const GENERIC = new Set(["short", "long", "crushing", "advantage", "equality", "middlegame", "opening"]);
+  async function dailyPuzzle() {
+    await ensureAround(1300, 400);
+    const pool = puzzles
+      .filter((p) => p.rating >= 1000 && p.rating <= 1600 && p.moves.split(" ").length <= 6 && p.themes.some((t) => !GENERIC.has(t)))
+      .sort((a, b) => (a.id < b.id ? -1 : 1));
+    if (!pool.length) return null;
+    let hash = 0;
+    for (const ch of todayKey()) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+    return pool[hash % pool.length];
+  }
+
+  function renderDaily() {
+    const card = document.getElementById("dailyCard");
+    if (!card) return;
+    const done = (state().dailyPuzzle || {}).date === todayKey();
+    card.classList.toggle("done", done);
+    document.getElementById("dailyText").textContent = done
+      ? `Done today (${state().dailyPuzzle.result}). A new one tomorrow.`
+      : "The same puzzle for everyone today. Bonus XP for solving it.";
+    document.getElementById("dailyGo").onclick = async () => {
+      const puzzle = await dailyPuzzle();
+      if (!puzzle) return;
+      showPuzzle({ puzzle, review: false });
+      current.daily = true;
+      ui.prompt.textContent = `Daily puzzle - find the best move for ${colorName(current.solver)}.`;
+      document.getElementById("board").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
   }
 
   // The homework card: what you studied in the Academy, with one tap to practise it.
@@ -472,8 +573,9 @@ export function createPuzzlesView(ui) {
   }
 
   return {
-    setPuzzles(list) {
-      puzzles = list;
+    async init() {
+      counts = await themeCounts();
+      await ensureAround(state().rating, 400);
       buildChips();
       updateStats();
       if (!current) startPuzzle();

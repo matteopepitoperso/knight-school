@@ -422,6 +422,10 @@ export function createProfileView(ui) {
     $("remindToggle").checked = state.profile.remind !== false;
     $("sfxToggle").checked = state.profile.sfx !== false;
     $("musicToggle").checked = state.profile.music !== false;
+    $("hapticsToggle").checked = state.profile.haptics !== false;
+    for (const button of document.querySelectorAll("#goalSeg [data-goal]")) {
+      button.setAttribute("aria-checked", String(Number(button.dataset.goal) === (state.profile.dailyGoal || 50)));
+    }
 
     ui.historyList.innerHTML = "";
     if (!state.history.length) {
