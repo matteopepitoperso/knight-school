@@ -148,7 +148,7 @@
 
     <section class="card flush">
       <h3 class="label">Train a theme</h3>
-      <div id="themes" class="chips" role="group" aria-label="Puzzle theme filter"></div>
+      <div id="themes" role="group" aria-label="Puzzle theme filter"></div>
     </section>
 
     <section class="card">
@@ -444,6 +444,19 @@
     <p class="muted small center">Delete removes your progress, streak and ratings from this device and iCloud. It cannot be undone.</p>
   </section>
 </main>
+
+<!-- Pick what to practise: themes in groups. -->
+<div id="themeSheet" class="sheet hidden" role="dialog" aria-label="Choose a theme">
+  <div class="sheet-backdrop" id="themeBackdrop"></div>
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div class="who"><b>Train a theme</b><small class="muted">Pick what to practise</small></div>
+      <button id="themeClose" class="round" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div id="themeGroups"></div>
+  </div>
+</div>
 
 <!-- A lesson: full screen, one step at a time. -->
 <div id="lessonView" class="lesson hidden" role="dialog" aria-label="Lesson">
