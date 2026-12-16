@@ -10,34 +10,8 @@ export default {
       "goal": "Claim the centre with a pawn",
       "steps": [
         {
-          "type": "learn",
-          "title": "The four key squares",
-          "text": "The centre is d4, e4, d5 and e5. A piece there reaches almost every part of the board.",
-          "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-          "marks": {
-            "squares": [
-              {
-                "sq": "d4",
-                "color": "gold"
-              },
-              {
-                "sq": "e4",
-                "color": "gold"
-              },
-              {
-                "sq": "d5",
-                "color": "gold"
-              },
-              {
-                "sq": "e5",
-                "color": "gold"
-              }
-            ]
-          }
-        },
-        {
           "type": "squares",
-          "text": "Pawns in the centre give your pieces room.",
+          "text": "The centre is d4, e4, d5 and e5. A piece there reaches almost every part of the board, and pawns there give your pieces room. Tap all four squares.",
           "prompt": "Tap the four central squares.",
           "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
           "targets": [
@@ -61,7 +35,7 @@ export default {
           ],
           "check": "legal",
           "hint": "Move the pawn in front of the king two squares.",
-          "explain": "1.e4 grabs space in the centre and opens lines for the queen and the bishop."
+          "explain": "1.e4 takes space in the centre and opens lines for the queen and the king's bishop."
         },
         {
           "type": "squares",
@@ -99,20 +73,20 @@ export default {
           ],
           "check": "legal",
           "hint": "Match White's pawn in the centre.",
-          "explain": "1...e5 stakes Black's own claim. Now both sides fight for d4 and d5."
+          "explain": "1...e5 claims the same space for Black, so both sides now fight for d4 and d5."
         },
         {
           "type": "move",
           "text": "Against 1.d4, Black stakes a claim too. Put a pawn on d5.",
           "prompt": "Answer 1.d4 with a centre pawn.",
           "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+          "orientation": "b",
           "line": [
             "d7d5"
           ],
           "check": "legal",
           "hint": "Push the pawn in front of the queen two squares.",
-          "explain": "1...d5 takes the centre and blocks White's pawn.",
-          "orientation": "b"
+          "explain": "1...d5 takes a central square and blocks White's d-pawn from advancing."
         },
         {
           "type": "move",
@@ -126,10 +100,11 @@ export default {
           ],
           "check": "legal",
           "hint": "Push the d-pawn two squares. Black will take it, then you take back with the knight.",
-          "explain": "The d-pawn trades off Black's centre pawn and leaves your pieces active in the middle."
+          "explain": "After d4 exd4 Nxd4 you have traded your d-pawn for Black's e-pawn, and your knight sits in the middle with a free hand."
         },
         {
           "type": "choose",
+          "text": "Think about what a pawn on e4 or d4 actually does for the pieces behind it.",
           "prompt": "Why do centre pawns matter?",
           "options": [
             "They are worth more than other pawns",
@@ -148,7 +123,7 @@ export default {
       "steps": [
         {
           "type": "move",
-          "text": "Develop means getting your pieces off the first row. Knights go first.",
+          "text": "Develop means getting a piece off the back row. Knights go first: they have clear squares. Jump the king's knight out.",
           "prompt": "Develop the king's knight.",
           "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
           "line": [
@@ -183,7 +158,7 @@ export default {
             "g1"
           ],
           "rule": "moves:f3",
-          "explain": "From f3 the knight can capture on e5, hop to d4, g5 or h4, or go back. Notice how many squares it controls.",
+          "explain": "From f3 the knight can capture on e5, hop to d4, g5 or h4, or go back to g1. The closer to the middle, the more squares it controls.",
           "marks": {
             "squares": [
               {
@@ -195,7 +170,7 @@ export default {
         },
         {
           "type": "move",
-          "text": "Now a bishop. Put it on the diagonal that points at f7.",
+          "text": "Now a bishop. Put it on the diagonal that points at f7, Black's weakest square.",
           "prompt": "Develop the bishop to c4.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
           "line": [
@@ -231,6 +206,7 @@ export default {
         },
         {
           "type": "choose",
+          "text": "Knights have fixed good squares (f3 and c3). Bishops have to wait and see the pawns first.",
           "prompt": "Why do knights usually come out before bishops?",
           "options": [
             "Knights have clear squares; bishops need pawns to move",
@@ -238,11 +214,11 @@ export default {
             "Knights are worth more"
           ],
           "answer": 0,
-          "explain": "The knight's best squares (f3, c3) are known, while a bishop's best diagonal depends on the pawn structure. Knights first, then decide."
+          "explain": "The knight's best squares (f3, c3) are known early, while a bishop's best diagonal depends on the pawn structure. Knights first, then decide."
         },
         {
           "type": "move",
-          "text": "Put it all together: pawn, knight, bishop.",
+          "text": "Put it all together: a centre pawn, a knight, then a bishop.",
           "prompt": "Play the full plan.",
           "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
           "line": [
@@ -254,7 +230,7 @@ export default {
           ],
           "check": "legal",
           "hint": "e4, then Nf3, then Bc4.",
-          "explain": "A pawn to the centre, then a knight, then a bishop. That is the best way to start every game."
+          "explain": "A pawn to the centre, then a knight, then a bishop is a healthy start to almost any open game."
         }
       ]
     },
@@ -264,28 +240,8 @@ export default {
       "goal": "Get the king safe and the rook active",
       "steps": [
         {
-          "type": "learn",
-          "title": "Safety and rooks",
-          "text": "Castling tucks the king behind pawns and brings a rook to the centre. Do it by move 10.",
-          "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
-          "marks": {
-            "arrows": [
-              {
-                "from": "e1",
-                "to": "g1",
-                "color": "gold"
-              },
-              {
-                "from": "h1",
-                "to": "f1",
-                "color": "green"
-              }
-            ]
-          }
-        },
-        {
           "type": "move",
-          "text": "The kingside is clear: bishop and knight are out. Castle.",
+          "text": "The bishop and knight are out, so the kingside is clear. Castle: it tucks the king behind its pawns and brings the rook into play. Aim to do it by about move 10.",
           "prompt": "Castle kingside.",
           "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
           "line": [
@@ -311,17 +267,17 @@ export default {
           "text": "Black is ready too. Do not leave the king in the centre.",
           "prompt": "Castle kingside.",
           "fen": "r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1 b kq - 1 6",
+          "orientation": "b",
           "line": [
             "e8g8"
           ],
           "check": "legal",
           "hint": "Move the king two squares toward the h8 rook.",
-          "explain": "Black's king reaches g8 and the rook f8, away from the centre.",
-          "orientation": "b"
+          "explain": "Black's king reaches g8 and the rook f8, away from the centre."
         },
         {
           "type": "move",
-          "text": "Castling queenside is possible when b, c, d are clear. The king goes to c1.",
+          "text": "Queenside castling needs b, c and d to be empty. The king goes to c1.",
           "prompt": "Castle queenside.",
           "fen": "rnbqk2r/ppp1bppp/4pn2/3p4/3P1B2/2N5/PPPQPPPP/R3KBNR w KQkq - 2 5",
           "line": [
@@ -333,6 +289,7 @@ export default {
         },
         {
           "type": "choose",
+          "text": "Think about what has to be true on the board before castling is allowed.",
           "prompt": "What stops you from castling?",
           "options": [
             "The rook is on its home square",
@@ -340,7 +297,7 @@ export default {
             "You moved a pawn on move one"
           ],
           "answer": 1,
-          "explain": "Once the king (or that rook) has moved, you can no longer castle with it. Also you cannot castle out of, through or into check."
+          "explain": "Once the king (or that rook) has moved, you can no longer castle with it. You also cannot castle out of, through or into check."
         },
         {
           "type": "move",
@@ -367,7 +324,7 @@ export default {
       "steps": [
         {
           "type": "move",
-          "text": "White's queen came out on move two. Develop with tempo: attack pieces, not pawns.",
+          "text": "White's queen came out on move two and attacks e5. Defend with a developing move, then g6 will chase the queen away.",
           "prompt": "Develop the knight that defends e5.",
           "fen": "rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2",
           "line": [
@@ -389,11 +346,11 @@ export default {
           ],
           "check": "legal",
           "hint": "The knight from g8 blocks the f-file and develops.",
-          "explain": "Nf6 develops with a block: the queen can no longer reach f7."
+          "explain": "Nf6 develops and blocks the f-file, so the queen on f3 can no longer reach f7."
         },
         {
           "type": "move",
-          "text": "Black's queen went to h4 on move two. Is it safe there?",
+          "text": "Black's queen went to h4 on move two. Look at what your pieces attack.",
           "prompt": "Punish the early queen.",
           "fen": "rnb1kbnr/pppp1ppp/8/4p3/4P2q/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
           "line": [
@@ -405,7 +362,7 @@ export default {
         },
         {
           "type": "move",
-          "text": "Black's queen came out early. Attack it with a developing move.",
+          "text": "Black's queen came out early to d5. Attack it with a developing move.",
           "prompt": "Develop and attack the queen.",
           "fen": "rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3",
           "line": [
@@ -419,6 +376,7 @@ export default {
         },
         {
           "type": "choose",
+          "text": "Count who gains time when a queen is chased by small pieces.",
           "prompt": "Why is bringing the queen out early a problem?",
           "options": [
             "The queen cannot capture on move two",
@@ -426,11 +384,11 @@ export default {
             "It is against the rules"
           ],
           "answer": 1,
-          "explain": "Smaller pieces can attack the queen, so she loses time while the other side develops for free."
+          "explain": "Smaller pieces can attack the queen, so she loses time running while the other side develops for free."
         },
         {
           "type": "move",
-          "text": "Develop the queen's bishop and knight first, then think about the queen.",
+          "text": "Build a solid base and keep the queen at home for now: c3 and d3 support the centre.",
           "prompt": "Play a developing plan.",
           "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
           "line": [
@@ -465,7 +423,7 @@ export default {
         },
         {
           "type": "squares",
-          "text": "Rooks work best when they see each other. Tap the empty squares between the rooks.",
+          "text": "Rooks work best when they see each other. Tap the empty squares between the two white rooks.",
           "prompt": "Tap the squares between the rooks.",
           "fen": "r4rk1/ppp2ppp/8/8/8/8/PPP2PPP/R4RK1 w - - 0 1",
           "targets": [
@@ -493,6 +451,7 @@ export default {
           "text": "White moved first, so White has the first chance. Black must develop with purpose.",
           "prompt": "Develop the bishop, aiming at f2.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+          "orientation": "b",
           "line": [
             "f8c5",
             "c2c3",
@@ -500,11 +459,11 @@ export default {
           ],
           "check": "legal",
           "hint": "Mirror White: the bishop from f8 goes to c5.",
-          "explain": "Bc5 matches White's development and eyes f2. Equal development is Black's first goal.",
-          "orientation": "b"
+          "explain": "Bc5 matches White's development and eyes f2. Equal development is Black's first goal."
         },
         {
           "type": "choose",
+          "text": "Think about who has the first chance to act when the game starts.",
           "prompt": "What does White's extra move give?",
           "options": [
             "A guaranteed win",

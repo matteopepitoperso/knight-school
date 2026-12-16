@@ -11,7 +11,7 @@ export default {
       "steps": [
         {
           "type": "move",
-          "text": "Start with the flank pawn. It controls d5 from the side.",
+          "text": "Start with the flank pawn. From c4 it controls d5 without committing the centre pawns.",
           "prompt": "Play the English: 1.c4.",
           "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
           "line": [
@@ -39,7 +39,7 @@ export default {
         },
         {
           "type": "move",
-          "text": "Black's e5 makes it a 'Sicilian with colours reversed'. Play g3 and fianchetto.",
+          "text": "Black's ...e5 makes this look like a Sicilian with the colours reversed. Play g3 and fianchetto the bishop.",
           "prompt": "Play g3 and prepare Bg2.",
           "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2P5/2N2N2/PP1PPPPP/R1BQKB1R w KQkq - 4 4",
           "line": [
@@ -49,13 +49,14 @@ export default {
           ],
           "check": "legal",
           "hint": "A pawn move opens the bishop.",
-          "explain": "g3 and Bg2 aim at the centre and the queenside."
+          "explain": "g3 and Bg2 aim the bishop at the centre and the queenside."
         },
         {
           "type": "move",
-          "text": "Black can take: ...Nxd5. White develops the bishop.",
+          "text": "Black takes on d5 with the knight. Now White develops the bishop.",
           "prompt": "Recapture on d5.",
           "fen": "r1bqkb1r/ppp2ppp/2n2n2/3Pp3/8/2N2NP1/PP1PPP1P/R1BQKB1R b KQkq - 0 5",
+          "orientation": "b",
           "line": [
             "f6d5",
             "f1g2",
@@ -63,14 +64,14 @@ export default {
           ],
           "check": "legal",
           "hint": "Take with the knight.",
-          "explain": "...Nxd5 and then ...Nb6 keeps the pieces active.",
-          "orientation": "b"
+          "explain": "...Nxd5 and then ...Nb6 keeps the pieces active."
         },
         {
           "type": "move",
           "text": "Black can answer 1.c4 with a mirror: ...c5.",
           "prompt": "Play the Symmetrical English.",
           "fen": "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq - 0 1",
+          "orientation": "b",
           "line": [
             "c7c5",
             "g1f3",
@@ -78,14 +79,14 @@ export default {
           ],
           "check": "legal",
           "hint": "Copy White's pawn.",
-          "explain": "A quiet, balanced game. Both sides develop knights first.",
-          "orientation": "b"
+          "explain": "A quiet, balanced game. Both sides develop knights first."
         },
         {
           "type": "move",
           "text": "Or fight for the centre with ...e5.",
           "prompt": "Answer 1.c4 with ...e5.",
           "fen": "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq - 0 1",
+          "orientation": "b",
           "line": [
             "e7e5",
             "b1c3",
@@ -93,20 +94,20 @@ export default {
           ],
           "check": "legal",
           "hint": "A centre pawn move.",
-          "explain": "...e5 claims the centre. White's c4 pawn has little to attack.",
-          "orientation": "b"
+          "explain": "...e5 claims the centre. White's c4 pawn has no central pawn to attack, so White develops and plays g3."
         },
         {
           "type": "choose",
+          "text": "Compare with 1.e4 c5: who has the same pawn structure, and who has the extra move?",
           "prompt": "After 1.c4 e5, what is White playing?",
+          "fen": "rnbqkbnr/pppp1ppp/8/4p3/2P5/8/PP1PPPPP/RNBQKBNR w KQkq - 0 2",
           "options": [
             "A Sicilian with colours reversed",
             "A French Defence",
             "A Dutch Defence"
           ],
           "answer": 0,
-          "explain": "White's c-pawn on c4 mirrors Black's c-pawn on c5 against 1.e4, and White has an extra move.",
-          "fen": "rnbqkbnr/pppp1ppp/8/4p3/2P5/8/PP1PPPPP/RNBQKBNR w KQkq - 0 2"
+          "explain": "White's c-pawn on c4 mirrors Black's c-pawn on c5 against 1.e4, and White has an extra move."
         }
       ]
     },
@@ -133,9 +134,10 @@ export default {
         },
         {
           "type": "move",
-          "text": "Black continues to develop sensibly.",
+          "text": "Black continues to develop sensibly: knight, then bishop, ready to castle.",
           "prompt": "Develop the knight and the bishop.",
           "fen": "rnbqkbnr/ppp2ppp/4p3/3p4/2P5/5NP1/PP1PPP1P/RNBQKB1R b KQkq - 0 3",
+          "orientation": "b",
           "line": [
             "g8f6",
             "f1g2",
@@ -143,12 +145,11 @@ export default {
           ],
           "check": "legal",
           "hint": "Knight first.",
-          "explain": "...Nf6 and ...Be7 get ready to castle.",
-          "orientation": "b"
+          "explain": "...Nf6 and ...Be7 get ready to castle."
         },
         {
           "type": "move",
-          "text": "White also fianchettos and castles.",
+          "text": "White also fianchettos and castles. Castle first, then b3 prepares a second bishop.",
           "prompt": "Castle and play b3.",
           "fen": "rnbqk2r/ppp1bppp/4pn2/3p4/2P5/5NP1/PP1PPPBP/RNBQK2R w KQkq - 3 5",
           "line": [
@@ -193,6 +194,7 @@ export default {
           "text": "As Black, set up with ...g6 and ...Bg7.",
           "prompt": "Answer 1.Nf3 with ...Nf6.",
           "fen": "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1",
+          "orientation": "b",
           "line": [
             "g8f6",
             "g2g3",
@@ -200,11 +202,11 @@ export default {
           ],
           "check": "legal",
           "hint": "The knight copies White.",
-          "explain": "A solid symmetric setup.",
-          "orientation": "b"
+          "explain": "A solid symmetric setup."
         },
         {
           "type": "choose",
+          "text": "Think about what the knight and the c-pawn control from a distance.",
           "prompt": "What is the Reti idea?",
           "options": [
             "Control the centre with pieces, not pawns at once",
@@ -223,7 +225,7 @@ export default {
       "steps": [
         {
           "type": "move",
-          "text": "A system: Nf3, g3, Bg2, castle, d3, Nbd2, e4. Start with the first three.",
+          "text": "A system: Nf3, g3, Bg2, castle, d3, Nbd2, e4. Start with the first three moves.",
           "prompt": "Play Nf3, g3 and Bg2.",
           "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
           "line": [
@@ -255,7 +257,7 @@ export default {
         },
         {
           "type": "move",
-          "text": "The plan e4: break in the centre.",
+          "text": "The plan is the e4 break in the centre. Push it, and the rook comes to e1.",
           "prompt": "Push e4.",
           "fen": "rnbq1rk1/pp2bppp/4pn2/2pp4/8/3P1NP1/PPPNPPBP/R1BQ1RK1 w - - 0 7",
           "line": [
@@ -282,7 +284,7 @@ export default {
         },
         {
           "type": "move",
-          "text": "The same setup works against 1.e4 e6.",
+          "text": "The same setup works against 1.e4 e6: play d3, then Nd2.",
           "prompt": "Play d3 and Nd2.",
           "fen": "rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
           "line": [
@@ -296,7 +298,7 @@ export default {
         },
         {
           "type": "move",
-          "text": "Continue with Ngf3 and g3.",
+          "text": "Continue with the king's knight and g3: same setup, castle next.",
           "prompt": "Develop the king's knight.",
           "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/4P3/3P4/PPPN1PPP/R1BQKBNR w KQkq - 2 4",
           "line": [
@@ -310,6 +312,7 @@ export default {
         },
         {
           "type": "choose",
+          "text": "Think about how many different Black replies you must learn.",
           "prompt": "Why is the King's Indian Attack easy to learn?",
           "options": [
             "The same setup works against many replies",
@@ -331,6 +334,7 @@ export default {
           "text": "The Dutch: ...f5 controls e4 and fights for the centre.",
           "prompt": "Answer 1.d4 with ...f5.",
           "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+          "orientation": "b",
           "line": [
             "f7f5",
             "g2g3",
@@ -338,12 +342,11 @@ export default {
           ],
           "check": "legal",
           "hint": "A pawn move attacks e4.",
-          "explain": "...f5 controls e4. It is a bold, ambitious defence.",
-          "orientation": "b"
+          "explain": "...f5 controls e4. It is a bold, ambitious defence."
         },
         {
           "type": "squares",
-          "text": "The f5 pawn controls key squares. Which?",
+          "text": "The f5 pawn controls key squares. Which ones?",
           "prompt": "Tap the squares the f5 pawn attacks.",
           "fen": "rnbqkbnr/ppppp1pp/8/5p2/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
           "targets": [
@@ -355,9 +358,10 @@ export default {
         },
         {
           "type": "move",
-          "text": "Black plays the Stonewall: ...e6 and ...d5.",
+          "text": "Black can build the Stonewall with ...e6 and ...d5.",
           "prompt": "Play ...e6 and ...d5.",
           "fen": "rnbqkb1r/ppppp1pp/5n2/5p2/3P4/6P1/PPP1PPBP/RNBQK1NR b KQkq - 2 3",
+          "orientation": "b",
           "line": [
             "e7e6",
             "g1f3",
@@ -365,12 +369,11 @@ export default {
           ],
           "check": "legal",
           "hint": "A pawn move supports the structure.",
-          "explain": "A solid wall of pawns: c6, d5, e6, f5.",
-          "orientation": "b"
+          "explain": "A solid wall of pawns: c6, d5, e6, f5."
         },
         {
           "type": "move",
-          "text": "White completes development.",
+          "text": "White completes development: castle, then c4.",
           "prompt": "Castle and play c4.",
           "fen": "rnbqkb1r/ppp3pp/4pn2/3p1p2/3P4/5NP1/PPP1PPBP/RNBQK2R w KQkq - 0 5",
           "line": [
@@ -380,13 +383,14 @@ export default {
           ],
           "check": "legal",
           "hint": "Castle kingside.",
-          "explain": "White gets a pleasant position. Black's e6 pawn needs care."
+          "explain": "White gets a pleasant position. Black's light-squared bishop on c8 is hemmed in by the pawns."
         },
         {
           "type": "move",
-          "text": "The Leningrad: ...g6 and ...Bg7 instead.",
+          "text": "The Leningrad: ...g6 and ...Bg7 instead of the Stonewall.",
           "prompt": "Fianchetto with ...g6.",
           "fen": "rnbqkb1r/ppppp1pp/5n2/5p2/3P4/6P1/PPP1PPBP/RNBQK1NR b KQkq - 2 3",
+          "orientation": "b",
           "line": [
             "g7g6",
             "g1f3",
@@ -394,12 +398,11 @@ export default {
           ],
           "check": "legal",
           "hint": "A pawn move opens the bishop.",
-          "explain": "Black's bishop aims at the long diagonal.",
-          "orientation": "b"
+          "explain": "Black's bishop aims at the long diagonal."
         },
         {
           "type": "move",
-          "text": "As White against the Dutch, play g3 and Bg2.",
+          "text": "As White against the Dutch, play g3 and Bg2 and aim at the long diagonal.",
           "prompt": "Fianchetto against the Dutch.",
           "fen": "rnbqkbnr/ppppp1pp/8/5p2/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
           "line": [
@@ -409,10 +412,11 @@ export default {
           ],
           "check": "legal",
           "hint": "A pawn move opens g2.",
-          "explain": "The bishop will attack the b7 pawn."
+          "explain": "The bishop on g2 aims along the long diagonal toward Black's queenside."
         },
         {
           "type": "choose",
+          "text": "Look at the king after ...f5: which diagonal opens?",
           "prompt": "What is the Dutch's downside?",
           "options": [
             "It weakens the king: the e8-h5 diagonal",
@@ -451,6 +455,7 @@ export default {
           "text": "As Black against 1.e4, choose any good defence.",
           "prompt": "Reply to 1.e4.",
           "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+          "orientation": "b",
           "line": [
             "e7e5"
           ],
@@ -461,14 +466,14 @@ export default {
           ],
           "check": "legal",
           "hint": "Pick a centre pawn.",
-          "explain": "e5, c5, e6 and c6 are all sound.",
-          "orientation": "b"
+          "explain": "e5, c5, e6 and c6 are all sound."
         },
         {
           "type": "move",
           "text": "As Black against 1.d4, choose any good reply.",
           "prompt": "Reply to 1.d4.",
           "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+          "orientation": "b",
           "line": [
             "d7d5"
           ],
@@ -478,14 +483,14 @@ export default {
           ],
           "check": "legal",
           "hint": "Pick a centre pawn or a knight.",
-          "explain": "d5, Nf6 and f5 are all fine.",
-          "orientation": "b"
+          "explain": "d5, Nf6 and f5 are all fine."
         },
         {
           "type": "move",
           "text": "As Black against 1.c4, choose any good reply.",
           "prompt": "Reply to 1.c4.",
           "fen": "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq - 0 1",
+          "orientation": "b",
           "line": [
             "e7e5"
           ],
@@ -496,12 +501,11 @@ export default {
           ],
           "check": "legal",
           "hint": "Pick a centre pawn.",
-          "explain": "e5, c5, e6 and Nf6 are all sound.",
-          "orientation": "b"
+          "explain": "e5, c5, e6 and Nf6 are all sound."
         },
         {
           "type": "move",
-          "text": "Check your system as White: the Reti.",
+          "text": "Check your system as White: the Reti. Play 1.Nf3 and 2.g3.",
           "prompt": "Play 1.Nf3 and 2.g3.",
           "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
           "line": [
@@ -511,10 +515,11 @@ export default {
           ],
           "check": "legal",
           "hint": "Knight first.",
-          "explain": "Same setup as the King's Indian Attack."
+          "explain": "This is the same setup as the King's Indian Attack."
         },
         {
           "type": "choose",
+          "text": "Think about which repertoire you would still remember in a month.",
           "prompt": "How to build a repertoire?",
           "options": [
             "Memorise 20 moves of every opening",
@@ -526,9 +531,10 @@ export default {
         },
         {
           "type": "move",
-          "text": "A system as Black against 1.Nf3: ...d5 and ...Nf6.",
+          "text": "A simple system as Black against 1.Nf3: ...d5 and ...Nf6.",
           "prompt": "Reply to 1.Nf3.",
           "fen": "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1",
+          "orientation": "b",
           "line": [
             "d7d5",
             "g2g3",
@@ -536,8 +542,7 @@ export default {
           ],
           "check": "legal",
           "hint": "A centre pawn.",
-          "explain": "Solid and simple.",
-          "orientation": "b"
+          "explain": "A centre pawn and a knight: solid and simple."
         }
       ]
     }
