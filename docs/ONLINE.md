@@ -1,0 +1,56 @@
+# Correspondence chess (online play)
+
+Status: server written and tested (`server/`). Not deployed. Client, push registration in the shell, privacy and
+review notes are next. Design reference for the whole family of apps: `appstore/ONLINE-PLAY.md` in the
+appstore-template repo.
+
+Decisions (owner, 2026-12-18): friends by username, share code and open seeks all at the start; 1, 3 or 7 days per
+move (default 3); Apple sign-in plus email and password; the existing game rating is used (the app has only a puzzle
+rating and a game rating); host `knightschool.matteomajnoni.com` on the existing VPS.
+
+## Server
+
+Node 20+, Express 5, `ws`, `better-sqlite3`, `chess.js`, `@parse/node-apn`. Port 3079, pm2 `knightschool-server`,
+folder `/opt/knightschool-server`. Run locally: `cd server && npm install && npm start`. Tests: `npm run test:server`
+(12 API tests, about 2 s). Deploy (needs the owner's go): `./server/deploy/deploy.sh`.
+
+All routes are under `/v1`, JSON, `Authorization: Bearer <token>` except `/health` and `/auth/*`. Errors are
+`{ "error": "<message for the player>" }`. CORS is open (the page runs from `app://local`).
+
+| Route | Body | Notes |
+|-------|------|-------|
+| `POST /auth/register` | `{email, password (8+), username?, rating?}` | `Session = {token, user}` |
+| `POST /auth/login` | `{email, password}` | 30 attempts per minute per address |
+| `POST /auth/apple` | `{identityToken, rating?}` | audience `com.matteomajnoni.knightschool` |
+| `GET /me`, `PUT /me/username`, `PUT /me/rating` | `{username}` / `{rating}` | rating is the app's game rating, clamped 100..3000 |
+| `DELETE /me` | | resigns games, aborts early ones, cancels invitations |
+| `GET /users/search?q=` | | prefix, 2+ chars |
+| `POST /devices` | `{token, env: sandbox\|production}` | APNs token |
+| `GET /games` | | my active games plus ones finished in the last 3 days |
+| `GET /games/:id` | | |
+| `POST /games` | `{opponent?, open?, color: white\|black\|random, days: 1\|3\|7, rating?}` | opponent = friend challenge; `open` = listed seek; neither = share code (returned as `code`) |
+| `POST /games/:id/accept`, `/decline` | `{rating?}` | friend invite, or any open seek (accept only) |
+| `GET /seeks` | | open seeks of other players, newest first |
+| `GET /invites/:code`, `POST /invites/:code/accept` | | share code preview and accept |
+| `POST /games/:id/move` | `{from, to, promotion?, ply}` | `ply` must equal the number of moves so far, else 409 |
+| `POST /games/:id/resign`, `/abort` | | abort only before both have moved (or an unanswered invite) |
+| `POST /games/:id/draw` | `{action: offer\|accept\|decline}` | crossing offers agree; a move declines an offer |
+
+Game DTO: `id, status (invited|playing|finished|declined|cancelled), mySide (w|b|null), opponent {id, username,
+rating (snapshot), wins, losses, draws}, createdByMe, open, code, creatorColor, days, moves (SAN, space separated, the
+same format as the app's saved games), ply, fen, turn, yourTurn, result (1-0|0-1|1/2-1/2), reason, drawOffer
+(me|them|null), deadline, myRating, createdAt, updatedAt`.
+
+WebSocket: `GET /v1/ws?token=<token>` sends `{type: 'hello'}`, then `{type: 'game', game}` on every change to a game
+you are in. Pings every 30 s. Push (APNs) goes to the player whose turn it is, always, with `{gameId, badge}`.
+
+Rules enforced: legal moves, turn, checkmate, stalemate, insufficient material, threefold repetition and the
+fifty-move rule end the game automatically. Time: a move resets the clock; one warning push in the last 24 hours;
+after the deadline the player to move loses, unless fewer than two moves were played (then the game is cancelled).
+Invitations expire after 7 days. Limits: 40 active games, 5 waiting invitations per player.
+
+## Not decided or not built
+
+- Blocking and reporting players (needed if chat or free-text profiles are ever added; usernames only for now).
+- Live games with server clocks. Server-side bot opponent.
+- Universal links for share codes (for now: a code the friend types, later a `knightschool://join/<code>` link).

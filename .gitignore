@@ -25,3 +25,4 @@ AuthKey_*.p8
 
 # The web app copied into the iOS app at build time (scripts/sync-web.sh)
 App/Web/
+server/data/
