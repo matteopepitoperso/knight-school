@@ -1,0 +1,21 @@
+{
+  "name": "knight-school-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Knight School correspondence chess server",
+  "main": "src/index.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@parse/node-apn": "^8.0.0",
+    "bcryptjs": "^3.0.2",
+    "better-sqlite3": "^12.8.0",
+    "chess.js": "^1.4.0",
+    "express": "^5.2.1",
+    "jose": "^6.2.2",
+    "ws": "^8.18.3"
+  }
+}

@@ -63,6 +63,7 @@ status. Statuses: `todo`, `doing`, `done` (put the PR number), `declined` (owner
 | W2 | Review of lessons scored 1 or 2 stars | Wish | Yes | done (batch B) |
 | W3 | Rate-the-app prompt | Wish | Yes | done in code (batch B), only a phone shows the sheet |
 | W4 | Tools (analysis board, PGN archive, timed puzzles) | Wish | Later | parked |
+| W5 | Correspondence chess (play friends online) | Wish | Yes, all at start: friends by username, share code, open seeks; 1/3/7 days per move (default 3); Apple + email sign-in; uses the existing game rating; subdomain knightschool.matteomajnoni.com | doing: server done and tested (PR), client, push, privacy and review next. See docs/ONLINE.md |
 
 ## Details and planned solutions
 
@@ -254,6 +255,9 @@ share cards, an opening trainer with spaced repetition, an in-app feedback link,
 
 ## Change log
 
+- 2026-12-18: W5 correspondence chess started. Server written (server/, copied from the STRATTEO and Invasion servers,
+  chess.js as referee), 12 API tests green. Not deployed: DNS record, SSH deploy and the Push capability need the
+  owner's go. Learnings and the online-play reference also went into the appstore-template repo (PR 8).
 - 2026-12-16: regression suite (sixteenth round). `tests/` holds the headless robots and `npm test` / `npm run test:full` run them (see `tests/README.md`). Done.
 - 2026-12-16 (batch E, owner answers to the next-steps list): every game is kept for good on the device (only the puzzle
   log is capped at 60) and sync sends the newest 200 games; the Profile history lists 20 at a time with "Show more".

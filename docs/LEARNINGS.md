@@ -433,6 +433,26 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **A step done by hand twice becomes a script.** Build 14 to 17 were swapped by hand (cancel, attach, upload, submit);
   the commands are now `tools/asc_wait.mjs`, `tools/asc_swap.mjs` and `scripts/submit.sh`.
 
+## Correspondence chess server (nineteenth round)
+
+- **Read the earlier apps first.** STRATTEO and Invasion already solved accounts, games, WebSocket, push and deploy.
+  The chess server is that design with chess.js as referee: same library in the app and on the server, so no rules
+  port, no test vectors, no fog of war.
+- **Three ways in, one table.** A friend challenge (named opponent), an open seek (listed for everyone) and a share
+  code are all one `games` row with status `invited`; accepting fixes the seats. Colours are decided at accept time
+  (random with `crypto.randomInt`), ratings are snapshotted per seat at the start.
+- **The server never changes ratings.** Decision: use the app's single game rating. Each client applies its own
+  change with the opponent's snapshot, so the app keeps only a puzzle rating and a game rating.
+- **Push badge from unsaved state.** The badge (games waiting for you) was computed from the database before the
+  move was saved and came out one short. `turnsFor(uid, current)` takes the in-memory game. Test it.
+- **A failing WebSocket test hangs `node --test`** (the open socket keeps the process alive). Close sockets in `finally`.
+- **Clock rules:** a move resets the deadline (days per move: 1, 3 or 7); one warning push in the last 24 hours;
+  a timeout loses only after both sides have moved (otherwise the game is cancelled, no rating change);
+  unanswered invitations expire after 7 days.
+- **Test the pure flow with a bot, the infrastructure by smoke test:** the API tests use an in-memory database, a
+  fake push collector, an injectable clock and a fake Apple verifier. The deploy script ends with a body check on
+  `/v1/health`.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.
