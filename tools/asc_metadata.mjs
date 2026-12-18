@@ -32,16 +32,26 @@ const version = process.argv[2] || '1.0';
 const ver = await versionFor(version);
 
 const infos = (await api('GET', `/v1/apps/${APP_ID}/appInfos`)).data;
-const info = infos.find((i) => !['READY_FOR_DISTRIBUTION', 'REPLACED_WITH_NEW_INFO'].includes(i.attributes.appStoreState)) || infos[0];
-const infoLocs = (await api('GET', `/v1/appInfos/${info.id}/appInfoLocalizations`)).data;
+// Name, subtitle and privacy URL belong to the app info, which is locked while a released version exists and nothing
+// new is being prepared. They are then left alone (they are only changed together with a new app info).
+const info = infos.find((i) => !['READY_FOR_DISTRIBUTION', 'REPLACED_WITH_NEW_INFO'].includes(i.attributes.appStoreState)) || null;
+if (!info) log('app info is locked (a version is live): leaving name, subtitle and privacy URL as they are');
+const infoLocs = info ? (await api('GET', `/v1/appInfos/${info.id}/appInfoLocalizations`)).data : [];
 
 for (const [locale, m] of Object.entries(meta)) {
   if (locale.startsWith('_')) continue;
   const infoAttrs = { name: m.name, subtitle: m.subtitle, privacyPolicyUrl: m.privacyPolicyUrl };
   const il = infoLocs.find((l) => l.attributes.locale === locale);
-  if (il) await api('PATCH', `/v1/appInfoLocalizations/${il.id}`, { data: { type: 'appInfoLocalizations', id: il.id, attributes: infoAttrs } });
-  else await api('POST', '/v1/appInfoLocalizations', { data: { type: 'appInfoLocalizations', attributes: { locale, ...infoAttrs },
-    relationships: { appInfo: { data: { type: 'appInfos', id: info.id } } } } });
+  // Name, subtitle and privacy URL can be locked even on a fresh app info; they are unchanged then, so carry on.
+  try {
+    if (!info) { /* locked, see above */ }
+    else if (il) await api('PATCH', `/v1/appInfoLocalizations/${il.id}`, { data: { type: 'appInfoLocalizations', id: il.id, attributes: infoAttrs } });
+    else await api('POST', '/v1/appInfoLocalizations', { data: { type: 'appInfoLocalizations', attributes: { locale, ...infoAttrs },
+      relationships: { appInfo: { data: { type: 'appInfos', id: info.id } } } } });
+  } catch (e) {
+    if (!String(e.message).includes('can not be modified')) throw e;
+    log(`${locale}: name, subtitle and privacy URL are locked, left as they are`);
+  }
 
   const verAttrs = { description: m.description, keywords: m.keywords, promotionalText: m.promotionalText,
     supportUrl: m.supportUrl, marketingUrl: m.marketingUrl };

@@ -255,6 +255,9 @@ share cards, an opening trainer with spaced repetition, an in-app feedback link,
 
 ## Change log
 
+- 2026-12-18 (night): version 1.1 (online play, build 18) SUBMITTED to App Review on the owner's explicit go
+  ("push to review now"), WAITING_FOR_REVIEW, release after approval. 1.0 stays Ready for Sale. Phone test passed
+  (Apple sign-in, game against KnightBot, push notification received).
 - 2026-12-18 (evening): Knight School 1.0 is LIVE on the App Store (Ready for Sale). W5 online play ships as 1.1: server
   and KnightBot live at knightschool.matteomajnoni.com, production smoke test passed, DNS record added, privacy page
   live, build 18 (1.1) on TestFlight. Open: phone checks (push, Apple sign-in, online game), App Privacy answers,

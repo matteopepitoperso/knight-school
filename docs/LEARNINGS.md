@@ -492,6 +492,12 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   linked, tracking, Publish). Select checkboxes by reference (`find` then `click` with `ref`), use fixed coordinates only
   for the repeated Next and Publish buttons, and verify by reloading the page and reading its text.
 
+- **Submitting 1.1 (2026-12-18): three snags.** (1) `asc_metadata.mjs` tried to edit name, subtitle and privacy URL,
+  which Apple locks once a version is live (409 "can not be modified"); it now leaves them alone when locked. (2) The
+  review notes limit is 4,000 characters including the demo credentials: keep the template near 3,300. (3) A new version
+  needs its own screenshots, build and notes: `scripts/submit.sh 18 1.1` does all of it and ended in WAITING_FOR_REVIEW.
+  `releaseType` is AFTER_APPROVAL, so 1.1 goes live by itself once approved.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.
