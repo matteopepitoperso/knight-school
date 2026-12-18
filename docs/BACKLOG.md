@@ -59,7 +59,7 @@ status. Statuses: `todo`, `doing`, `done` (put the PR number), `declined` (owner
 | A27 | iPhone only, tab bar stretches on iPad | Low | OK, later | parked |
 | A28 | Evaluation bar costs battery | Low | My call, compromise | done (batch B), Low Power Mode needs a phone check |
 | A29 | Rematch is thin | Low | OK | done (batch B) |
-| A30 | Lesson audit fixes (2026-12-18): c6 blunders, Greek gift text, validator and prompts | High | Owner said fix | doing (PR open on fix/academy-audit) |
+| A30 | Lesson audit fixes (2026-12-18): c6 blunders, Greek gift text, validator and prompts | High | Owner said fix | done (PR #39, not merged yet) |
 | W1 | Daily puzzle | Wish | Wanted ("we do not have one?") | done (batch B) |
 | W2 | Review of lessons scored 1 or 2 stars | Wish | Yes | done (batch B) |
 | W3 | Rate-the-app prompt | Wish | Yes | done in code (batch B), only a phone shows the sheet |
