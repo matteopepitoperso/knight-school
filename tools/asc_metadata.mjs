@@ -7,7 +7,7 @@ import { readFileSync } from 'fs';
 import { api, APP_ID, log, versionFor } from './asc_lib.mjs';
 
 const meta = JSON.parse(readFileSync(new URL('../appstore/metadata.json', import.meta.url)));
-const LIMITS = { name: 30, subtitle: 30, keywords: 100, promotionalText: 170, description: 4000 };
+const LIMITS = { name: 30, subtitle: 30, keywords: 100, promotionalText: 170, description: 4000, whatsNew: 4000 };
 
 let ok = true;
 for (const [locale, m] of Object.entries(meta)) {
@@ -45,6 +45,8 @@ for (const [locale, m] of Object.entries(meta)) {
 
   const verAttrs = { description: m.description, keywords: m.keywords, promotionalText: m.promotionalText,
     supportUrl: m.supportUrl, marketingUrl: m.marketingUrl };
+  // "What's New" exists only on versions after the first release.
+  if (m.whatsNew && version !== '1.0') verAttrs.whatsNew = m.whatsNew;
   // Creating an appInfoLocalization auto-creates the version localization, so read them again first.
   const freshVerLocs = (await api('GET', `/v1/appStoreVersions/${ver.id}/appStoreVersionLocalizations`)).data;
   const vl = freshVerLocs.find((l) => l.attributes.locale === locale);

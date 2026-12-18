@@ -486,6 +486,12 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   different extension" (another extension was in the way). Reload the page, then set fields by reference with `form_input`
   and click by `ref`; the DNS record was added that way. Sign-in (Apple password and two-factor) must be done by the owner.
 
+- **Review credentials stay out of a public repo.** The notes are a template with `{{REVIEW_*}}` placeholders; the submit
+  script renders them from a local file outside the repo, and the demo account lives on the production server.
+- **App Privacy wizard in Chrome:** the page is a stack of dialogs (collect: yes; pick types; then per type purposes,
+  linked, tracking, Publish). Select checkboxes by reference (`find` then `click` with `ref`), use fixed coordinates only
+  for the repeated Next and Publish buttons, and verify by reloading the page and reading its text.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

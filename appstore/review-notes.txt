@@ -1,25 +1,26 @@
 1. SCREEN RECORDING
-A screen recording captured on an iPhone running the latest iOS is attached (about 1 minute, made on the previous build). This build adds a Learn tab (the Academy, see section 3), which the recording does not show; everything else shown is unchanged. The device was
-already signed in with Apple when recording started, so the sign-in itself is not shown; it is the first screen of the
-app ("Sign in with Apple" or "Continue without an account") and is visible again at the end of the recording. The
-recording shows: a puzzle, including a wrong move that is played out with the opponent's reply followed by a hint;
-the new-game sheet (colour, clock, hints) and a game against the adaptive coach with the evaluation bar; the league
-table; the Profile tab with the daily streak, rating chart and settings; and finally "Delete account and data", which
-returns the app to the first screen.
+This is an update (version 1.1) to the approved app. No new screen recording is attached: the recording attached to
+version 1.0 still shows everything that was already there (puzzles, games against bots, the league, the Learn tab,
+Profile and account deletion). The new feature in this update is optional online play against friends (section 3,
+"Online play"), which needs two players, so to make it easy to try we provide a demo account and a computer opponent
+called KnightBot that is always available. If you would like a recording of the online flow, please tell us and we
+will send one from a physical iPhone.
 
 2. PURPOSE AND AUDIENCE
 Knight School is a chess trainer for people who know the rules and want to improve. The user solves tactics puzzles
 taken from real games, plays full games against bots of different strength and an adaptive coach, and climbs a small
 league. After a game the app reviews it, grades each move and recommends better moves.
 The whole app, including the chess engines, the puzzles and every screen, is bundled in the app and runs on the
-device. It works with no connection, for example on a plane. Native features: Sign in with Apple, iCloud sync of
-progress across the user's devices, sound and haptics, and a daily local reminder notification.
+device. It works with no connection, for example on a plane. New in 1.1: optional correspondence chess against friends
+(one move at a time, 1, 3 or 7 days per move) through a small game server we run. Native features: Sign in with Apple,
+iCloud sync of progress across the user's devices, sound and haptics, a daily local reminder notification, and push
+notifications that tell a player it is their turn in an online game.
 Chess pieces are by Cburnett (CC BY-SA 3.0), puzzle positions come from the Lichess puzzle database (CC0), faces are
 DiceBear Lorelei (CC0) and the analysis engine is Stockfish (GPL-3.0). All are credited in the app. The app's source
 code is published under the GPL-3.0 (see NOTICE.md in the repository).
 
 3. HOW TO ACCESS THE MAIN FEATURES
-- No account or demo login is needed. The first screen offers "Sign in with Apple" or "Continue without an
+- No account or demo login is needed for the app itself. The first screen offers "Sign in with Apple" or "Continue without an
   account"; choosing the second opens the app straight into a puzzle. Progress stays on the device.
 - Learn tab (the first tab): the Academy, a free course of chapters, sections and lessons with explanations, short
   exercises and puzzles. The first time, the app asks for the starting level. Everything is open; there are no limits.
@@ -29,17 +30,28 @@ code is published under the GPL-3.0 (see NOTICE.md in the repository).
 - Profile tab: "Sign in with Apple" is optional and syncs progress through the user's own iCloud.
 - Account deletion: Profile tab, "Delete account and data". It removes the progress from the device and from iCloud
   and signs the user out.
+- Online play (new in 1.1, optional): Play tab, first card "Play a friend online". It asks you to sign in with Apple or
+  with an email and password, then to pick a public username. Demo account for review (email and password sign-in):
+  email {{REVIEW_EMAIL}}  password {{REVIEW_PASSWORD}}  (username {{REVIEW_USERNAME}}). After signing in, tap "New game",
+  choose "Friend", search for KnightBot and challenge it (KnightBot is a computer player, always labelled "(bot)", and it
+  accepts and replies within about half a minute). You can also create a share code, an open game, resign, offer a draw,
+  and use "Delete my online account" or Profile > "Delete account and data", which also deletes the server account.
+  Push notifications for online games are optional: allow them when asked to receive "your move" alerts.
 - In-app purchases: none. The app is free, with no ads and no paid content.
 
 4. EXTERNAL SERVICES
-- Apple: Sign in with Apple and iCloud key-value storage (private to the user). We run no account server and cannot
-  see this data.
-- None for playing: there is no network request needed to use the app. No advertising SDKs, no third-party analytics,
-  no AI services.
+- Apple: Sign in with Apple, iCloud key-value storage (private to the user) and Apple Push Notification service.
+- Our own game server (https://knightschool.matteomajnoni.com), used only for optional online play: it stores the
+  account (email or Apple relay address, username), the moves and results of online games, and a push device token. It is
+  not used for tracking or advertising and nothing is shared with third parties. Privacy policy:
+  https://matteomajnoni.com/knightschool/privacy . App Privacy answers in App Store Connect match it.
+- Not needed for anything else: playing puzzles, bots, lessons and the league needs no network request. No advertising
+  SDKs, no third-party analytics, no AI services.
 
 5. REGIONAL DIFFERENCES
 The app works the same in every region where it is available. Interface in English.
 
 6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
-Not applicable: no gambling, no real-money play, no health or finance features, no chat and no user-generated
-content. Third-party material is limited to the openly licensed sources credited above.
+Not applicable: no gambling, no real-money play, no health or finance features, no chat or messages between
+players. Online play shows only a username, a rating and the moves of a game, so there is no user-generated content
+beyond a chosen username. Third-party material is limited to the openly licensed sources credited above.
