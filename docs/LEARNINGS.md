@@ -478,6 +478,14 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **A deploy can be half done safely:** code, pm2 and the nginx site went up before the certificate step failed on the
   missing DNS record; the script is idempotent, so it is simply run again after DNS.
 
+- **Check the store state before planning a swap.** For three days the plan was "replace the build in review"; version
+  1.0 had already been approved and released, and the upload of build 18 failed with "Invalid Pre-Release Train: the train
+  version 1.0 is closed". After an approval the next build needs a higher `MARKETING_VERSION` (1.1). Run
+  `node tools/ship.mjs status` (or the versions API) before every release and read the state, do not assume it.
+- **Cloudflare dashboard automation:** typing into a field failed with "Cannot access a chrome-extension:// URL of
+  different extension" (another extension was in the way). Reload the page, then set fields by reference with `form_input`
+  and click by `ref`; the DNS record was added that way. Sign-in (Apple password and two-factor) must be done by the owner.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

@@ -255,6 +255,10 @@ share cards, an opening trainer with spaced repetition, an in-app feedback link,
 
 ## Change log
 
+- 2026-12-18 (evening): Knight School 1.0 is LIVE on the App Store (Ready for Sale). W5 online play ships as 1.1: server
+  and KnightBot live at knightschool.matteomajnoni.com, production smoke test passed, DNS record added, privacy page
+  live, build 18 (1.1) on TestFlight. Open: phone checks (push, Apple sign-in, online game), App Privacy answers,
+  review notes and recording, 1.1 listing, then the owner's go to submit.
 - 2026-12-18 (later): W5 server and KnightBot deployed on the VPS (internal port only; no DNS record or certificate yet),
   Push Notifications enabled on the bundle id and the entitlement added. Waiting on the Cloudflare DNS record
   (needs the owner to sign in), then smoke test, build 18, privacy page, App Privacy answers, review notes, recording.

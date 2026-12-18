@@ -113,7 +113,13 @@ Secrets (`BOT_KEY`, `BOT_EMAIL`, `BOT_PASSWORD`) live in `/opt/knightschool-serv
    production server, KnightBot as opponent, account deletion also deletes the server account), section 4 (our own game
    server for optional online play; Apple push), section 6 (no chat, usernames only), section 1 (re-record the screen recording with
    the online flow on a device). The first screen of the app does not change.
-8. **Listing text** and screenshots (an Online games screenshot), then `scripts/submit.sh` or `ship.mjs replace --go` on the owner's go.
+8. **Listing text** and screenshots (an Online games screenshot). Version 1.0 is live (Ready for Sale since 2026-12-18), so
+   online play is a NEW version, 1.1: create the 1.1 version record (`node tools/asc_metadata.mjs 1.1`), attach build 18 or
+   later, fill "What's new", then submit it on the owner's go. There is no waiting submission to replace.
+
+Status 2026-12-18: steps 1 to 5 done (server and bot live at https://knightschool.matteomajnoni.com, production smoke test
+passed, push enabled on the bundle id, privacy page live, build 18 = version 1.1 on TestFlight). Open: a push test on a
+phone, App Privacy answers, review notes and the new screen recording, 1.1 listing, the owner's go to submit.
 
 ## Not decided or not built
 
