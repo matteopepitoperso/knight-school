@@ -85,9 +85,6 @@ export default {
           "explain": "Remove the base and the whole chain collapses. Attacking the front pawn just runs into its defenders."
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s2l2",
@@ -160,9 +157,6 @@ export default {
           "explain": "Bxc6 bxc6 leaves Black with doubled c-pawns. Whether to give up a bishop for that depends on the position, but it is a real structural gain."
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s2l3",
@@ -243,9 +237,6 @@ export default {
           "explain": "A passed pawn is a long-term asset. The closer it gets to promotion, the more it ties down the enemy. Push it, but support it with pieces."
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s2l4",
@@ -321,9 +312,6 @@ export default {
           "explain": "Pieces need open lines. Pawn breaks are the tool that creates them, and they usually come at the right moment, not at once."
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s2l5",
@@ -400,9 +388,6 @@ export default {
           "maxRating": 1400
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     }
   ]
 };

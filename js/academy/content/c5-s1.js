@@ -33,7 +33,6 @@ export default {
           "alt": [
             "d2d4"
           ],
-          "check": "legal",
           "hint": "Move the pawn in front of the king two squares.",
           "explain": "1.e4 takes space in the centre and opens lines for the queen and the king's bishop."
         },
@@ -71,7 +70,6 @@ export default {
             "e7e6",
             "c7c6"
           ],
-          "check": "legal",
           "hint": "Match White's pawn in the centre.",
           "explain": "1...e5 claims the same space for Black, so both sides now fight for d4 and d5."
         },
@@ -84,7 +82,6 @@ export default {
           "line": [
             "d7d5"
           ],
-          "check": "legal",
           "hint": "Push the pawn in front of the queen two squares.",
           "explain": "1...d5 takes a central square and blocks White's d-pawn from advancing."
         },
@@ -98,7 +95,6 @@ export default {
             "e5d4",
             "f3d4"
           ],
-          "check": "legal",
           "hint": "Push the d-pawn two squares. Black will take it, then you take back with the knight.",
           "explain": "After d4 exd4 Nxd4 you have traded your d-pawn for Black's e-pawn, and your knight sits in the middle with a free hand."
         },
@@ -115,9 +111,6 @@ export default {
           "explain": "A pawn in the centre controls key squares and opens roads for your bishops and queen. It is about space, not value."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     },
     {
       "id": "c5s1l2",
@@ -132,7 +125,6 @@ export default {
           "line": [
             "g1f3"
           ],
-          "check": "legal",
           "hint": "The knight on g1 jumps to f3, attacking e5.",
           "explain": "Nf3 develops a piece, controls the centre and attacks the e5 pawn all at once."
         },
@@ -144,7 +136,6 @@ export default {
           "line": [
             "b8c6"
           ],
-          "check": "legal",
           "hint": "The knight from b8 goes to c6.",
           "explain": "Nc6 guards e5 and helps control d4."
         },
@@ -179,7 +170,6 @@ export default {
           "line": [
             "f1c4"
           ],
-          "check": "legal",
           "hint": "The bishop on f1 slides out along the diagonal to c4.",
           "explain": "Bc4 eyes f7, Black's weakest point, and gets out before castling."
         },
@@ -191,7 +181,6 @@ export default {
           "line": [
             "g8f6"
           ],
-          "check": "legal",
           "hint": "The knight on g8 goes to f6.",
           "explain": "Nf6 attacks the e4 pawn and prepares to castle."
         },
@@ -203,7 +192,6 @@ export default {
           "line": [
             "b1d2"
           ],
-          "check": "legal",
           "hint": "The knight on b1 can go to d2.",
           "explain": "Nbd2 brings the last knight into play, ready for f1 or b3."
         },
@@ -231,14 +219,10 @@ export default {
             "b8c6",
             "f1c4"
           ],
-          "check": "legal",
           "hint": "e4, then Nf3, then Bc4.",
           "explain": "A pawn to the centre, then a knight, then a bishop is a healthy start to almost any open game."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     },
     {
       "id": "c5s1l3",
@@ -253,7 +237,6 @@ export default {
           "line": [
             "e1g1"
           ],
-          "check": "legal",
           "hint": "Move the king two squares toward the rook on h1.",
           "explain": "The king goes to g1 and the rook jumps to f1: safe king, active rook in one move."
         },
@@ -277,7 +260,6 @@ export default {
           "line": [
             "e8g8"
           ],
-          "check": "legal",
           "hint": "Move the king two squares toward the h8 rook.",
           "explain": "Black's king reaches g8 and the rook f8, away from the centre."
         },
@@ -289,7 +271,6 @@ export default {
           "line": [
             "e1c1"
           ],
-          "check": "legal",
           "hint": "Move the king two squares toward the a1 rook.",
           "explain": "Long castling puts the king on c1 and the rook on d1. It needs all three squares between them to be empty."
         },
@@ -317,14 +298,10 @@ export default {
             "g8f6",
             "e1g1"
           ],
-          "check": "legal",
           "hint": "Bishop out, quiet pawn, knight out, castle.",
           "explain": "Develop first, castle soon. Your king is safe and your rook is ready."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     },
     {
       "id": "c5s1l4",
@@ -341,7 +318,6 @@ export default {
             "f1c4",
             "g7g6"
           ],
-          "check": "legal",
           "hint": "Nc6 guards e5. Then you can chase the queen.",
           "explain": "Nc6 defends e5 and later g6 hits the queen. Black gains time while White wastes moves."
         },
@@ -353,7 +329,6 @@ export default {
           "line": [
             "g8f6"
           ],
-          "check": "legal",
           "hint": "The knight from g8 blocks the f-file and develops.",
           "explain": "Nf6 develops and blocks the f-file, so the queen on f3 can no longer reach f7."
         },
@@ -365,7 +340,6 @@ export default {
           "line": [
             "f3h4"
           ],
-          "check": "legal",
           "hint": "Look at what attacks h4.",
           "explain": "The knight on f3 attacks h4. An early queen can walk into attacks from simple developing moves."
         },
@@ -379,7 +353,6 @@ export default {
             "d5a5",
             "d2d4"
           ],
-          "check": "legal",
           "hint": "A knight on c3 attacks the queen.",
           "explain": "Nc3 attacks the queen and develops a piece. ...Qa5 is the normal retreat, and then d4 takes the centre. The Scandinavian is playable, but White gets space and time."
         },
@@ -405,14 +378,10 @@ export default {
             "g8f6",
             "d2d3"
           ],
-          "check": "legal",
           "hint": "c3 prepares d4; d3 supports the centre.",
           "explain": "c3 and d3 make a solid base. The queen can wait."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     },
     {
       "id": "c5s1l5",
@@ -429,7 +398,6 @@ export default {
             "a7a6",
             "c4b3"
           ],
-          "check": "legal",
           "hint": "The knight from b1 goes to d2.",
           "explain": "Every move should add a new piece or make the king safe. Do not move the same piece twice without a reason."
         },
@@ -454,7 +422,6 @@ export default {
           "line": [
             "e1g1"
           ],
-          "check": "legal",
           "hint": "The kingside is clear. Move the king two squares toward h1.",
           "explain": "Castling is a developing move. Never waste time with a piece that is already well placed."
         },
@@ -469,7 +436,6 @@ export default {
             "c2c3",
             "g8f6"
           ],
-          "check": "legal",
           "hint": "Mirror White: the bishop from f8 goes to c5.",
           "explain": "Bc5 matches White's development and eyes f2. Equal development is Black's first goal."
         },
@@ -497,14 +463,10 @@ export default {
             "e7e6",
             "b1c3"
           ],
-          "check": "legal",
           "hint": "d4, then c4, then Nc3.",
           "explain": "Centre pawns first, then the knight. The principles work in every opening."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     }
   ]
 };

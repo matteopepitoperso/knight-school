@@ -21,6 +21,7 @@ if (!file) {
 }
 
 const THEMES = new Set(["mateIn1", "mateIn2", "mateIn3", "sacrifice", "discoveredAttack", "fork", "pin", "deflection", "discoveredCheck", "attraction", "skewer", "hangingPiece", "trappedPiece", "doubleCheck", "backRankMate", "smotheredMate", "quietMove", "intermezzo", "xRayAttack", "clearance", "interference", "capturingDefender", "advancedPawn", "promotion", "exposedKing", "kingsideAttack", "queensideAttack", "defensiveMove", "zugzwang", "endgame", "opening", "middlegame"]);
+const PHASE_THEMES = new Set(["opening", "middlegame", "endgame"]);
 const STEP_TYPES = new Set(["learn", "move", "choose", "squares", "puzzles", "play"]);
 const COLORS = new Set(["gold", "green", "red", "blue"]);
 const ICONS = new Set(["board", "crown", "bolt", "flag", "book", "compass"]);
@@ -213,7 +214,7 @@ if (!chapter) {
   console.error("no default export");
   process.exit(2);
 }
-const defaultCheck = ["c2", "c3", "c4", "c6"].includes(chapter.id) ? "best" : "legal";
+const defaultCheck = chapter.id === "c1" ? "legal" : "best";
 
 const ids = new Set();
 const stats = { sections: 0, lessons: 0, steps: 0, types: {} };
@@ -254,7 +255,8 @@ for (const [si, section] of (chapter.sections || []).entries()) {
     const moveish = steps.filter((step) => ["move", "play", "squares", "puzzles"].includes(step.type)).length;
     if (moveish < steps.length * 0.6) warn(lWhere, `only ${moveish}/${steps.length} steps are move, squares, play or puzzles steps (at least 60%)`);
     if (lesson.themes !== undefined) {
-      if (!Array.isArray(lesson.themes) || !lesson.themes.every((theme) => THEMES.has(theme))) err(lWhere, "themes must be a list of puzzle themes");
+      if (!Array.isArray(lesson.themes) || !lesson.themes.length || !lesson.themes.every((theme) => THEMES.has(theme))) err(lWhere, "themes must be a non-empty list of puzzle themes");
+      else if (lesson.themes.some((theme) => PHASE_THEMES.has(theme))) err(lWhere, 'lesson themes must be patterns (fork, pin, mateIn1...), not phase labels (opening, middlegame, endgame)');
     }
     let learnRun = 0;
     for (const [i, step] of steps.entries()) {
@@ -318,8 +320,9 @@ for (const [si, section] of (chapter.sections || []).entries()) {
           continue;
         }
         const mode = step.check || defaultCheck;
-        if (step.check !== undefined && !["best", "legal"].includes(step.check)) err(where, 'check must be "best" or "legal"');
+        if (step.check !== undefined && !["best", "legal", "trap"].includes(step.check)) err(where, 'check must be "best", "legal" or "trap"');
         else if (step.check === "legal" && defaultCheck === "best") err(where, 'check "legal" is not allowed here: fix the move or add alt moves');
+        else if (step.check === "trap" && !(chapter.id === "c5" && lesson.id.startsWith("c5s6"))) err(where, 'check "trap" is only for the c5s6 trap lessons');
         const probe = new Chess(step.fen);
         let ok = true;
         const fens = [];
@@ -343,9 +346,9 @@ for (const [si, section] of (chapter.sections || []).entries()) {
             ok = false;
           }
         }
-        if (ok && mode === "best" && !FAST) {
+        if (ok && (mode === "best" || mode === "trap") && !FAST) {
           for (const entry of fens) jobs.push(() => judgeMove(where, entry.fen, entry.uci, `move ${entry.index + 1}`));
-          for (const entry of replies) jobs.push(() => judgeMove(where, entry.fen, entry.uci, `reply ${entry.index + 1}`));
+          if (mode === "best") for (const entry of replies) jobs.push(() => judgeMove(where, entry.fen, entry.uci, `reply ${entry.index + 1}`));
           for (const alt of step.alt || []) jobs.push(() => judgeMove(where, step.fen, alt, "alt"));
         }
       } else if (step.type === "play") {

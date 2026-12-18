@@ -8,7 +8,7 @@ export default {
       id: "c4s3l1",
       title: "Rook behind the pawn",
       goal: "Put the rook behind a passed pawn and push",
-      themes: ["endgame", "promotion"],
+      themes: ["promotion"],
       steps: [
         {
           type: "squares",
@@ -74,7 +74,7 @@ export default {
       id: "c4s3l2",
       title: "Cutting the king off",
       goal: "Use the rook to wall off the enemy king",
-      themes: ["endgame", "promotion"],
+      themes: ["promotion"],
       steps: [
         {
           type: "squares",
@@ -139,7 +139,7 @@ export default {
       id: "c4s3l3",
       title: "The Lucena position",
       goal: "Win the most important rook ending",
-      themes: ["endgame", "promotion", "quietMove"],
+      themes: ["promotion", "quietMove"],
       steps: [
         {
           type: "move",
@@ -206,7 +206,7 @@ export default {
       id: "c4s3l4",
       title: "The Philidor defence",
       goal: "Save a half-point with the rook on the sixth rank",
-      themes: ["endgame", "defensiveMove"],
+      themes: ["defensiveMove"],
       steps: [
         {
           type: "move",
@@ -271,7 +271,7 @@ export default {
       id: "c4s3l5",
       title: "Rook endings test",
       goal: "Mix of rook technique: behind, cut off, win",
-      themes: ["endgame", "promotion", "defensiveMove"],
+      themes: ["promotion", "defensiveMove"],
       steps: [
         {
           type: "squares",

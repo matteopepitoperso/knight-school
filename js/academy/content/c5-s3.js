@@ -19,7 +19,6 @@ export default {
             "g1f3",
             "d7d6"
           ],
-          "check": "legal",
           "hint": "Push the pawn in front of the queen's bishop two squares.",
           "explain": "1...c5 attacks d4 and leads to an uneven fight. Black gets a central pawn majority later, White gets space and the initiative."
         },
@@ -53,7 +52,6 @@ export default {
             "c5d4",
             "f3d4"
           ],
-          "check": "legal",
           "hint": "Push the d-pawn two squares.",
           "explain": "White trades the d-pawn for Black's c-pawn and gets a strong central knight on d4."
         },
@@ -68,7 +66,6 @@ export default {
             "b1c3",
             "a7a6"
           ],
-          "check": "legal",
           "hint": "A rook-pawn move that stops White's knight from using b5.",
           "explain": "...a6 stops Nb5 and Bb5+, prepares ...b5 and gives the bishop a retreat. The Najdorf is one of the most popular Sicilians."
         },
@@ -83,7 +80,6 @@ export default {
             "d2d4",
             "c5d4"
           ],
-          "check": "legal",
           "hint": "A knight move that attacks d4.",
           "explain": "Nc6 adds a second attacker on d4. After d4 cxd4 the knight comes out."
         },
@@ -97,7 +93,6 @@ export default {
             "g8f6",
             "b1c3"
           ],
-          "check": "legal",
           "hint": "Take back with the knight.",
           "explain": "Nxd4 Nf6 Nc3 and the game is open. White has the e-pawn, Black the c-file."
         },
@@ -114,9 +109,6 @@ export default {
           "explain": "With no c-pawn, Black's rooks use the half-open c-file against White's queenside. The pawn trade is the core of the Sicilian."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     },
     {
       "id": "c5s3l2",
@@ -134,7 +126,6 @@ export default {
             "c1e3",
             "f8g7"
           ],
-          "check": "legal",
           "hint": "The pawn goes to g6 so the bishop can come out.",
           "explain": "...g6 and ...Bg7 make a king-side fianchetto. The bishop attacks the whole long diagonal."
         },
@@ -162,7 +153,6 @@ export default {
             "e8g8",
             "d1d2"
           ],
-          "check": "legal",
           "hint": "A pawn to f3 supports e4 and the bishop.",
           "explain": "f3, Qd2 and long castling prepare a pawn storm. Black replies on the c-file."
         },
@@ -177,7 +167,6 @@ export default {
             "f1c4",
             "c8d7"
           ],
-          "check": "legal",
           "hint": "The knight from b8 goes to c6.",
           "explain": "Nc6 and Bd7 get ready for ...Rc8. It's a race between kings."
         },
@@ -194,7 +183,6 @@ export default {
             "d2d4",
             "c5d4"
           ],
-          "check": "legal",
           "hint": "The knight from g8 attacks e4.",
           "explain": "...Nf6 forces e5, then ...Nd5 and ...cxd4. Black has a healthy position."
         },
@@ -208,7 +196,6 @@ export default {
             "b8c6",
             "c3d4"
           ],
-          "check": "legal",
           "hint": "A knight move that controls d4.",
           "explain": "Nf3 Nc6 cxd4 and White has a nice centre. Black will play ...d6."
         },
@@ -225,9 +212,6 @@ export default {
           "explain": "The half-open c-file and the queenside are Black's playground. White usually attacks the king, Black the queenside: a race."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     },
     {
       "id": "c5s3l3",
@@ -245,7 +229,6 @@ export default {
             "d2d4",
             "d7d5"
           ],
-          "check": "legal",
           "hint": "First e6, then d5.",
           "explain": "...e6 supports d5. Black is solid, but the bishop on c8 is a bit stuck behind the chain."
         },
@@ -273,7 +256,6 @@ export default {
             "b8c6",
             "g1f3"
           ],
-          "check": "legal",
           "hint": "Push the e-pawn forward.",
           "explain": "e5 gains space and locks the centre. Black must attack the pawn chain."
         },
@@ -286,7 +268,6 @@ export default {
           "line": [
             "d8b6"
           ],
-          "check": "legal",
           "hint": "The queen goes to b6.",
           "explain": "...Qb6 attacks b2 along the b-file. It does not add an attacker to d4, because Black's own c5 pawn blocks the diagonal. The queen creates a second threat on the queenside."
         },
@@ -300,7 +281,6 @@ export default {
             "f8e7",
             "e4e5"
           ],
-          "check": "legal",
           "hint": "The bishop attacks the knight on f6.",
           "explain": "Bg5 pins the knight to the queen. Black plays Be7 to unpin."
         },
@@ -315,7 +295,6 @@ export default {
             "e4d5",
             "e6d5"
           ],
-          "check": "legal",
           "hint": "A pawn move hits the d4 pawn.",
           "explain": "Against the Tarrasch, ...c5 hits d4 at once. After exd5 exd5 Black has an open, healthy position."
         },
@@ -333,9 +312,6 @@ export default {
           "explain": "...c5 hits d4, the base of White's chain. If the base falls, the whole chain collapses."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     },
     {
       "id": "c5s3l4",
@@ -353,7 +329,6 @@ export default {
             "d2d4",
             "d7d5"
           ],
-          "check": "legal",
           "hint": "A pawn goes to c6 to support d5.",
           "explain": "...c6 supports d5 without blocking the c8 bishop. That is the big difference with the French."
         },
@@ -369,7 +344,6 @@ export default {
             "c8f5",
             "e4g3"
           ],
-          "check": "legal",
           "hint": "A knight move defends e4.",
           "explain": "After Nxe4, Black attacks the knight with ...Bf5. White's knight goes to g3."
         },
@@ -384,7 +358,6 @@ export default {
             "h2h4",
             "h7h5"
           ],
-          "check": "legal",
           "hint": "A bishop retreat on the same diagonal.",
           "explain": "...Bg6 avoids the bishop trade for now. After h4, ...h5 stops the h5 push cold. Black's position is solid."
         },
@@ -398,7 +371,6 @@ export default {
             "b8d7",
             "h4h5"
           ],
-          "check": "legal",
           "hint": "A knight move first.",
           "explain": "h5 attacks the bishop. Black plays ...Bh7 and the game is balanced."
         },
@@ -413,7 +385,6 @@ export default {
             "g1f3",
             "e7e6"
           ],
-          "check": "legal",
           "hint": "The bishop from c8 goes out to f5.",
           "explain": "...Bf5 first, then ...e6: that is why the Caro-Kann is more comfortable than the French."
         },
@@ -450,9 +421,6 @@ export default {
           "explain": "In the French the c8 bishop is hemmed in by ...e6. In the Caro-Kann it comes out first."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     },
     {
       "id": "c5s3l5",
@@ -473,7 +441,6 @@ export default {
             "e7e6",
             "c7c6"
           ],
-          "check": "legal",
           "hint": "Pick a pawn move that fights for the centre.",
           "explain": "All four are good defences. Pick the one that fits your style."
         },
@@ -487,7 +454,6 @@ export default {
             "c5d4",
             "f3d4"
           ],
-          "check": "legal",
           "hint": "Open the centre.",
           "explain": "The Open Sicilian gives both sides chances for attack."
         },
@@ -502,7 +468,6 @@ export default {
             "b1c3",
             "g8f6"
           ],
-          "check": "legal",
           "hint": "The d-pawn jumps two squares.",
           "explain": "...d5 fights for the centre and the pawn chain is ready."
         },
@@ -517,7 +482,6 @@ export default {
             "b1c3",
             "d5e4"
           ],
-          "check": "legal",
           "hint": "A centre pawn move.",
           "explain": "...d5 challenges e4. After Nc3 dxe4 Black gets a healthy position."
         },
@@ -544,7 +508,6 @@ export default {
             "f1c4",
             "f8c5"
           ],
-          "check": "legal",
           "hint": "Knight to c6 then bishop to c5.",
           "explain": "The open game: simple development and a fast castle."
         },
@@ -559,14 +522,10 @@ export default {
             "c1e3",
             "e7e5"
           ],
-          "check": "legal",
           "hint": "A rook-pawn move.",
           "explain": "The Najdorf: ...a6, then ...e5 to take space in the centre. It is a popular main line."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     }
   ]
 };

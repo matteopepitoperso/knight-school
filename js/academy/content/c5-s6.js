@@ -21,7 +21,6 @@ export default {
           "line": [
             "d8h4"
           ],
-          "check": "legal",
           "hint": "The queen slides to the h4-square.",
           "explain": "Qh4# is checkmate: the king cannot go anywhere and nothing can block. Never open your king's diagonal early."
         },
@@ -33,7 +32,6 @@ export default {
           "line": [
             "h5f7"
           ],
-          "check": "legal",
           "hint": "Capture the pawn on f7 with the queen.",
           "explain": "Qxf7# works because f7 is guarded only by the king, and the bishop on c4 protects the queen."
         },
@@ -48,7 +46,6 @@ export default {
             "h5f3",
             "g8f6"
           ],
-          "check": "legal",
           "hint": "A pawn move attacks the queen.",
           "explain": "...g6 attacks the queen. After Qf3 Nf6 the knight blocks the f-file and Black is a move ahead."
         },
@@ -61,7 +58,6 @@ export default {
           "line": [
             "d8e7"
           ],
-          "check": "legal",
           "hint": "A queen move protects f7.",
           "explain": "...Qe7 guards f7. Also ...Nh6 or ...g6 work."
         },
@@ -109,7 +105,6 @@ export default {
             "c8g4",
             "b1c3"
           ],
-          "check": "legal",
           "hint": "The bishop goes to c4.",
           "explain": "Bc4 eyes f7 and Nc3 adds a developed piece. Black's pin on f3 is a bluff."
         },
@@ -125,7 +120,7 @@ export default {
             "e8e7",
             "c3d5"
           ],
-          "check": "legal",
+          "check": "trap",
           "hint": "Capture the e5 pawn with the pinned knight.",
           "explain": "Nxe5! Bxd1 Bxf7+ Ke7 Nd5#: three minor pieces checkmate the king. Black has the queen but the king is trapped."
         },
@@ -140,7 +135,6 @@ export default {
             "h2h3",
             "g4h5"
           ],
-          "check": "legal",
           "hint": "A knight move defends e4.",
           "explain": "...Nf6 develops and guards the d5 square where Legall's mate happens. Do not take on f3 or e4 too fast."
         },
@@ -171,7 +165,6 @@ export default {
           "line": [
             "b1c3"
           ],
-          "check": "legal",
           "hint": "A knight move.",
           "explain": "Nc3 sets the trap: if Black plays ...g6?? then Nxe5 wins."
         }
@@ -195,23 +188,21 @@ export default {
             "e8f7",
             "d1f3"
           ],
-          "check": "legal",
           "hint": "The knight on g5 captures on f7.",
           "explain": "Nxf7! Kxf7 Qf3+ drags the king into the open where it is hunted by the white pieces."
         },
         {
           "type": "move",
-          "text": "After the queen check, the king goes to e6. Continue with Nc3.",
-          "prompt": "Play Nc3, then Nxd5.",
+          "text": "After the queen check, the king goes to e6. Continue with Nc3. If Black plays ...Nb4, bring the bishop to b3 to guard c2.",
+          "prompt": "Play Nc3, then Bb3.",
           "fen": "r1bq1b1r/ppp3pp/2n1k3/3np3/2B5/5Q2/PPPP1PPP/RNB1K2R w KQ - 2 8",
           "line": [
             "b1c3",
             "c6b4",
-            "c3d5"
+            "c4b3"
           ],
-          "check": "legal",
-          "hint": "A knight to c3 attacks d5.",
-          "explain": "The black king is trapped in the centre. White has a very strong attack for the knight."
+          "hint": "Nc3 attacks d5. After ...Nb4, save the bishop and guard c2.",
+          "explain": "Nc3 adds a piece to the attack. After ...Nb4, Bb3 keeps the bishop safe and guards c2, so Black cannot fork with ...Nxc2+. White still has a strong attack for the knight."
         },
         {
           "type": "move",
@@ -224,7 +215,6 @@ export default {
             "c4b5",
             "c7c6"
           ],
-          "check": "legal",
           "hint": "The knight retreats to a5.",
           "explain": "...Na5 keeps everything safe. After Bb5+ c6 the position is fine."
         },
@@ -239,7 +229,6 @@ export default {
             "b5e2",
             "h7h6"
           ],
-          "check": "legal",
           "hint": "Capture with the b-pawn.",
           "explain": "...bxc6 Be2 h6 and Black has a lead in development for the pawn."
         },
@@ -293,7 +282,7 @@ export default {
             "h1f1",
             "g2e4"
           ],
-          "check": "legal",
+          "check": "trap",
           "hint": "Attack both g2 and the knight on e5.",
           "explain": "The queen attacks g2 and e5. After Nxf7? Qxg2 Rf1 Qxe4+ Be2 Nf3# is checkmate."
         },
@@ -306,7 +295,6 @@ export default {
           "line": [
             "d4f3"
           ],
-          "check": "legal",
           "hint": "A knight jump gives mate.",
           "explain": "The knight gives check and the queen on e4 protects it, while the king is boxed in by its own pieces. Checkmate."
         },
@@ -320,7 +308,6 @@ export default {
             "e5d4",
             "e1g1"
           ],
-          "check": "legal",
           "hint": "Capture on d4 with the knight.",
           "explain": "Nxd4 exd4 O-O is safe. Black has no trap here."
         },
@@ -337,7 +324,7 @@ export default {
             "d2c3",
             "b2c1"
           ],
-          "check": "legal",
+          "check": "trap",
           "hint": "A bishop move pins and attacks.",
           "explain": "...Bb4 attacks the bishop on c3, which guards the rook on a1. If White takes back on c3, Qc1# is mate. A classic Englund Gambit trap."
         },
@@ -351,7 +338,6 @@ export default {
             "b8c6",
             "g1f3"
           ],
-          "check": "legal",
           "hint": "A pawn captures on e5.",
           "explain": "dxe5 Nc6 Nf3 is simple. Black does not have enough for the pawn."
         },
@@ -390,7 +376,6 @@ export default {
             "d1d2",
             "b4d2"
           ],
-          "check": "legal",
           "hint": "The knight takes on d5.",
           "explain": "...Nxd5! Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8: the queens trade and Black finishes a piece up for a pawn."
         },
@@ -404,7 +389,6 @@ export default {
             "f8e7",
             "g1f3"
           ],
-          "check": "legal",
           "hint": "A pawn move supports d4.",
           "explain": "e3 is the safe, normal move. Do not grab a pawn if it opens your bishop to a queen trade."
         },
@@ -421,7 +405,7 @@ export default {
             "d5c6",
             "e6d7"
           ],
-          "check": "legal",
+          "check": "trap",
           "hint": "A pawn move attacks the queen.",
           "explain": "...c5 and ...Be6 gain tempi. After Qc6+ Bd7 the queen has to move again."
         },
@@ -434,7 +418,6 @@ export default {
           "line": [
             "c5c4"
           ],
-          "check": "legal",
           "hint": "A pawn attacks the bishop.",
           "explain": "The bishop on b3 has no safe squares: it is trapped by the pawn on c4. Black wins a piece."
         },
@@ -448,7 +431,6 @@ export default {
             "g8f6",
             "e1g1"
           ],
-          "check": "legal",
           "hint": "A pawn move supports d4 without hurry.",
           "explain": "The trap needs White to rush d4 and Bb3. After c3 White builds the centre safely."
         },
@@ -483,7 +465,6 @@ export default {
             "b8c6",
             "f1c4"
           ],
-          "check": "legal",
           "hint": "e4, Nf3 and Bc4.",
           "explain": "A classic start: pawn, knight, then the bishop to c4, eyeing f7."
         },
@@ -498,7 +479,6 @@ export default {
             "b5a4",
             "g8f6"
           ],
-          "check": "legal",
           "hint": "A pawn move.",
           "explain": "...a6 asks the bishop to decide, and ...Nf6 develops. This is a main line."
         },
@@ -513,7 +493,6 @@ export default {
             "f3d4",
             "g8f6"
           ],
-          "check": "legal",
           "hint": "Capture the pawn.",
           "explain": "The Open Sicilian: a rich position where Black has the c-file and White has more space."
         },
@@ -527,7 +506,6 @@ export default {
             "d7d5",
             "c2c4"
           ],
-          "check": "legal",
           "hint": "d4 and c4.",
           "explain": "The Queen's Gambit offers a pawn for the centre, but White can win it back."
         },
@@ -542,7 +520,6 @@ export default {
             "b1c3",
             "g8f6"
           ],
-          "check": "legal",
           "hint": "A pawn move.",
           "explain": "...e6 is a solid Queen's Gambit Declined: it supports d5."
         },
@@ -571,14 +548,10 @@ export default {
             "h5f3",
             "g8f6"
           ],
-          "check": "legal",
           "hint": "Hit the queen.",
           "explain": "The pawn move stops the threat and gains time by attacking the queen."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     }
   ]
 };

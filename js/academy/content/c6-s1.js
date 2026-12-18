@@ -116,9 +116,6 @@ export default {
           "explain": "On c4 the knight stands near the centre, covers e5, d6 and b6, and no black pawn can kick it. 'A knight on the rim is dim.'"
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s1l2",
@@ -212,9 +209,6 @@ export default {
           "alt": []
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s1l3",
@@ -300,9 +294,6 @@ export default {
           "explain": "With the d-pawn out of the way the bishop can leave c1. Bg5 pins the f6 knight against the queen and puts the worst piece to work."
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s1l4",
@@ -390,9 +381,6 @@ export default {
           "explain": "Nxd5 trades a piece for an equally active piece, and White's structure stays intact."
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s1l5",
@@ -475,10 +463,6 @@ export default {
           "explain": "Castling tucks the king behind its pawns and puts the rook on f1 in a single move. That is a tempo well spent."
         }
       ],
-      "themes": [
-        "opening",
-        "middlegame"
-      ]
     },
     {
       "id": "c6s1l6",
@@ -565,9 +549,6 @@ export default {
           "maxRating": 1400
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     }
   ]
 };

@@ -8,7 +8,6 @@ export default {
       id: "c4s4l1",
       title: "The wrong-coloured rook pawn",
       goal: "Spot when bishop plus rook pawn only draws",
-      themes: ["endgame"],
       steps: [
         {
           type: "squares",
@@ -73,7 +72,6 @@ export default {
       id: "c4s4l2",
       title: "Bishop or knight?",
       goal: "See what each piece does best",
-      themes: ["endgame"],
       steps: [
         {
           type: "move",
@@ -137,7 +135,7 @@ export default {
       id: "c4s4l3",
       title: "Opposite-coloured bishops",
       goal: "Know why an extra pawn often only draws",
-      themes: ["endgame", "defensiveMove"],
+      themes: ["defensiveMove"],
       steps: [
         {
           type: "squares",
@@ -259,7 +257,7 @@ export default {
       id: "c4s4l5",
       title: "Activate the king",
       goal: "March the king to the centre in the endgame",
-      themes: ["endgame", "quietMove"],
+      themes: ["quietMove"],
       steps: [
         {
           type: "squares",

@@ -18,12 +18,13 @@ try {
     assert.equal(run.status, 0, `validator --fast failed for c${n}:\n${(run.stdout || "") + (run.stderr || "")}`);
   }
 
-  // 2. No engine-check bypass on the checked chapters.
+  // 2. No engine-check bypass in chapters 2 to 6; trap mode is only for c5s6 trap lines.
   for (const ch of chapters) {
-    if (["c1", "c5"].includes(ch.id)) continue;
+    if (ch.id === "c1") continue;
     for (const sec of ch.sections) for (const lesson of sec.lessons) {
       for (const [i, step] of lesson.steps.entries()) {
         assert.notEqual(step.check, "legal", `${lesson.id} step ${i + 1}: check "legal" bypasses the engine in ${ch.id}`);
+        if (step.check === "trap") assert.ok(lesson.id.startsWith("c5s6"), `${lesson.id} step ${i + 1}: check "trap" is only for c5s6 trap lessons`);
       }
     }
   }
@@ -44,20 +45,25 @@ try {
   const topShare = Math.max(...answerCounts) / choices;
   assert.ok(topShare <= 0.4, `choose answers are biased to one position: ${answerCounts} (${(topShare * 100).toFixed(0)}%)`);
 
-  // 4. Homework themes: every lesson in chapters 2 to 6 has one, and the puzzle library has puzzles for it.
+  // 4. Homework themes: pattern themes only, with enough puzzles in the library.
   const index = JSON.parse(readFileSync(join(ROOT, "data/puzzles/index.json"), "utf8"));
   const themePuzzles = new Map();
   for (const band of index.bands) {
     const list = JSON.parse(readFileSync(join(ROOT, "data/puzzles", band.file), "utf8"));
     for (const puzzle of list) for (const theme of puzzle.themes) themePuzzles.set(theme, (themePuzzles.get(theme) || 0) + 1);
   }
+  const PHASE = new Set(["opening", "middlegame", "endgame"]);
+  let themed = 0;
   for (const ch of chapters) for (const sec of ch.sections) for (const lesson of sec.lessons) {
-    if (ch.id === "c1") continue;
-    assert.ok(Array.isArray(lesson.themes) && lesson.themes.length > 0, `${lesson.id} (${lesson.title}) has no homework themes`);
+    if (lesson.themes === undefined) continue;
+    assert.ok(Array.isArray(lesson.themes) && lesson.themes.length > 0, `${lesson.id} (${lesson.title}): themes must be a non-empty list or omitted`);
     for (const theme of lesson.themes) {
+      assert.ok(!PHASE.has(theme), `${lesson.id}: theme "${theme}" is a phase label, not a pattern`);
       assert.ok((themePuzzles.get(theme) || 0) >= 20, `${lesson.id}: theme "${theme}" has fewer than 20 puzzles`);
     }
+    themed++;
   }
+  assert.ok(themed > 0, "no lesson has homework themes");
 
   // 5. No step repeats the same position and line inside one lesson.
   for (const ch of chapters) for (const sec of ch.sections) for (const lesson of sec.lessons) {

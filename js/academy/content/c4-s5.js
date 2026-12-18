@@ -8,7 +8,7 @@ export default {
       id: "c4s5l1",
       title: "The outside passed pawn",
       goal: "Use a far-away passed pawn to deflect the king",
-      themes: ["endgame", "promotion"],
+      themes: ["promotion"],
       steps: [
         {
           type: "squares",
@@ -129,7 +129,7 @@ export default {
       id: "c4s5l3",
       title: "Making a passed pawn",
       goal: "Use a pawn majority to create a passed pawn",
-      themes: ["endgame", "promotion"],
+      themes: ["promotion"],
       steps: [
         {
           type: "squares",
@@ -190,7 +190,7 @@ export default {
       id: "c4s5l4",
       title: "Zugzwang",
       goal: "Make the opponent run out of useful moves",
-      themes: ["endgame", "zugzwang", "quietMove"],
+      themes: ["zugzwang", "quietMove"],
       steps: [
         {
           type: "squares",
@@ -256,7 +256,7 @@ export default {
       id: "c4s5l5",
       title: "Fortresses",
       goal: "Build a wall that cannot be broken",
-      themes: ["endgame", "defensiveMove"],
+      themes: ["defensiveMove"],
       steps: [
         {
           type: "squares",

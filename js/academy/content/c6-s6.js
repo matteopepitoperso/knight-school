@@ -69,9 +69,6 @@ export default {
           "explain": "When you are ahead, simplify and keep control. Flashy ideas give your opponent counterplay."
         }
       ],
-      "themes": [
-        "endgame"
-      ]
     },
     {
       "id": "c6s6l2",
@@ -142,9 +139,6 @@ export default {
           "explain": "Judge it by what it prevents. If the idea you stop was the opponent's best plan, the move is excellent."
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s6l3",
@@ -209,9 +203,6 @@ export default {
           "explain": "Passive defence usually loses slowly. Active pieces, trades of attackers and a sound king cover give your opponent the most problems."
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s6l4",
@@ -371,10 +362,6 @@ export default {
           "maxRating": 1500
         }
       ],
-      "themes": [
-        "middlegame",
-        "endgame"
-      ]
     }
   ]
 };

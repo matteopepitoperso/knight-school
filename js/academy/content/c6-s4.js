@@ -325,9 +325,6 @@ export default {
           "explain": "Count the tempi. If your counterattack gets there first, play it. If not, remove the attackers or block the lines."
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s4l5",

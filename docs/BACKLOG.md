@@ -60,6 +60,9 @@ status. Statuses: `todo`, `doing`, `done` (put the PR number), `declined` (owner
 | A28 | Evaluation bar costs battery | Low | My call, compromise | done (batch B), Low Power Mode needs a phone check |
 | A29 | Rematch is thin | Low | OK | done (batch B) |
 | A30 | Lesson audit fixes (2026-12-18): c6 blunders, Greek gift text, validator and prompts | High | Owner said fix | done (PR #39, not merged yet) |
+| A31 | Old multi-move prompts that name a square or move (10 in c3s4l1; 146 of 264 overall, 136 are chapter 5 opening prompts) | Med | Owner found | todo |
+| A32 | Choose distractors: check that wrong options are still plausible (the rotation is mechanical) | Med | Owner call, human review | todo |
+| A33 | Play the Academy lessons on a phone before release | Med | Owner call, human review | todo |
 | W1 | Daily puzzle | Wish | Wanted ("we do not have one?") | done (batch B) |
 | W2 | Review of lessons scored 1 or 2 stars | Wish | Yes | done (batch B) |
 | W3 | Rate-the-app prompt | Wish | Yes | done in code (batch B), only a phone shows the sheet |
@@ -255,11 +258,16 @@ share cards, an opening trainer with spaced repetition, an in-app feedback link,
 
 ## Change log
 
+- 2026-12-18: PR review fixes (A30). Made chapter 5 engine-checked like chapters 2 to 6 and added `check: "trap"`
+  for four deliberate opponent blunders in c5s6 (player moves are still checked); fixed `c5s6l3` step 2 (`Nc3`,
+  `Bb3` instead of `Nxd5`, which lost 238 cp). Removed the 83 phase themes `opening`, `middlegame` and `endgame`:
+  Homework now uses pattern themes only (103 lessons themed, 58 omit `themes`). Recorded A31 (old prompts that name
+  moves), A32 (choose distractors need human review) and A33 (Academy phone review).
 - 2026-12-18: lesson audit fixes (A30). Fixed the c6 blunders and the Greek gift text, removed every `check: "legal"`
   from chapter 6, fixed the other confirmed content errors across chapters 1 to 5, made the validator use a fixed
   depth 16 and check replies and `alt` moves, added the promote-goal check, named every player move in the 136
-  multi-move chapter 5 prompts, balanced the `choose` answer positions (37/37/37) and added `themes` to every lesson
-  in chapters 2 to 6. Added `tests/academy.mjs` to the fast suite. Lesson and section ids are unchanged.
+  multi-move chapter 5 prompts and balanced the `choose` answer positions (37/37/37). Added `tests/academy.mjs` to
+  the fast suite. Lesson and section ids are unchanged.
 - 2026-12-16: regression suite (sixteenth round). `tests/` holds the headless robots and `npm test` / `npm run test:full` run them (see `tests/README.md`). Done.
 - 2026-12-16 (batch E, owner answers to the next-steps list): every game is kept for good on the device (only the puzzle
   log is capped at 60) and sync sends the newest 200 games; the Profile history lists 20 at a time with "Show more".

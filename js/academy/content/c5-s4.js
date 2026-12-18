@@ -19,7 +19,6 @@ export default {
             "d7d5",
             "c2c4"
           ],
-          "check": "legal",
           "hint": "Push d4, then c4.",
           "explain": "2.c4 attacks the d5 pawn and tries to pull it away from the centre."
         },
@@ -48,7 +47,6 @@ export default {
             "e2e3",
             "e7e6"
           ],
-          "check": "legal",
           "hint": "The d-pawn captures the c-pawn.",
           "explain": "After ...dxc4 White plays e3 and Bxc4, and the pawn comes back with a lead in the centre."
         },
@@ -62,7 +60,6 @@ export default {
             "c7c5",
             "e1g1"
           ],
-          "check": "legal",
           "hint": "Capture on c4 with the bishop.",
           "explain": "Bxc4 regains the pawn and leaves White with the bigger centre. Black gets an easy, free game."
         },
@@ -77,7 +74,6 @@ export default {
             "b1c3",
             "g8f6"
           ],
-          "check": "legal",
           "hint": "Protect d5 with a pawn move.",
           "explain": "...e6 is the Queen's Gambit Declined: solid, with a big centre."
         },
@@ -92,7 +88,6 @@ export default {
             "g1f3",
             "g8f6"
           ],
-          "check": "legal",
           "hint": "Support d5 with another pawn.",
           "explain": "...c6 holds d5 and keeps the bishop on c8 free."
         },
@@ -110,9 +105,6 @@ export default {
           "explain": "After 2...dxc4 White usually recovers the pawn with e3 and Bxc4, or with Nf3 and e3. That is why it is a safe, popular opening."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     },
     {
       "id": "c5s4l2",
@@ -132,7 +124,6 @@ export default {
             "c1g5",
             "f8e7"
           ],
-          "check": "legal",
           "hint": "e6 first, then the knight, then the bishop.",
           "explain": "Black has a solid centre, and ...Be7 breaks the pin on f6."
         },
@@ -146,7 +137,6 @@ export default {
             "e8g8",
             "g1f3"
           ],
-          "check": "legal",
           "hint": "A pawn move opens the bishop.",
           "explain": "e3 opens the bishop on f1 and supports the centre."
         },
@@ -161,7 +151,6 @@ export default {
             "c4d5",
             "f6d5"
           ],
-          "check": "legal",
           "hint": "The b-pawn moves one square to open b7.",
           "explain": "...b6 and ...Bb7 solve the bad bishop. This is the Tartakower System."
         },
@@ -188,7 +177,6 @@ export default {
             "e6d5",
             "c1g5"
           ],
-          "check": "legal",
           "hint": "Take the pawn with the c-pawn.",
           "explain": "After cxd5 exd5 the pawn structure is clear. White has a minority attack on the queenside."
         },
@@ -204,7 +192,6 @@ export default {
             "d8e7",
             "c3d5"
           ],
-          "check": "legal",
           "hint": "Start by taking on d5 with the c-pawn.",
           "explain": "cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5 Rc1 gives White a half-open c-file and easy play. Black is solid; the game is balanced."
         },
@@ -221,9 +208,6 @@ export default {
           "explain": "The c8 bishop is buried behind d7 and e6. Black frees it with ...b6 or ...dxc4, or trades pieces."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     },
     {
       "id": "c5s4l3",
@@ -241,7 +225,6 @@ export default {
             "g1f3",
             "g8f6"
           ],
-          "check": "legal",
           "hint": "Capture the pawn.",
           "explain": "...dxc4 releases the tension. Black plans ...e6 and ...c5 to free the game."
         },
@@ -255,7 +238,6 @@ export default {
             "e7e6",
             "f1c4"
           ],
-          "check": "legal",
           "hint": "e3 releases the bishop.",
           "explain": "After e3 e6 Bxc4 White has the centre and Black has a flexible position."
         },
@@ -289,7 +271,6 @@ export default {
             "e1g1",
             "a7a6"
           ],
-          "check": "legal",
           "hint": "A pawn move attacks d4.",
           "explain": "...c5 and ...a6 are the standard QGA plan: ...b5 gains space and chases the bishop."
         },
@@ -303,7 +284,6 @@ export default {
             "b7b5",
             "c4b3"
           ],
-          "check": "legal",
           "hint": "The queen goes to e2.",
           "explain": "Qe2 supports the centre, and Bb3 retreats the bishop. Both sides are equal."
         },
@@ -317,7 +297,6 @@ export default {
             "g8f6",
             "f1c4"
           ],
-          "check": "legal",
           "hint": "A pawn move opens the bishop.",
           "explain": "3.e3 followed by Bxc4 is the simplest way to regain the pawn."
         },
@@ -335,9 +314,6 @@ export default {
           "explain": "Black returns the pawn at the right moment and gets a healthy, free game."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     },
     {
       "id": "c5s4l4",
@@ -357,7 +333,6 @@ export default {
             "b1c3",
             "d5c4"
           ],
-          "check": "legal",
           "hint": "A pawn move supports d5.",
           "explain": "...c6 holds d5, and after ...dxc4 the bishop comes out to f5 instead of being locked in."
         },
@@ -371,7 +346,6 @@ export default {
             "c8f5",
             "e2e3"
           ],
-          "check": "legal",
           "hint": "A rook-pawn move guards b5.",
           "explain": "a4 prevents ...b5 and the bishop develops to f5."
         },
@@ -407,7 +381,6 @@ export default {
             "f1c4",
             "f8b4"
           ],
-          "check": "legal",
           "hint": "A pawn move opens the f8 bishop.",
           "explain": "...e6 opens the f8 bishop. A comfortable position for Black."
         },
@@ -421,7 +394,6 @@ export default {
             "e7e6",
             "e2e3"
           ],
-          "check": "legal",
           "hint": "A knight move defends d5.",
           "explain": "Nc3 e6 e3 is the Semi-Slav, full of fighting chances."
         },
@@ -435,7 +407,6 @@ export default {
             "g8f6",
             "e2e3"
           ],
-          "check": "legal",
           "hint": "A knight comes out first.",
           "explain": "A solid development; Black has no problems."
         },
@@ -453,9 +424,6 @@ export default {
           "explain": "A pawn on e6 would block the c8 bishop. A pawn on c6 does not."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     },
     {
       "id": "c5s4l5",
@@ -474,7 +442,6 @@ export default {
             "g8f6",
             "e2e3"
           ],
-          "check": "legal",
           "hint": "d4, Bf4, then e3.",
           "explain": "Bf4 develops outside the pawn chain, and e3 supports d4. Solid and simple."
         },
@@ -490,7 +457,6 @@ export default {
             "e8g8",
             "b1d2"
           ],
-          "check": "legal",
           "hint": "A knight comes out to f3.",
           "explain": "The bishop retreats to g3 to avoid trades. The pieces are all developed."
         },
@@ -504,7 +470,6 @@ export default {
             "b8c6",
             "f1d3"
           ],
-          "check": "legal",
           "hint": "A pawn move supports d4.",
           "explain": "c3 gives a strong base. Black has equal play."
         },
@@ -538,7 +503,6 @@ export default {
             "e2e3",
             "b8c6"
           ],
-          "check": "legal",
           "hint": "Hit the d4 pawn.",
           "explain": "...c5 attacks d4 and the bishop is not much use. A good reply to the London."
         },
@@ -552,7 +516,6 @@ export default {
             "e7e6",
             "e2e3"
           ],
-          "check": "legal",
           "hint": "The bishop goes out.",
           "explain": "The same setup works against almost anything."
         },
@@ -570,9 +533,6 @@ export default {
           "explain": "After e3 the dark bishop cannot get past its own pawn. Develop it first."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     },
     {
       "id": "c5s4l6",
@@ -592,7 +552,6 @@ export default {
             "b1c3",
             "f8g7"
           ],
-          "check": "legal",
           "hint": "Knight first, then the pawn, then the bishop.",
           "explain": "...g6 and ...Bg7 make a fianchetto. The bishop eyes the centre from far away."
         },
@@ -608,7 +567,6 @@ export default {
             "e8g8",
             "f1e2"
           ],
-          "check": "legal",
           "hint": "A pawn move occupies the centre.",
           "explain": "White gets the space. Black waits for the right moment to strike."
         },
@@ -621,7 +579,6 @@ export default {
           "line": [
             "e7e5"
           ],
-          "check": "legal",
           "hint": "A pawn move challenges d4.",
           "explain": "...e5 is the key break of the King's Indian. Black fights for the centre."
         },
@@ -638,7 +595,6 @@ export default {
             "g2g3",
             "c8b7"
           ],
-          "check": "legal",
           "hint": "Play e6 first, then b6.",
           "explain": "The bishop on b7 pressures e4 and the long diagonal."
         },
@@ -669,7 +625,6 @@ export default {
             "f8e7",
             "e1g1"
           ],
-          "check": "legal",
           "hint": "A bishop goes to g2.",
           "explain": "Bg2 and castling are normal. The bishops face each other on the long diagonal."
         },
@@ -686,9 +641,6 @@ export default {
           "explain": "This is the hypermodern idea: control the centre from a distance, then strike at it later."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     }
   ]
 };

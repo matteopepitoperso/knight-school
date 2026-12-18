@@ -87,9 +87,6 @@ export default {
           "explain": "An open file lets the rook reach the enemy camp. Behind your own pawns the rook is stuck."
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s3l2",
@@ -162,9 +159,6 @@ export default {
           "explain": "The pawns on the seventh rank are the ones most players leave undefended, and the king is boxed in behind them."
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s3l3",
@@ -243,9 +237,6 @@ export default {
           "explain": "Pawn support plus no enemy pawn that can kick the piece is what makes an outpost permanent."
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s3l4",
@@ -328,9 +319,6 @@ export default {
           "explain": "Two bishops cover both colours of squares and work best when the position opens. The side without the pair often tries to keep it closed."
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s3l5",
@@ -416,9 +404,6 @@ export default {
           "explain": "Knights jump, so closed pawn chains do not bother them. Bishops need open diagonals."
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s3l6",
@@ -494,9 +479,6 @@ export default {
           "maxRating": 1400
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     }
   ]
 };

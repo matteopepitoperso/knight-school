@@ -74,9 +74,6 @@ export default {
           "explain": "Two or three real candidates is enough. The first move that comes to mind is often not the best one."
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s5l2",
@@ -142,9 +139,6 @@ export default {
           "explain": "Forcing moves limit your opponent's replies, so they are the easiest to calculate and the most likely to win something."
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s5l3",
@@ -355,9 +349,6 @@ export default {
           "explain": "A plan should answer the main feature of the position: your weakest piece, their weakest pawn, or an open file."
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     },
     {
       "id": "c6s5l6",
@@ -429,9 +420,6 @@ export default {
           "maxRating": 1500
         }
       ],
-      "themes": [
-        "middlegame"
-      ]
     }
   ]
 };

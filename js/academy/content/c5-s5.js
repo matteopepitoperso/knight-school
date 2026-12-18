@@ -21,7 +21,6 @@ export default {
             "g8f6",
             "g1f3"
           ],
-          "check": "legal",
           "hint": "Move the c-pawn two squares first.",
           "explain": "1.c4 fights for d5 without committing the centre pawns. It is flexible."
         },
@@ -47,7 +46,6 @@ export default {
             "d7d5",
             "c4d5"
           ],
-          "check": "legal",
           "hint": "A pawn move opens the bishop.",
           "explain": "g3 and Bg2 aim the bishop at the centre and the queenside."
         },
@@ -62,7 +60,6 @@ export default {
             "f1g2",
             "d5b6"
           ],
-          "check": "legal",
           "hint": "Take with the knight.",
           "explain": "...Nxd5 and then ...Nb6 keeps the pieces active."
         },
@@ -77,7 +74,6 @@ export default {
             "g1f3",
             "g8f6"
           ],
-          "check": "legal",
           "hint": "Copy White's pawn.",
           "explain": "A quiet, balanced game. Both sides develop knights first."
         },
@@ -92,7 +88,6 @@ export default {
             "b1c3",
             "g8f6"
           ],
-          "check": "legal",
           "hint": "A centre pawn move.",
           "explain": "...e5 claims the centre. White's c4 pawn has no central pawn to attack, so White develops and plays g3."
         },
@@ -110,9 +105,6 @@ export default {
           "explain": "White's c-pawn on c4 mirrors Black's c-pawn on c5 against 1.e4, and White has an extra move."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     },
     {
       "id": "c5s5l2",
@@ -131,7 +123,6 @@ export default {
             "e7e6",
             "g2g3"
           ],
-          "check": "legal",
           "hint": "Knight first, then the c-pawn.",
           "explain": "1.Nf3 develops a piece, controls e5 and d4. White may transpose into many openings."
         },
@@ -146,7 +137,6 @@ export default {
             "f1g2",
             "f8e7"
           ],
-          "check": "legal",
           "hint": "Knight first.",
           "explain": "...Nf6 and ...Be7 get ready to castle."
         },
@@ -160,7 +150,6 @@ export default {
             "e8g8",
             "b2b3"
           ],
-          "check": "legal",
           "hint": "Castle kingside.",
           "explain": "A flexible, hypermodern setup: control the centre with pieces."
         },
@@ -188,7 +177,6 @@ export default {
             "g8f6",
             "f1g2"
           ],
-          "check": "legal",
           "hint": "A pawn move opens g2.",
           "explain": "The bishop on g2 pressures d5 from afar."
         },
@@ -203,7 +191,6 @@ export default {
             "g2g3",
             "g7g6"
           ],
-          "check": "legal",
           "hint": "The knight copies White.",
           "explain": "A solid symmetric setup."
         },
@@ -220,9 +207,6 @@ export default {
           "explain": "1.Nf3 and 2.c4 control the centre from a distance. You decide on the pawn structure later."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     },
     {
       "id": "c5s5l3",
@@ -241,7 +225,6 @@ export default {
             "g8f6",
             "f1g2"
           ],
-          "check": "legal",
           "hint": "Nf3, g3, Bg2.",
           "explain": "The bishop on g2 and the knight on f3 are the base of the system."
         },
@@ -257,7 +240,6 @@ export default {
             "e8g8",
             "b1d2"
           ],
-          "check": "legal",
           "hint": "Castle kingside first.",
           "explain": "Now e4 is next. You do not need to learn many lines."
         },
@@ -271,7 +253,6 @@ export default {
             "b8c6",
             "f1e1"
           ],
-          "check": "legal",
           "hint": "A pawn move.",
           "explain": "e4 builds the pawn centre. Then the rook goes to e1."
         },
@@ -298,7 +279,6 @@ export default {
             "d7d5",
             "b1d2"
           ],
-          "check": "legal",
           "hint": "A quiet pawn move.",
           "explain": "Whatever Black does, you play the same moves."
         },
@@ -312,7 +292,6 @@ export default {
             "c7c5",
             "g2g3"
           ],
-          "check": "legal",
           "hint": "The other knight goes to f3.",
           "explain": "Same setup. Castle next."
         },
@@ -329,9 +308,6 @@ export default {
           "explain": "You play Nf3, g3, Bg2, O-O, d3, Nbd2, e4 almost regardless of what Black does."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     },
     {
       "id": "c5s5l4",
@@ -349,7 +325,6 @@ export default {
             "g2g3",
             "g8f6"
           ],
-          "check": "legal",
           "hint": "A pawn move attacks e4.",
           "explain": "...f5 controls e4. It is a bold, ambitious defence."
         },
@@ -376,7 +351,6 @@ export default {
             "g1f3",
             "d7d5"
           ],
-          "check": "legal",
           "hint": "A pawn move supports the structure.",
           "explain": "A solid wall of pawns: c6, d5, e6, f5."
         },
@@ -390,7 +364,6 @@ export default {
             "f8d6",
             "c2c4"
           ],
-          "check": "legal",
           "hint": "Castle kingside.",
           "explain": "White gets a pleasant position. Black's light-squared bishop on c8 is hemmed in by the pawns."
         },
@@ -405,7 +378,6 @@ export default {
             "g1f3",
             "f8g7"
           ],
-          "check": "legal",
           "hint": "A pawn move opens the bishop.",
           "explain": "Black's bishop aims at the long diagonal."
         },
@@ -419,7 +391,6 @@ export default {
             "g8f6",
             "f1g2"
           ],
-          "check": "legal",
           "hint": "A pawn move opens g2.",
           "explain": "The bishop on g2 aims along the long diagonal toward Black's queenside."
         },
@@ -436,9 +407,6 @@ export default {
           "explain": "After ...f5 the king is less protected. Black must be careful about checks on h5 and e8."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     },
     {
       "id": "c5s5l5",
@@ -458,7 +426,6 @@ export default {
             "c2c4",
             "g1f3"
           ],
-          "check": "legal",
           "hint": "Any of the four is fine.",
           "explain": "e4 gives open positions. d4 gives slower ones. c4 and Nf3 are flexible."
         },
@@ -476,7 +443,6 @@ export default {
             "e7e6",
             "c7c6"
           ],
-          "check": "legal",
           "hint": "Pick a centre pawn.",
           "explain": "e5, c5, e6 and c6 are all sound."
         },
@@ -493,7 +459,6 @@ export default {
             "g8f6",
             "f7f5"
           ],
-          "check": "legal",
           "hint": "Pick a centre pawn or a knight.",
           "explain": "d5, Nf6 and f5 are all fine."
         },
@@ -511,7 +476,6 @@ export default {
             "c7c5",
             "e7e6"
           ],
-          "check": "legal",
           "hint": "Pick a centre pawn.",
           "explain": "e5, c5, e6 and Nf6 are all sound."
         },
@@ -525,7 +489,6 @@ export default {
             "g8f6",
             "g2g3"
           ],
-          "check": "legal",
           "hint": "Knight first.",
           "explain": "This is the same setup as the King's Indian Attack."
         },
@@ -552,14 +515,10 @@ export default {
             "g2g3",
             "g8f6"
           ],
-          "check": "legal",
           "hint": "A centre pawn.",
           "explain": "A centre pawn and a knight: solid and simple."
         }
       ],
-      "themes": [
-        "opening"
-      ]
     }
   ]
 };

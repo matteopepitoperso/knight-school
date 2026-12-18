@@ -8,7 +8,7 @@ export default {
       id: "c4s1l1",
       title: "Promoting a pawn",
       goal: "Push a pawn all the way to a queen",
-      themes: ["endgame", "promotion"],
+      themes: ["promotion"],
       steps: [
         {
           type: "squares",
@@ -90,7 +90,7 @@ export default {
       id: "c4s1l2",
       title: "The rule of the square",
       goal: "Know at a glance if a king can catch a pawn",
-      themes: ["endgame", "promotion"],
+      themes: ["promotion"],
       steps: [
         {
           type: "move",
@@ -168,7 +168,7 @@ export default {
       id: "c4s1l3",
       title: "Pawn races",
       goal: "Count moves and win a race to promote",
-      themes: ["endgame", "promotion", "advancedPawn"],
+      themes: ["promotion", "advancedPawn"],
       steps: [
         {
           type: "move",
@@ -245,7 +245,7 @@ export default {
       id: "c4s1l4",
       title: "Key squares",
       goal: "Walk your king to the squares that guarantee promotion",
-      themes: ["endgame", "promotion"],
+      themes: ["promotion"],
       steps: [
         {
           type: "squares",
@@ -310,7 +310,7 @@ export default {
       id: "c4s1l5",
       title: "The opposition",
       goal: "Face the enemy king to push it back",
-      themes: ["endgame", "zugzwang", "quietMove"],
+      themes: ["zugzwang", "quietMove"],
       steps: [
         {
           type: "squares",
@@ -395,7 +395,7 @@ export default {
       id: "c4s1l6",
       title: "Rook pawns and draws",
       goal: "Know when the a- and h-pawns cannot win",
-      themes: ["endgame", "promotion"],
+      themes: ["promotion"],
       steps: [
         {
           type: "squares",

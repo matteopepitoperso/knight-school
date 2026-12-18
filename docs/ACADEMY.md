@@ -75,11 +75,13 @@ Never use an emoji.
   the validator judges every alt with the same limit as the move.
 - `hint` shown after a first miss. `explain` shown on success (and why the move works). Always write both.
 - Promotions in UCI: `e7e8q`.
-- `check` (optional): how the validator judges the first move.
-  `"best"` (default for chapters 2, 3, 4, 6): it must be Stockfish's best move, or within 0.30 pawns of it,
-  or be a forced mate when the engine finds mate. `"legal"` (default for chapters 1 and 5): only legality.
-  Opening lines are judged `"legal"`: a theory line can be playable without being engine best. An explicit
-  `check: "legal"` is an error in chapters 2, 3, 4 and 6: fix the move, add `alt` moves, or change the step.
+- `check` (optional): how the validator judges the moves.
+  `"best"` (default for chapters 2 to 6): every player move and every opponent reply must be Stockfish's best
+  move, or within 0.30 pawns of it, or be a forced mate when the engine finds mate. `"legal"` (default for
+  chapter 1): only legality. An explicit `check: "legal"` is an error in chapters 2 to 6.
+  `"trap"` (c5s6 only): checks every player move like `"best"`, but skips the opponent replies, so a trap lesson
+  can show the opponent's deliberate blunder (for example `...Bxd1` in Legall's mate). Opening lines are checked
+  like other chapters; fix the line, add `alt` moves, or use `"trap"` only for a real trap.
 
 ### `choose`: multiple choice
 ```js
@@ -129,8 +131,8 @@ The Academy believes in learning by doing. A lesson is a series of things to DO 
    step. Put the teaching on the step the learner must do: any step may carry a `text` (the coach's sentence, up to
    about 260 characters) shown above the board. Teach in the moment: "Knights jump. Move this one to f3."
 3. Even rules lessons are made of moves: "castle kingside", "capture the free pawn", "get out of check three ways",
-   "promote the pawn", "tap every square the bishop attacks". Prefer `move` (use `check: "legal"` in chapters 1
-   and 5), `squares` and `play` over explaining.
+   "promote the pawn", "tap every square the bishop attacks". Prefer `move` (use `check: "legal"` in chapter 1;
+   in c5s6 traps use `check: "trap"`), `squares` and `play` over explaining.
 4. One idea per lesson: do it once simply, then in a harder position, then in a position where it is hidden, then
    a mixed "test" with `puzzles` steps.
 5. Every interactive step has an `explain` (why the answer is right) and every `move` or `play` step a `hint`.
@@ -142,7 +144,10 @@ The Academy believes in learning by doing. A lesson is a series of things to DO 
 
 ## Homework: lessons feed the Puzzles tab
 
-Give every lesson that teaches a tactical or checkmate idea a `themes` list (values from the puzzle theme list
-above), for example `themes: ["fork"]`. When a learner finishes the lesson, those themes become "homework": the
-Puzzles tab offers more real puzzles on exactly what they studied. Lessons with no matching theme (rules,
-openings, strategy) can omit `themes`. `puzzles` steps already add their theme automatically.
+Give every lesson that teaches a tactical or checkmate pattern a `themes` list of pattern themes from the puzzle
+theme list above, for example `themes: ["fork"]` or `themes: ["mateIn2", "sacrifice"]`. Use pattern themes only
+(fork, pin, skewer, mateIn1, sacrifice and so on), not the phase labels `opening`, `middlegame` and `endgame`:
+those are puzzle-set labels and send Homework to generic positions. When a learner finishes the lesson, those
+themes become "homework": the Puzzles tab offers more real puzzles on exactly what they studied. Lessons with no
+matching pattern (rules, openings, strategy, endgames) omit `themes`. `puzzles` steps already add their theme
+automatically.

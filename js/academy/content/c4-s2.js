@@ -8,7 +8,7 @@ export default {
       id: "c4s2l1",
       title: "King and queen mate",
       goal: "Checkmate a bare king with a queen",
-      themes: ["endgame", "mateIn1"],
+      themes: ["mateIn1"],
       steps: [
         {
           type: "move",
@@ -75,7 +75,7 @@ export default {
       id: "c4s2l2",
       title: "King and rook mate",
       goal: "Checkmate a bare king with a rook",
-      themes: ["endgame", "mateIn1"],
+      themes: ["mateIn1"],
       steps: [
         {
           type: "move",
@@ -151,7 +151,7 @@ export default {
       id: "c4s2l3",
       title: "Do not stalemate",
       goal: "Win a won game instead of drawing it",
-      themes: ["endgame", "quietMove"],
+      themes: ["quietMove"],
       steps: [
         {
           type: "move",
@@ -225,7 +225,6 @@ export default {
       id: "c4s2l4",
       title: "Two bishops mate",
       goal: "Use two bishops to mate in a corner",
-      themes: ["endgame"],
       steps: [
         {
           type: "move",
@@ -291,7 +290,6 @@ export default {
       id: "c4s2l5",
       title: "Bishop and knight mate",
       goal: "Meet the hardest basic mate and finish it",
-      themes: ["endgame"],
       steps: [
         {
           type: "squares",
