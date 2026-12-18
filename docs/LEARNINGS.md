@@ -444,9 +444,13 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **`check: "legal"` is a bypass, so only chapter 1 uses it.** Chapters 2 to 6 are now engine-checked, including
   chapter 5; an explicit `legal` is an error there. Chapter 6 had 35 such steps hiding real blunders (for example
   `Rd7` in `c6s1l2`, where `Kxd7` wins the rook, and `c6s5l3` step 2, where `Nc2+` forks). Removing the 166 `legal`
-  steps from chapter 5 left four trap steps in c5s6 where the opponent must blunder; those use the new
-  `check: "trap"` mode, which still checks every player move and skips only the opponent replies. It also found
-  `c5s6l3` step 2: `Nxd5` lost 238 cp; the line now plays `Nc3` and `Bb3`, keeping a strong attack.
+  steps from chapter 5 left trap steps in c5s6 where the opponent must blunder; those use `check: "trap"` plus a
+  `blunder` field that names the one deliberate opponent reply (SAN). The validator skips only that reply and
+  engine-checks all the other replies. Naming the blunder showed that some other trap-step replies did not pass:
+  `Rf1` in `c5s6l4` step 1 lost 114 cp, and `Qd2` in step 4 lost 127 cp. Step 1 now stops after `...Qxg2`, and
+  step 4 uses the engine line `...Bb4 Bd2 ...Qxa1` (no trap mode needed); `c5s6l5` step 3 names `Qd5` as the
+  blunder and `Qc6+` passes. It also found `c5s6l3` step 2: `Nxd5` lost 238 cp; the line now plays `Nc3` and
+  `Bb3`, keeping a strong attack.
 - **Opening prompts must name every move.** The player sees one prompt for the whole line, so a multi-move step in
   chapter 5 says each player move in order (for example "Play e4, Nf3, then Bc4"). All 136 multi-move chapter 5
   prompts were checked; the fast Academy test enforces the SAN of every player move in them.
@@ -457,8 +461,10 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **Homework themes are patterns, not phase labels.** Every lesson in chapters 2 to 6 had a `themes` list, but
   81 used the broad phase labels `opening`, `middlegame` or `endgame`. Those labels diluted Homework with generic
   puzzles (a pawn storm sent you to random middlegames). Removed all 83 phase tags; 58 lessons now omit `themes`
-  and 103 keep a pattern theme (fork, pin, mateIn2, sacrifice and so on). The validator rejects phase labels in
-  lesson themes and the test checks each pattern has at least 20 puzzles. Also open: 146 of 264 multi-move prompts
+  and 103 keep a pattern theme (fork, pin, mateIn2, sacrifice and so on; 2 more are in chapter 1). The validator
+  rejects phase labels in lesson themes and the test checks each pattern has at least 20 puzzles. Accepted
+  trade-off: chapters 5 and 6 now feed Homework from only 5 and 7 themed lessons, so Homework comes mostly from
+  chapters 2 and 3 (64 of the 103 themed lessons). Also open: 146 of 264 multi-move prompts
   name a square or move (136 chapter 5 opening prompts name the moves on purpose; 10 old prompts in c3s4l1 still
   give the answer away), and engine checks are not a phone test. Backlog A31, A32 and A33 record the human checks.
 - **A `promote` play goal needs a simple check.** Self-playing the engine at depth 10 walked its king instead of

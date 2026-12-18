@@ -328,15 +328,17 @@ for (const [si, section] of (chapter.sections || []).entries()) {
         const fens = [];
         const replies = [];
         for (const [k, uci] of step.line.entries()) {
-          if (k % 2 === 0) fens.push({ fen: probe.fen(), uci, index: k });
-          else replies.push({ fen: probe.fen(), uci, index: k });
+          const before = probe.fen();
+          let moved = null;
           try {
-            probe.move(uciMove(uci));
+            moved = probe.move(uciMove(uci));
           } catch {
             err(where, `line move ${k + 1} (${uci}) is illegal`);
             ok = false;
             break;
           }
+          if (k % 2 === 0) fens.push({ fen: before, uci, index: k });
+          else replies.push({ fen: before, uci, index: k, san: moved.san });
         }
         for (const alt of step.alt || []) {
           try {
@@ -346,9 +348,21 @@ for (const [si, section] of (chapter.sections || []).entries()) {
             ok = false;
           }
         }
+        if (step.blunder !== undefined && mode !== "trap") err(where, 'blunder is only for check "trap"');
+        let skipReply = null;
+        if (ok && mode === "trap") {
+          if (typeof step.blunder !== "string" || !step.blunder.trim()) {
+            err(where, 'check "trap" needs "blunder": the SAN of the deliberate opponent blunder');
+          } else {
+            const bare = (san) => san.replace(/[+#]/g, "");
+            const hits = replies.filter((entry) => bare(entry.san) === bare(step.blunder));
+            if (hits.length !== 1) err(where, `blunder "${step.blunder}" must name exactly one opponent reply (replies: ${replies.map((entry) => entry.san).join(", ")})`);
+            else skipReply = hits[0].index;
+          }
+        }
         if (ok && (mode === "best" || mode === "trap") && !FAST) {
           for (const entry of fens) jobs.push(() => judgeMove(where, entry.fen, entry.uci, `move ${entry.index + 1}`));
-          if (mode === "best") for (const entry of replies) jobs.push(() => judgeMove(where, entry.fen, entry.uci, `reply ${entry.index + 1}`));
+          for (const entry of replies) if (entry.index !== skipReply) jobs.push(() => judgeMove(where, entry.fen, entry.uci, `reply ${entry.index + 1}`));
           for (const alt of step.alt || []) jobs.push(() => judgeMove(where, step.fen, alt, "alt"));
         }
       } else if (step.type === "play") {

@@ -121,6 +121,7 @@ export default {
             "c3d5"
           ],
           "check": "trap",
+          "blunder": "Bxd1",
           "hint": "Capture the e5 pawn with the pinned knight.",
           "explain": "Nxe5! Bxd1 Bxf7+ Ke7 Nd5#: three minor pieces checkmate the king. Black has the queen but the king is trapped."
         },
@@ -273,22 +274,21 @@ export default {
         {
           "type": "move",
           "text": "White grabbed the e5 pawn with the knight. Black can set a famous trap: the Blackburne Shilling.",
-          "prompt": "Play ...Qg5, ...Qxg2, then ...Qxe4+.",
+          "prompt": "Play ...Qg5, then ...Qxg2.",
           "fen": "r1bqkbnr/pppp1ppp/8/4N3/2BnP3/8/PPPP1PPP/RNBQK2R b KQkq - 0 4",
           "line": [
             "d8g5",
             "e5f7",
-            "g5g2",
-            "h1f1",
-            "g2e4"
+            "g5g2"
           ],
           "check": "trap",
+          "blunder": "Nxf7",
           "hint": "Attack both g2 and the knight on e5.",
-          "explain": "The queen attacks g2 and e5. After Nxf7? Qxg2 Rf1 Qxe4+ Be2 Nf3# is checkmate."
+          "explain": "The queen attacks g2 and e5. After Nxf7? Qxg2 wins the rook and a pawn, and ...Qxe4+ follows with check."
         },
         {
           "type": "move",
-          "text": "White took the f7 pawn, Black's queen took on e4 with check and White blocked with Be2. Now Black has a forced mate.",
+          "text": "White took the f7 pawn and saved the rook with Rf1. Black's queen took on e4 with check and White blocked with Be2. Now Black has a forced mate.",
           "prompt": "Deliver checkmate.",
           "fen": "r1b1kbnr/pppp1Npp/8/8/3nq3/8/PPPPBP1P/RNBQKR2 b Qkq - 1 7",
           "orientation": "b",
@@ -314,19 +314,16 @@ export default {
         {
           "type": "move",
           "text": "Englund Gambit trap: White's bishop went to c3 and Black's queen is on b2. Play the surprise.",
-          "prompt": "Play ...Bb4, ...Bxc3, then ...Qc1#.",
+          "prompt": "Play ...Bb4, then ...Qxa1.",
           "fen": "r1b1kbnr/pppp1ppp/2n5/4P3/8/2B2N2/PqP1PPPP/RN1QKB1R b KQkq - 1 6",
           "orientation": "b",
           "line": [
             "f8b4",
-            "d1d2",
-            "b4c3",
-            "d2c3",
-            "b2c1"
+            "c3d2",
+            "b2a1"
           ],
-          "check": "trap",
-          "hint": "A bishop move pins and attacks.",
-          "explain": "...Bb4 attacks the bishop on c3, which guards the rook on a1. If White takes back on c3, Qc1# is mate. A classic Englund Gambit trap."
+          "hint": "Attack the bishop that guards the rook.",
+          "explain": "...Bb4 attacks the bishop on c3, which guards the rook on a1. White's best is Bd2, and ...Qxa1 wins the rook. If White lets Black take on c3 and recaptures, ...Qc1# is mate."
         },
         {
           "type": "move",
@@ -406,6 +403,7 @@ export default {
             "e6d7"
           ],
           "check": "trap",
+          "blunder": "Qd5",
           "hint": "A pawn move attacks the queen.",
           "explain": "...c5 and ...Be6 gain tempi. After Qc6+ Bd7 the queen has to move again."
         },

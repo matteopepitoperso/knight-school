@@ -79,9 +79,10 @@ Never use an emoji.
   `"best"` (default for chapters 2 to 6): every player move and every opponent reply must be Stockfish's best
   move, or within 0.30 pawns of it, or be a forced mate when the engine finds mate. `"legal"` (default for
   chapter 1): only legality. An explicit `check: "legal"` is an error in chapters 2 to 6.
-  `"trap"` (c5s6 only): checks every player move like `"best"`, but skips the opponent replies, so a trap lesson
-  can show the opponent's deliberate blunder (for example `...Bxd1` in Legall's mate). Opening lines are checked
-  like other chapters; fix the line, add `alt` moves, or use `"trap"` only for a real trap.
+  `"trap"` (c5s6 only): checks every player move like `"best"` and requires a `blunder` field with the SAN of
+  the one deliberate opponent blunder (for example `"blunder": "Bxd1"` in Legall's mate). The validator skips
+  only that reply and checks every other opponent reply like `"best"`. Opening lines are checked like other
+  chapters; fix the line, add `alt` moves, or use `"trap"` only for a real trap.
 
 ### `choose`: multiple choice
 ```js
@@ -132,7 +133,7 @@ The Academy believes in learning by doing. A lesson is a series of things to DO 
    about 260 characters) shown above the board. Teach in the moment: "Knights jump. Move this one to f3."
 3. Even rules lessons are made of moves: "castle kingside", "capture the free pawn", "get out of check three ways",
    "promote the pawn", "tap every square the bishop attacks". Prefer `move` (use `check: "legal"` in chapter 1;
-   in c5s6 traps use `check: "trap"`), `squares` and `play` over explaining.
+   in c5s6 traps use `check: "trap"` with the named `blunder`), `squares` and `play` over explaining.
 4. One idea per lesson: do it once simply, then in a harder position, then in a position where it is hidden, then
    a mixed "test" with `puzzles` steps.
 5. Every interactive step has an `explain` (why the answer is right) and every `move` or `play` step a `hint`.

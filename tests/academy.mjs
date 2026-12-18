@@ -18,13 +18,28 @@ try {
     assert.equal(run.status, 0, `validator --fast failed for c${n}:\n${(run.stdout || "") + (run.stderr || "")}`);
   }
 
-  // 2. No engine-check bypass in chapters 2 to 6; trap mode is only for c5s6 trap lines.
+  // 2. No engine-check bypass in chapters 2 to 6; trap mode is only for c5s6 trap lines
+  //    and must name exactly one opponent reply as the deliberate blunder.
   for (const ch of chapters) {
     if (ch.id === "c1") continue;
     for (const sec of ch.sections) for (const lesson of sec.lessons) {
       for (const [i, step] of lesson.steps.entries()) {
         assert.notEqual(step.check, "legal", `${lesson.id} step ${i + 1}: check "legal" bypasses the engine in ${ch.id}`);
-        if (step.check === "trap") assert.ok(lesson.id.startsWith("c5s6"), `${lesson.id} step ${i + 1}: check "trap" is only for c5s6 trap lessons`);
+        if (step.check !== "trap") {
+          assert.equal(step.blunder, undefined, `${lesson.id} step ${i + 1}: blunder is only for check "trap"`);
+          continue;
+        }
+        assert.ok(lesson.id.startsWith("c5s6"), `${lesson.id} step ${i + 1}: check "trap" is only for c5s6 trap lessons`);
+        assert.ok(typeof step.blunder === "string" && step.blunder.trim(), `${lesson.id} step ${i + 1}: check "trap" needs blunder`);
+        const game = new Chess(step.fen);
+        const replies = [];
+        for (const [k, uci] of step.line.entries()) {
+          const move = game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+          assert.ok(move, `${lesson.id} step ${i + 1}: illegal line move ${uci}`);
+          if (k % 2 === 1) replies.push(move.san.replace(/[+#]/g, ""));
+        }
+        const hits = replies.filter((san) => san === step.blunder.replace(/[+#]/g, ""));
+        assert.equal(hits.length, 1, `${lesson.id} step ${i + 1}: blunder "${step.blunder}" must name one reply (${replies.join(", ")})`);
       }
     }
   }

@@ -259,10 +259,16 @@ share cards, an opening trainer with spaced repetition, an in-app feedback link,
 ## Change log
 
 - 2026-12-18: PR review fixes (A30). Made chapter 5 engine-checked like chapters 2 to 6 and added `check: "trap"`
-  for four deliberate opponent blunders in c5s6 (player moves are still checked); fixed `c5s6l3` step 2 (`Nc3`,
-  `Bb3` instead of `Nxd5`, which lost 238 cp). Removed the 83 phase themes `opening`, `middlegame` and `endgame`:
-  Homework now uses pattern themes only (103 lessons themed, 58 omit `themes`). Recorded A31 (old prompts that name
-  moves), A32 (choose distractors need human review) and A33 (Academy phone review).
+  for deliberate opponent blunders in c5s6. Each trap step names its one blunder reply in `blunder` (SAN); the
+  validator skips only that reply and engine-checks the other replies. Three trap steps remain in c5s6 (`c5s6l2`
+  step 2 `Bxd1`, `c5s6l4` step 1 `Nxf7`, `c5s6l5` step 3 `Qd5`). Fixed the other replies found this way: `c5s6l4`
+  step 1 now stops after `...Qxg2` (`Rf1` lost 114 cp), and step 4 uses `...Bb4 Bd2 ...Qxa1` (`Qd2` lost 127 cp)
+  and is now engine-checked. Also fixed `c5s6l3` step 2 (`Nc3`, `Bb3` instead of `Nxd5`, which lost 238 cp).
+  Removed the 83 phase themes `opening`, `middlegame` and `endgame`: Homework now uses pattern themes only (103
+  lessons themed in chapters 2 to 6, 58 omit `themes`). Accepted trade-off: chapters 5 and 6 feed Homework from
+  only 5 and 7 themed lessons, so Homework comes mostly from chapters 2 and 3 (64 of the 103 themed lessons).
+  Recorded A31 (old prompts that name moves), A32 (choose distractors need human review) and A33 (Academy phone
+  review).
 - 2026-12-18: lesson audit fixes (A30). Fixed the c6 blunders and the Greek gift text, removed every `check: "legal"`
   from chapter 6, fixed the other confirmed content errors across chapters 1 to 5, made the validator use a fixed
   depth 16 and check replies and `alt` moves, added the promote-goal check, named every player move in the 136
