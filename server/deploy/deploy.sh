@@ -16,8 +16,9 @@ ssh "$HOST" "mkdir -p /opt/knightschool-server/data /opt/knightschool-server/key
   chmod 600 /opt/knightschool-server/keys/*.p8 2>/dev/null || true"
 rsync -az --delete --exclude node_modules --exclude data --exclude keys --exclude test ./ "$HOST:/opt/knightschool-server/"
 
+# One-time, on the server: /opt/knightschool-server/.env holds BOT_KEY, BOT_EMAIL and BOT_PASSWORD (chmod 600, never in git).
 echo "==> Installing dependencies and (re)starting the pm2 process"
-ssh "$HOST" "cd /opt/knightschool-server && npm ci --omit=dev --no-audit --no-fund && pm2 startOrReload deploy/ecosystem.config.js && pm2 save"
+ssh "$HOST" "cd /opt/knightschool-server && npm ci --omit=dev --no-audit --no-fund && set -a; [ -f .env ] && . ./.env; set +a; pm2 startOrReload deploy/ecosystem.config.js --update-env && pm2 save"
 
 echo "==> nginx site + certificate for $DOMAIN"
 ssh "$HOST" DOMAIN="$DOMAIN" bash -s <<'REMOTE'

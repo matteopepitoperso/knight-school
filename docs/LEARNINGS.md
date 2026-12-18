@@ -468,6 +468,9 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   screen, so a normal iCloud sign-in never silently creates a game-server account.
 - **Deleting must reach the server.** The in-app delete flow calls `DELETE /v1/me` first and stops if the server is
   unreachable, so nothing is half deleted (App Review 5.1.1).
+- **A bot is part of shipping online play.** Apple's reviewer cannot test a two-player feature alone, and a new player
+  has no friends yet. KnightBot is a normal API client (not special code in the server), marked by a secret key, and the
+  app must label it. Test it end to end with the real server and tiny delays.
 
 ## Open items
 

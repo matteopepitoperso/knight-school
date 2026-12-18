@@ -85,9 +85,38 @@ the bundle id is the owner's go (with the DNS record and the VPS deploy). Until 
   "Delete my online account".
 - Push permission is requested (`push.postMessage("register")`) once a game exists, never at launch.
 - Test: `tests/online.mjs` starts the real server in memory and plays through the UI with two or three browsers.
+## KnightBot
+
+A house player so that App Review (and a player with no friends yet) always has an opponent. It is an ordinary account
+driven through the public API (`server/bot/bot.js`, run by pm2 as `knightschool-bot`): it accepts challenges sent to
+`KnightBot`, answers a move after 4 to 20 seconds, takes open seeks that waited 5 minutes (at most 8 games at once),
+accepts a draw in a long game. It plays a few plies of material search with some noise (`server/src/botplay.js`, about
+800 strength, one move in six is a lesser one). The server marks it (`bot: true` on users and opponents) only when it
+registers with the secret `BOT_KEY`; the app must show a "bot" tag so nobody thinks it is a person. Rating is fixed at 800.
+Secrets (`BOT_KEY`, `BOT_EMAIL`, `BOT_PASSWORD`) live in `/opt/knightschool-server/.env` on the VPS, never in git.
+
+## Release plan for online play (do in this order; each step with the owner's go where marked)
+
+1. **Client merged and green** (`npm test`, `npm run test:server`), BACKLOG W5 updated.
+2. **[OWNER GO] DNS:** A record `knightschool` to the VPS (DNS only) in the matteomajnoni.com Cloudflare zone. Never touch
+   email records.
+3. **[OWNER GO] Deploy:** put `BOT_KEY`, `BOT_EMAIL`, `BOT_PASSWORD` in `/opt/knightschool-server/.env` on the VPS, run
+   `./server/deploy/deploy.sh`, then a production smoke test with two throwaway accounts and the bot (accounts delete
+   themselves). The deploy script already checks `/v1/health`.
+4. **[OWNER GO] Push capability:** enable Push Notifications on the bundle id (API) and add the `aps-environment`
+   entitlement in `App/App.entitlements`; archive; check a real push on a phone (sandbox via Xcode, production via TestFlight).
+5. **Privacy page:** `website/privacy.html` already has the online section (dated 18 December 2026). Publish it to
+   matteomajnoni.com/knightschool/privacy through the site repo PR BEFORE the build goes to review.
+6. **App Privacy answers** (App Store Connect website, by hand): add Contact Info (email), Identifiers (user ID) and
+   User Content / Gameplay Content, all linked to the user, none used for tracking. Compare with the page.
+7. **Review notes** (`appstore/review-notes.txt`): section 3 (how to reach online play, a demo email account created on the
+   production server, KnightBot as opponent, account deletion also deletes the server account), section 4 (our own game
+   server for optional online play; Apple push), section 6 (no chat, usernames only), section 1 (re-record the screen recording with
+   the online flow on a device). The first screen of the app does not change.
+8. **Listing text** and screenshots (an Online games screenshot), then `scripts/submit.sh` or `ship.mjs replace --go` on the owner's go.
 
 ## Not decided or not built
 
 - Blocking and reporting players (needed if chat or free-text profiles are ever added; usernames only for now).
-- Live games with server clocks. Server-side bot opponent.
+- Live games with server clocks. A stronger bot (Stockfish on the server).
 - Universal links for share codes (for now: a code the friend types, later a `knightschool://join/<code>` link).
