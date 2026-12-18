@@ -33,7 +33,7 @@ const DEFAULT_GAME = { color: "r", time: "none", help: true, evalBar: true };
 // Rating change. A new player moves faster (K 40 for 10 games, then 32, then 24 from game 30). The built-in bots are
 // rated with an uncertainty of about 150, so their results count 30 percent less, and a loss to a bot far below you
 // never costs more than 15 points.
-function ratingChange(before, opponent, score, games, builtIn) {
+export function ratingChange(before, opponent, score, games, builtIn) {
   const k = games < 10 ? 40 : games < 30 ? 32 : 24;
   let { delta } = eloDelta(before, opponent, score, k);
   if (builtIn) delta = Math.round(delta * 0.7);

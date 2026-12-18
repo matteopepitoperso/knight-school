@@ -63,7 +63,7 @@ status. Statuses: `todo`, `doing`, `done` (put the PR number), `declined` (owner
 | W2 | Review of lessons scored 1 or 2 stars | Wish | Yes | done (batch B) |
 | W3 | Rate-the-app prompt | Wish | Yes | done in code (batch B), only a phone shows the sheet |
 | W4 | Tools (analysis board, PGN archive, timed puzzles) | Wish | Later | parked |
-| W5 | Correspondence chess (play friends online) | Wish | Yes, all at start: friends by username, share code, open seeks; 1/3/7 days per move (default 3); Apple + email sign-in; uses the existing game rating; subdomain knightschool.matteomajnoni.com | doing: server done and tested (PR), client, push, privacy and review next. See docs/ONLINE.md |
+| W5 | Correspondence chess (play friends online) | Wish | Yes, all at start: friends by username, share code, open seeks; 1/3/7 days per move (default 3); Apple + email sign-in; uses the existing game rating; subdomain knightschool.matteomajnoni.com | doing: server and shell bridge merged; web client built (js/online/, Online panel on the Play tab, tests/online.mjs, PR). Not deployed: DNS, VPS, Push capability, privacy page and review notes need the owner. See docs/ONLINE.md |
 
 ## Details and planned solutions
 

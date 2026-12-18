@@ -453,6 +453,21 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   fake push collector, an injectable clock and a fake Apple verifier. The deploy script ends with a body check on
   `/v1/health`.
 
+## Online client (twentieth round)
+
+- **Test against the real server, not a mock.** `tests/online.mjs` loads `server/src/app.js` with `openDb(":memory:")`
+  in the test process, points the page at it with localStorage `ks-online-url`, and drives two or three browser
+  contexts through the UI. Server and client can no longer drift apart unnoticed.
+- **`bindBoard` adds window listeners on every call.** Build the game screen once and redraw it; never rebuild the
+  board element and bind again. Same for panel click handlers: one delegated listener (`data-act`) on the overlay.
+- **Count a finished game exactly once.** Updates arrive twice (the HTTP reply and the WebSocket) and again after a
+  reload. The guard is the game id in `state.onlineDone` plus `gameId` in the history entry; `mergeStates` unions it.
+- **A "back" button that closes the panel is a test trap.** In the robot, use a helper that goes to the list from
+  wherever the player is instead of tapping the close button blindly.
+- **Ignore the Apple token unless asked.** `onAppleToken` is only acted on after the person tapped Apple on the online
+  screen, so a normal iCloud sign-in never silently creates a game-server account.
+- **Deleting must reach the server.** The in-app delete flow calls `DELETE /v1/me` first and stops if the server is
+  unreachable, so nothing is half deleted (App Review 5.1.1).
 - **A bot is part of shipping online play.** Apple's reviewer cannot test a two-player feature alone, and a new player
   has no friends yet. KnightBot is a normal API client (not special code in the server), marked by a secret key, and the
   app must label it. Test it end to end with the real server and tiny delays.

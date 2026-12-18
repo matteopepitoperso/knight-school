@@ -76,6 +76,7 @@ const KIND_LABEL = {
   play: "Game",
   league: "League",
   puzzle: "Puzzle",
+  online: "Online",
 };
 
 const RESULT_LABEL = {

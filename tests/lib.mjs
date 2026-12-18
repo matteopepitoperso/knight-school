@@ -105,6 +105,7 @@ export async function suite(name, body, { root = ROOT } = {}) {
     console.log(`PASS ${name} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
     return 0;
   } catch (error) {
+    if (process.env.DEBUG) console.log(error.stack);
     console.log(`FAIL ${name}: ${String(error.message || error).split("\n").slice(0, 6).join("\n  ")}`);
     return 1;
   } finally {
