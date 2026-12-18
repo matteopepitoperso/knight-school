@@ -62,10 +62,10 @@ export default {
           "text": "Look at the pawns in front of the black king. Is there a square left for it?",
           "fen": "6k1/5pp1/7p/8/8/8/8/R3K3 w - - 0 1",
           "options": [
-            "Yes, it is mate",
-            "No, the king escapes to h7"
+            "No, the king escapes to h7",
+            "Yes, it is mate"
           ],
-          "answer": 1,
+          "answer": 0,
           "explain": "Black's h-pawn moved to h6, which gave the king a square on h7. That escape square is called luft."
         },
         {
@@ -116,15 +116,10 @@ export default {
             "h2h3"
           ],
           "alt": [
-            "g2g3",
-            "f2f3",
-            "g2g4",
-            "f2f4",
-            "h2h4"
+            "f2f3"
           ],
-          "check": "legal",
           "hint": "Move a pawn in front of the king by one or two squares.",
-          "explain": "h3 gives the king the h2 square. Now Rd1+ is answered by Kh2. Any of the pawn moves in front of the king would also do."
+          "explain": "h3 gives the king the h2 square. Now Rd1+ is answered by Kh2. f3 also works."
         },
         {
           "type": "move",
@@ -136,14 +131,10 @@ export default {
           ],
           "alt": [
             "g7g6",
-            "f7f6",
-            "h7h5",
-            "g7g5",
-            "f7f5"
+            "f7f6"
           ],
-          "check": "legal",
           "hint": "Move a pawn in front of the king.",
-          "explain": "h6 gives the king the h7 square, so Rd8+ is no longer mate. Luft is cheap insurance."
+          "explain": "h6 gives the king the h7 square, so Rd8+ is no longer mate. g6 or f6 would also give the king air."
         },
         {
           "type": "move",

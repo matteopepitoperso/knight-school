@@ -8,6 +8,7 @@ export default {
       id: "c4s6l1",
       title: "King first",
       goal: "Bring the king to the centre before anything else",
+      themes: ["endgame", "quietMove"],
       steps: [
         {
           type: "squares",
@@ -70,6 +71,7 @@ export default {
       id: "c4s6l2",
       title: "Convert an extra pawn",
       goal: "Turn a one-pawn lead into a win",
+      themes: ["endgame", "promotion"],
       steps: [
         {
           type: "squares",
@@ -136,6 +138,7 @@ export default {
       id: "c4s6l3",
       title: "Queen against a pawn",
       goal: "Stop a far-advanced pawn and mate",
+      themes: ["endgame", "promotion", "mateIn1"],
       steps: [
         {
           type: "squares",

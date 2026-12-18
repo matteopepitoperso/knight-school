@@ -73,6 +73,9 @@ export default {
           "answer": 0,
           "explain": "Two or three real candidates is enough. The first move that comes to mind is often not the best one."
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -138,6 +141,9 @@ export default {
           "answer": 1,
           "explain": "Forcing moves limit your opponent's replies, so they are the easiest to calculate and the most likely to win something."
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -152,7 +158,7 @@ export default {
           "type": "squares",
           "text": "Before you move, ask: what does my opponent want? The knight on d4 has a nasty plan. Which square does it want?",
           "prompt": "Tap the square Black's knight wants to jump to.",
-          "fen": "r3k2r/ppp2ppp/8/8/3n4/8/PPP2PPP/R3K2R w KQkq - 0 1",
+          "fen": "r3k2r/ppp2ppp/8/8/3n4/2N5/PPP2PPP/R3K2R w KQkq - 0 1",
           "targets": [
             "c2"
           ],
@@ -160,15 +166,17 @@ export default {
         },
         {
           "type": "move",
-          "text": "The best answer often stops the threat and attacks something. Here a pawn move does both.",
-          "prompt": "Stop the fork with tempo.",
-          "fen": "r3k2r/ppp2ppp/8/8/3n4/8/PPP2PPP/R3K2R w KQkq - 0 1",
+          "text": "The best answer often stops the threat and saves a piece. Here castling or moving the rook does both.",
+          "prompt": "Stop the fork. Save the king and rook.",
+          "fen": "r3k2r/ppp2ppp/8/8/3n4/2N5/PPP2PPP/R3K2R w KQkq - 0 1",
           "line": [
-            "c2c3"
+            "e1c1"
           ],
-          "check": "legal",
-          "hint": "Move the pawn that is the target and attack the knight.",
-          "explain": "c3 removes the c2 target and attacks the knight, so it has to move. The threat is gone and White gained a tempo."
+          "hint": "Castle queenside, or move the a1 rook.",
+          "explain": "O-O-O moves the king and rook off the fork squares, so Nc2 is no longer a fork. Rc1 does the same: after Nc2+ the rook takes the knight. Pushing c3 fails, because Nc2+ still forks the king and the rook.",
+          "alt": [
+            "a1c1"
+          ]
         },
         {
           "type": "move",
@@ -200,13 +208,13 @@ export default {
           "type": "choose",
           "text": "Part of every move is reading what your opponent just did.",
           "prompt": "What should you check right after your opponent moves?",
-          "fen": "r3k2r/ppp2ppp/8/8/3n4/8/PPP2PPP/R3K2R w KQkq - 0 1",
+          "fen": "r3k2r/ppp2ppp/8/8/3n4/2N5/PPP2PPP/R3K2R w KQkq - 0 1",
           "options": [
-            "What threat did the last move create?",
             "How many pawns are left",
-            "Whether it is time to resign"
+            "Whether it is time to resign",
+            "What threat did the last move create?"
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "Every opponent's move changes something. Find the new threat, and you will rarely be surprised."
         }
       ]
@@ -273,11 +281,11 @@ export default {
           "prompt": "When do you run the blunder check?",
           "fen": "r3k3/8/8/1b6/8/3N4/8/4K3 w - - 0 1",
           "options": [
-            "Only in lost positions",
             "Before every single move",
+            "Only in lost positions",
             "Only when you are short of time"
           ],
-          "answer": 1,
+          "answer": 0,
           "explain": "Every move, even in a won position. Most games below master level are decided by blunders, not by brilliance."
         }
       ]
@@ -339,13 +347,16 @@ export default {
           "text": "Evaluate each plan the same way, then compare.",
           "fen": "3r2k1/pp3ppp/8/8/8/8/PP3PPP/R5K1 w - - 0 1",
           "options": [
-            "The one that fixes a weakness or uses an asset",
             "Pick the flashiest",
+            "The one that fixes a weakness or uses an asset",
             "Toss a coin"
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "A plan should answer the main feature of the position: your weakest piece, their weakest pawn, or an open file."
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -417,6 +428,9 @@ export default {
           "minRating": 900,
           "maxRating": 1500
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     }
   ]

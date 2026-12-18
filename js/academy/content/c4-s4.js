@@ -8,6 +8,7 @@ export default {
       id: "c4s4l1",
       title: "The wrong-coloured rook pawn",
       goal: "Spot when bishop plus rook pawn only draws",
+      themes: ["endgame"],
       steps: [
         {
           type: "squares",
@@ -22,8 +23,8 @@ export default {
           prompt: "White has a bishop and a pawn. Does White win?",
           text: "The bishop is on f1, a light square. The promotion square h8 is dark.",
           fen: "7k/8/6K1/7P/8/8/8/5B2 w - - 0 1",
-          options: ["Yes, extra bishop", "No, it is a draw"],
-          answer: 1,
+          options: ["No, it is a draw", "Yes, extra bishop"],
+          answer: 0,
           explain: "The bishop cannot control h8. The black king shuffles h8-g8, and White can never force the pawn through without stalemate. It is a draw.",
         },
         {
@@ -63,8 +64,8 @@ export default {
           orientation: "b",
           goal: "mate",
           maxMoves: 11,
-          hint: "Push the pawn, and bring your king close.",
-          explain: "Your bishop is light-squared and h1 is a light square, so it controls the corner. The white king cannot hide there, and your pawn promotes or mates.",
+          hint: "Bg6 first. Do not push the pawn too soon: h2 now is stalemate.",
+          explain: "Your bishop is light-squared and h1 is a light square. Play Bg6 first: after Kg1, h2+ comes with check, and the king and bishop close in for mate. Pushing h2 at once is stalemate.",
         },
       ],
     },
@@ -72,6 +73,7 @@ export default {
       id: "c4s4l2",
       title: "Bishop or knight?",
       goal: "See what each piece does best",
+      themes: ["endgame"],
       steps: [
         {
           type: "move",
@@ -79,7 +81,6 @@ export default {
           text: "Bishops love open boards with pawns on both wings. Knights love closed positions, and they can hop to squares of either colour. First, a knight check: it jumps in and cannot be blocked.",
           fen: "8/8/8/3k4/8/8/8/1N2K3 w - - 0 1",
           line: ["b1c3"],
-          check: "legal",
           hint: "From b1 the knight jumps to c3.",
           explain: "Nc3+ checks the king on d5 with a jump. A knight check cannot be blocked, so the king has to move or capture the knight.",
         },
@@ -136,6 +137,7 @@ export default {
       id: "c4s4l3",
       title: "Opposite-coloured bishops",
       goal: "Know why an extra pawn often only draws",
+      themes: ["endgame", "defensiveMove"],
       steps: [
         {
           type: "squares",
@@ -257,6 +259,7 @@ export default {
       id: "c4s4l5",
       title: "Activate the king",
       goal: "March the king to the centre in the endgame",
+      themes: ["endgame", "quietMove"],
       steps: [
         {
           type: "squares",

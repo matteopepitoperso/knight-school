@@ -51,12 +51,12 @@ export default {
       steps: [
         {
           type: "move",
-          text: "The Greek gift: a bishop takes h7 with check. If the king takes, Qh5+ Kg8 Qh7 is mate, because the knight on g5 guards h7. You need the knight, the queen and a bishop on the b1-h7 diagonal.",
-          prompt: "Play the Greek gift.",
+          text: "The Greek gift: a bishop takes h7 with check. The knight on g5 guards h7, so the king cannot take the bishop. It must step to h8, and Qh5 keeps the attack going. You need the knight, the queen and a bishop on the b1-h7 diagonal.",
+          prompt: "Play the Greek gift with Bxh7+ and Qh5.",
           fen: "r2q1rk1/pp1bbppp/2p5/6N1/8/3B4/PPP2PPP/R1BQ1RK1 w - - 0 1",
           line: ["d3h7", "g8h8", "d1h5"],
           hint: "Bishop to h7, with check.",
-          explain: "Bxh7+ wins a pawn with check. If the king takes, Qh5+ Kg8 Qh7 is checkmate. If it steps to h8, you are a pawn up and Qh5 keeps the attack going.",
+          explain: "Bxh7+ wins a pawn with check. The knight on g5 guards h7, so the king cannot take; it must go to h8. Then Qh5 keeps the attack going and you are a pawn up.",
         },
         {
           type: "move",

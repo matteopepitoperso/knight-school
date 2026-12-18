@@ -12,6 +12,10 @@ node tools/academy-validate.mjs js/academy/content/c3.js          # one chapter,
 node tools/academy-validate.mjs js/academy/content/c3.js --fast   # structure and legality only
 ```
 
+Stockfish searches use a fixed depth of 16, so a run gives the same answer on every machine. For every `move`
+step that is judged `"best"`, the validator checks each player move, the opponent's replies in the line, and every
+`alt` move: it must be the engine's best move or within 0.30 pawns, or be a forced mate when the engine finds mate.
+
 ## Shape
 
 ```js
@@ -67,13 +71,15 @@ Never use an emoji.
 - The side to move in `fen` is the player.
 - `line` is UCI moves: player move, opponent reply, player move, ... The app plays the replies itself.
   The line must end on a player move (an odd number of moves), so lines have length 1, 3 or 5.
-- `alt` (optional): other first moves that also count (UCI strings). Only when they really are equally good.
+- `alt` (optional): other first moves that also count (UCI strings). Only when they really are equally good;
+  the validator judges every alt with the same limit as the move.
 - `hint` shown after a first miss. `explain` shown on success (and why the move works). Always write both.
 - Promotions in UCI: `e7e8q`.
 - `check` (optional): how the validator judges the first move.
   `"best"` (default for chapters 2, 3, 4, 6): it must be Stockfish's best move, or within 0.30 pawns of it,
   or be a forced mate when the engine finds mate. `"legal"` (default for chapters 1 and 5): only legality.
-  Opening lines are judged `"legal"`: a theory line can be playable without being engine best.
+  Opening lines are judged `"legal"`: a theory line can be playable without being engine best. An explicit
+  `check: "legal"` is an error in chapters 2, 3, 4 and 6: fix the move, add `alt` moves, or change the step.
 
 ### `choose`: multiple choice
 ```js
@@ -108,8 +114,10 @@ Use these for practice at the end of a lesson, and as the "test" step of a lesso
 ```
 `goal`: `"mate"` (deliver checkmate within `maxMoves` of your own moves) or `"promote"` (promote a pawn within `maxMoves`).
 The engine plays the other side at full strength. The player moves first in the position (it must be the player's turn).
-`maxMoves` must be generous: the validator checks the engine can win within `maxMoves` for you, then you get 3 extra
-moves of slack in the app. Use `play` for endgames only (king and queen, king and rook, pawn races, the opposition).
+`maxMoves` must be generous: the validator checks the `mate` goal (a forced mate within `maxMoves`) and the `promote`
+goal (the player has a pawn that can reach promotion within `maxMoves` and the engine sees a winning position), then
+you get 3 extra moves of slack in the app. Use `play` for endgames only (king and queen, king and rook, pawn races,
+the opposition).
 
 ## Teaching rules: learn by doing
 

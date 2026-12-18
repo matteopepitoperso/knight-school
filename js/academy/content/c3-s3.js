@@ -24,9 +24,9 @@ export default {
           text: "Knights are great at this too: they can check from a square the other pieces cannot reach.",
           prompt: "Move the knight with check and uncover the rook.",
           fen: "3q2k1/4pppp/8/3N4/8/8/5PPP/3R2K1 w - - 0 1",
-          line: ["d5f6", "e7f6", "d1d8"],
+          line: ["d5f6", "g7f6", "d1d8"],
           hint: "Which knight jump gives check to the king on g8?",
-          explain: "Nf6+ is check, and the knight's jump opens the d-file, so the rook attacks the queen on d8. After exf6, Rxd8 is even checkmate, because the pawns on f7, g7 and h7 box the king in.",
+          explain: "Nf6+ is check, and the knight's jump opens the d-file, so the rook attacks the queen on d8. Black must take with the g-pawn: after gxf6, Rxd8 wins the queen. If exf6 instead, Rxd8 is checkmate, because the pawns on f7, g7 and h7 box the king in.",
         },
         {
           type: "move",
@@ -158,9 +158,9 @@ export default {
           prompt: "Black to move. Uncover an attack on the queen with check.",
           fen: "2r3k1/5ppp/8/2b5/8/8/5PPP/2Q3K1 b - - 0 1",
           orientation: "b",
-          line: ["c5f2", "g1h1", "c8c1"],
+          line: ["c5f2", "g1f2", "c8c1"],
           hint: "The bishop captures a pawn with check.",
-          explain: "Bxf2+ is check and opens the c-file, so the rook on c8 attacks the queen on c1. If the king steps to h1, Rxc1 is checkmate. If it takes the bishop, Rxc1 still wins the queen.",
+          explain: "Bxf2+ is check and opens the c-file, so the rook on c8 attacks the queen on c1. If the king takes the bishop, Rxc1 wins the queen. If it steps to h1, Rxc1 is checkmate.",
         },
         {
           type: "move",

@@ -24,6 +24,7 @@ Only `playwright-core` is installed (no browser download). The runner looks for 
 | Test | Covers |
 |---|---|
 | `merge` (`tools/test-merge.mjs`) | Cross-device save merge never loses progress |
+| `academy` | Fast Academy content checks: structure, no engine-check bypass, choose answer balance, homework themes, duplicates, chapter 5 prompts |
 | `puzzles` | Wrong move is answered and taken back, hint square shows, profile name persists |
 | `lessons` | Plays real lessons through the UI (first lesson of c1 and c3; `--all`: first, middle, last of each chapter) |
 | `review` | Game review: arrows, legend, graph dots, mistake jump, an unreadable game can be cancelled |

@@ -75,10 +75,10 @@ export default {
           "prompt": "Which white rook is doing more?",
           "fen": "6k1/pp3ppp/8/8/8/8/PP3PPP/R2R2K1 w - - 0 1",
           "options": [
-            "The rook on a1",
-            "The rook on d1"
+            "The rook on d1",
+            "The rook on a1"
           ],
-          "answer": 1,
+          "answer": 0,
           "explain": "The d-file is open, so the rook on d1 can go all the way up. The rook on a1 is stuck behind its own a2 pawn.",
           "marks": {
             "arrows": [
@@ -112,10 +112,12 @@ export default {
           "line": [
             "a3c4"
           ],
-          "check": "legal",
           "hint": "Look for a square in the middle where it cannot be chased away.",
           "explain": "On c4 the knight stands near the centre, covers e5, d6 and b6, and no black pawn can kick it. 'A knight on the rim is dim.'"
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -147,7 +149,6 @@ export default {
           "alt": [
             "b1c3"
           ],
-          "check": "legal",
           "hint": "A knight move that eyes e5.",
           "explain": "Nf3 puts the knight next to the centre, where it attacks e5 and controls d4."
         },
@@ -157,11 +158,11 @@ export default {
           "prompt": "How many squares does a knight on h1 attack?",
           "fen": "4k3/8/8/8/8/8/8/4K2N w - - 0 1",
           "options": [
-            "Two",
             "Four",
+            "Two",
             "Eight"
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "Only f2 and g3. A knight loses about three quarters of its power in the corner, which is why it should head for the centre.",
           "marks": {
             "squares": [
@@ -184,7 +185,6 @@ export default {
           "line": [
             "f3e5"
           ],
-          "check": "legal",
           "hint": "Which central square can no black pawn attack?",
           "explain": "On e5 the knight is in the middle, attacks d7, f7 and c6, and black has no pawn on d6 or f6 to kick it away."
         },
@@ -201,16 +201,19 @@ export default {
         },
         {
           "type": "move",
-          "text": "A rook wants an open file, and best of all the seventh rank.",
-          "prompt": "Put the rook on the open file, as high as it can go.",
+          "text": "A rook wants an open file. Put it there, but keep it safe from the enemy king.",
+          "prompt": "Put the rook on the open file.",
           "fen": "4k3/pp3ppp/8/8/8/8/PP3PPP/3RK3 w - - 0 1",
           "line": [
-            "d1d7"
+            "d1d3"
           ],
-          "check": "legal",
-          "hint": "A rook is active on an open file, and best of all on the seventh rank.",
-          "explain": "Rd7 lands on the open d-file and the seventh rank, attacking b7 and f7. A rook should always look for open lines."
+          "hint": "A rook move on the d-file, to a square the king cannot take.",
+          "explain": "Rd3 puts the rook on the open d-file and eyes the seventh rank from a safe square. Rd7 would be taken by the king.",
+          "alt": []
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -256,23 +259,23 @@ export default {
           "fen": "r1bq1rk1/pp3ppp/2nbpn2/2pp4/8/N2P1NP1/PPP1PPBP/R1BQ1RK1 b - - 0 8",
           "options": [
             "Attack straight away",
-            "Develop the idle pieces first",
-            "Trade queens"
+            "Trade queens",
+            "Develop the idle pieces first"
           ],
-          "answer": 1,
+          "answer": 2,
           "explain": "The pieces on a8 and c8 are the least active, so they are the worst. Bringing them into play first, for example with b6 and Bb7, gives the best chance for any later attack."
         },
         {
           "type": "move",
-          "text": "Improve the worst piece: reroute it toward the centre.",
+          "text": "Improve the worst piece: give it a strong square.",
           "prompt": "Reroute the bad knight to a strong square.",
-          "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/4P3/N4N2/PPPP1PPP/R1BQKB1R w KQkq - 0 5",
+          "fen": "r1bq1rk1/pp3ppp/2nbpn2/2pp4/8/N2P1NP1/PPP1PPBP/R1BQ1RK1 w - - 0 8",
           "line": [
-            "a3c4"
+            "a3b5"
           ],
-          "check": "legal",
-          "hint": "One jump brings the knight from the rim toward the centre.",
-          "explain": "On c4 the knight eyes the centre (e5, d6, b6) and is no longer on the edge. Notice that no black pawn can attack it there."
+          "hint": "One jump takes the knight off the rim, to a square no pawn can attack.",
+          "explain": "On b5 the knight leaves the edge, attacks the bishop on d6, and no black pawn can chase it. The worst piece now works.",
+          "alt": []
         },
         {
           "type": "move",
@@ -282,7 +285,6 @@ export default {
           "line": [
             "a1d1"
           ],
-          "check": "legal",
           "hint": "Which file would you like your rook on?",
           "explain": "A rook belongs on an open or half-open file. The d-file is open, so Rd1 brings the idle rook into play."
         },
@@ -294,10 +296,12 @@ export default {
           "line": [
             "c1g5"
           ],
-          "check": "legal",
           "hint": "The diagonal c1-h6 is open now that the d-pawn moved.",
           "explain": "With the d-pawn out of the way the bishop can leave c1. Bg5 pins the f6 knight against the queen and puts the worst piece to work."
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -348,7 +352,6 @@ export default {
           "line": [
             "d2e4"
           ],
-          "check": "legal",
           "hint": "Capture the piece that is doing the most for Black.",
           "explain": "Nxe4 removes black's best piece. Black recaptures with the d-pawn, and White's remaining pieces are no worse."
         },
@@ -358,11 +361,11 @@ export default {
           "prompt": "White has a cramped position. Which plan helps most?",
           "fen": "r2q1rk1/pp3ppp/2pb1n2/3p4/3P4/2P1PN2/PP1B1PPP/R2Q1RK1 w - - 0 1",
           "options": [
-            "Keep all the pieces on",
             "Trade a pair of pieces to free the position",
+            "Keep all the pieces on",
             "Push the h-pawn"
           ],
-          "answer": 1,
+          "answer": 0,
           "explain": "When you have less space, every trade gives your remaining pieces more room. The side with more space wants the opposite: keep pieces on."
         },
         {
@@ -383,10 +386,12 @@ export default {
           "line": [
             "c3d5"
           ],
-          "check": "legal",
           "hint": "Capture the knight on d5.",
           "explain": "Nxd5 trades a piece for an equally active piece, and White's structure stays intact."
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -405,7 +410,6 @@ export default {
           "alt": [
             "d2d4"
           ],
-          "check": "legal",
           "hint": "A centre pawn two squares.",
           "explain": "A centre pawn claims space and opens lines for your pieces. It is a move with a purpose, so no tempo is wasted."
         },
@@ -415,11 +419,11 @@ export default {
           "prompt": "Both sides have developed two pieces. What should White do next?",
           "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
           "options": [
-            "Castle to protect the king",
             "Move the f3 knight again",
+            "Castle to protect the king",
             "Push the a-pawn"
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "Castling develops the rook and tucks the king away in one move. Moving a developed piece again or pushing a flank pawn wastes time."
         },
         {
@@ -441,7 +445,6 @@ export default {
           "line": [
             "d2d4"
           ],
-          "check": "legal",
           "hint": "A pawn move that threatens to open lines against the queen.",
           "explain": "d4 attacks the e5 pawn. If Black takes, Nxd4 develops with a threat on the queen. Chasing a queen with developing moves gains tempo after tempo."
         },
@@ -468,10 +471,13 @@ export default {
           "line": [
             "e1g1"
           ],
-          "check": "legal",
           "hint": "One move does both jobs.",
           "explain": "Castling tucks the king behind its pawns and puts the rook on f1 in a single move. That is a tempo well spent."
         }
+      ],
+      "themes": [
+        "opening",
+        "middlegame"
       ]
     },
     {
@@ -487,7 +493,6 @@ export default {
           "line": [
             "d1d7"
           ],
-          "check": "legal",
           "hint": "Which file is open, and which rank is best for a rook?",
           "explain": "Rd7 puts the rook on the open file and the seventh rank. It attacks b7 and f7 and ties black's pieces to defence."
         },
@@ -539,10 +544,10 @@ export default {
           "prompt": "A good plan when you have no direct threats is...",
           "options": [
             "Moving pawns around randomly",
-            "Improving your worst piece",
-            "Offering a queen trade"
+            "Offering a queen trade",
+            "Improving your worst piece"
           ],
-          "answer": 1,
+          "answer": 2,
           "explain": "Find your worst piece and bring it into play. That is a plan you can follow in almost every position."
         },
         {
@@ -559,6 +564,9 @@ export default {
           "minRating": 900,
           "maxRating": 1400
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     }
   ]

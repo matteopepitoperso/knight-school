@@ -8,6 +8,7 @@ export default {
       id: "c4s2l1",
       title: "King and queen mate",
       goal: "Checkmate a bare king with a queen",
+      themes: ["endgame", "mateIn1"],
       steps: [
         {
           type: "move",
@@ -15,7 +16,6 @@ export default {
           text: "The queen takes away squares and builds a smaller and smaller box. Your king walks over to help, and the mate happens on the edge of the board. Start with Qd4.",
           fen: "8/8/2k5/8/8/8/5Q2/4K3 w - - 0 1",
           line: ["f2d4"],
-          check: "legal",
           hint: "From c6, a knight's move is d4.",
           explain: "From d4 the queen cuts off the d-file and the 4th rank, so the black king is stuck in the top left corner. A queen a knight's move away boxes in the king without giving stalemate.",
         },
@@ -75,6 +75,7 @@ export default {
       id: "c4s2l2",
       title: "King and rook mate",
       goal: "Checkmate a bare king with a rook",
+      themes: ["endgame", "mateIn1"],
       steps: [
         {
           type: "move",
@@ -150,6 +151,7 @@ export default {
       id: "c4s2l3",
       title: "Do not stalemate",
       goal: "Win a won game instead of drawing it",
+      themes: ["endgame", "quietMove"],
       steps: [
         {
           type: "move",
@@ -223,6 +225,7 @@ export default {
       id: "c4s2l4",
       title: "Two bishops mate",
       goal: "Use two bishops to mate in a corner",
+      themes: ["endgame"],
       steps: [
         {
           type: "move",
@@ -230,7 +233,6 @@ export default {
           text: "Two bishops cover many squares and guard each other's gaps. Put this one on c4: it takes e6, f7 and g8 away from the king, and the pair will build a wall.",
           fen: "4k3/8/8/8/8/8/8/2B1KB2 w - - 0 1",
           line: ["f1c4"],
-          check: "legal",
           hint: "The bishop goes from f1 to c4.",
           explain: "Bc4 controls d5, e6, f7 and g8, so the black king loses squares. Two bishops, with the king's help, push the black king into a corner.",
         },
@@ -289,6 +291,7 @@ export default {
       id: "c4s2l5",
       title: "Bishop and knight mate",
       goal: "Meet the hardest basic mate and finish it",
+      themes: ["endgame"],
       steps: [
         {
           type: "squares",

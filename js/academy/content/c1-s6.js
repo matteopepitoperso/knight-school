@@ -22,13 +22,13 @@ export default {
       title: "Piece letters",
       goal: "Read and play moves like e4, Nf3 and Bc4",
       steps: [
-        S("Tap the piece whose letter is Q.", START, ["d1"], "Q is the queen, and she starts on d1.", null, { text: "Moves are written with a **letter for the piece** and the square it goes to: K king, Q queen, R rook, B bishop, N knight (the king already took K). Pawns have no letter, so a pawn move is just a square: e4." }),
+        S("Tap the white queen. Her letter is Q.", START, ["d1"], "Q is the queen, and she starts on d1.", null, { text: "Moves are written with a **letter for the piece** and the square it goes to: K king, Q queen, R rook, B bishop, N knight (the king already took K). Pawns have no letter, so a pawn move is just a square: e4." }),
         M("Play e4.", START, ["e2e4"], "No letter means a pawn: the pawn goes to e4.", "e4 means a pawn moves to e4. Pawn moves have no letter.", { text: "Pawn moves are written with the square only. Play **e4**." }),
         M("Play e5.", AFTER_E4, ["e7e5"], "Black's e-pawn goes to e5.", "e5 is a pawn move, the answer to e4.", { text: "You play Black. Play **e5**." }),
         M("Play Nf3.", AFTER_E5, ["g1f3"], "N is the knight. It goes to f3.", "Nf3 means a knight goes to f3. The letter is N because K is for the king.", { text: "**N** is the knight. Play **Nf3**." }),
         M("Play Nc6.", AFTER_NF3, ["b8c6"], "Black's knight goes to c6.", "Nc6: Black develops a knight to c6, protecting the e5 pawn.", { text: "You play Black. Play **Nc6**." }),
         M("Play Bc4.", AFTER_NC6, ["f1c4"], "B is the bishop. It goes to c4.", "Bc4 means the bishop goes to c4, looking at f7.", { text: "**B** is the bishop. Play **Bc4**." }),
-        C("What does Qh5 mean?", ["A pawn goes to h5", "The queen goes to h5", "The king goes to h5"], 1, "Q is the queen, and h5 is the square. Qh5: the queen goes to h5.", START, { text: "The letter tells you the piece, and the rest is the square." }),
+        C("What does Qh5 mean?", ["A pawn goes to h5", "The king goes to h5", "The queen goes to h5"], 2, "Q is the queen, and h5 is the square. Qh5: the queen goes to h5.", START, { text: "The letter tells you the piece, and the rest is the square." }),
       ],
     },
     {
@@ -41,7 +41,7 @@ export default {
         M("Play Kxf7.", "rnbqkbnr/pppp1Bpp/8/4p3/4P3/8/PPPP1PPP/RNBQK1NR b KQkq - 0 2", ["e8f7"], "The king takes the bishop.", "Kxf7: the king captures the bishop on f7. Nothing protected it.", { text: "You play Black: **Kxf7**. The king takes the bishop." }),
         M("Play exf5.", "k7/8/8/5p2/4P3/8/8/K7 w - - 0 1", ["e4f5"], "The pawn from the e-file captures on f5.", "exf5: the pawn from the e-file takes on f5. For pawn captures, the file the pawn leaves comes first.", { text: "For pawns, write the file they come from: **exf5**." }),
         M("Play Qxf7#.", "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4", ["h5f7"], "The queen captures on f7, supported by the bishop.", "Qxf7# is checkmate: the queen takes the f7 pawn, the bishop protects her, and the king has no escape. This is Scholar's mate.", { text: "**#** means checkmate. Play **Qxf7#**." }),
-        C("Which move is a rook going to e8 with check, not mate?", ["Re8#", "Rxe8", "Re8+"], 2, "Re8+ is a rook move to e8 with check. # would mean mate, and x would mean a capture.", START, { text: "An x is a capture, a + is check and a # is checkmate." }),
+        C("Which move is a rook going to e8 with check, not mate?", ["Re8+", "Re8#", "Rxe8"], 0, "Re8+ is a rook move to e8 with check. # would mean mate, and x would mean a capture.", START, { text: "An x is a capture, a + is check and a # is checkmate." }),
       ],
     },
     {
@@ -67,7 +67,7 @@ export default {
         M("Play 1... e5.", "rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq - 0 1", ["e7e5"], "Black's e-pawn goes two squares.", "Black replies e5, opening the diagonal toward White's king.", { text: "Black's reply, the second half of move 1, is **e5**." }),
         M("Play 2. g4.", "rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2", ["g2g4"], "The g-pawn goes two squares.", "g4 is a terrible move: it opens the diagonal to the white king completely.", { text: "White's second move is **g4**." }),
         M("Play 2... Qh4#.", "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2", ["d8h4"], "The queen goes along the diagonal to h4.", "Qh4# is checkmate: the queen checks along h4-e1 and White cannot block, capture or escape. This is Fool's mate.", { text: "The punishment: **Qh4#**." }),
-        C("Who won this game?", ["White", "Black", "It was a draw"], 1, "Black won by checkmate on move 2. This is the shortest possible game.", "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2", { text: "Look at the last move: who gave the checkmate?" }),
+        C("Who won this game?", ["White", "It was a draw", "Black"], 2, "Black won by checkmate on move 2. This is the shortest possible game.", "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2", { text: "Look at the last move: who gave the checkmate?" }),
       ],
     },
     {

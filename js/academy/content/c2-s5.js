@@ -22,7 +22,7 @@ export default {
             "f8f7",
             "f3h5"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Check on the h-file with the rook. The king has only one reply.",
           "explain": "Rh8+ leaves the king only f7. Then Bh5+ is mate: the pawn on f6 (guarded by g5) covers e7 and g7, the rook on h8 covers e8, f8 and g8, and Black's own pawn fills e6."
         },
         {
@@ -35,7 +35,7 @@ export default {
             "g1f1",
             "d2d1"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Capture on f1 with check. The king must take back.",
           "explain": "Rxf1+ forces Kxf1, dragging the king off g1. Then Qd1+ is mate: White's own pawns fill f2 and g2, the queen covers e1 and e2, and g1 is on her line."
         },
         {
@@ -48,7 +48,7 @@ export default {
             "g8h8",
             "c7h7"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "A knight check on f6 drives the king into the corner.",
           "explain": "Nxf6+ leaves the king only h8, because the rook on c7 covers g7. Then Rxh7+ is mate: the knight on f6 guards the rook, and the rook covers g7 while the knight covers g8."
         },
         {
@@ -61,7 +61,7 @@ export default {
             "e1f1",
             "h8h1"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Sacrifice the rook on f1 with check. The king must take.",
           "explain": "Rxf1+ forces Kxf1, which puts the king on f1. Then Rh1+ is mate: the queen on c2 covers e2 and f2, White's own pawn fills g2, and e1 is behind the king on the rook's line."
         },
         {
@@ -74,7 +74,7 @@ export default {
             "h6g5",
             "g6g5"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Check with the rook on g6. The bishop can only block.",
           "explain": "Rg6+ forces the bishop to block on g5, because the bishop on d5 covers h1 so the king cannot step there. Then Rxg5+ takes it: Bd5 covers g2 and h1, and White's own rook and pawns fill f1, f2 and h2."
         },
         {
@@ -87,7 +87,7 @@ export default {
             "e2h2",
             "h1h2"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Check on h1 with the rook. White must block with the rook.",
           "explain": "Rh1+ can only be met by a block on h2, because the black king covers g3, g4 and g5 and h5 is on the rook's line. Then Rxh2+ takes the blocker with mate."
         },
         {
@@ -118,7 +118,7 @@ export default {
             "e2d1",
             "e8e1"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Sacrifice the rook on d1 with check. The bishop must take.",
           "explain": "Rd1+ forces Bxd1, which pulls the bishop off e2 where it blocked the e-file. Then Re1+ is protected by the bishop on b4, so the king cannot take it, and the pawn on h3 covers g2."
         },
         {
@@ -131,7 +131,7 @@ export default {
             "g8f8",
             "d1d8"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Give up the queen on f8 with check. The king must take.",
           "explain": "Qxf8+ forces the king to take on f8, away from its shelter. Then Rd8+ is mate: the rook on e1 covers e7 and e8, and Black's own pawns fill f7 and g7."
         },
         {
@@ -144,7 +144,7 @@ export default {
             "h2g3",
             "e5h5"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Jump to g3 with check. The h-pawn must take.",
           "explain": "Ng3+ forces hxg3, which pulls the h-pawn off the h-file. Then Rh5+ is mate: the bishop on c5 covers g1, White's own pawn fills g2, and the rook covers h2."
         },
         {
@@ -157,7 +157,7 @@ export default {
             "b1c1",
             "e2e1"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Capture on c1 with check. The king must take.",
           "explain": "Rxc1+ forces Kxc1, which puts the king on the first rank in front of its own pawns. Then Qe1+ is mate: the pawns fill b2 and c2, the queen covers d1 and d2, and b1 is on her line."
         },
         {
@@ -170,7 +170,7 @@ export default {
             "c8c6",
             "b1b8"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Take on c6 with the bishop, check. The rook must recapture.",
           "explain": "Bxc6+ forces Rxc6, which pulls the rook off c8 where it guarded b8. Then Rb8+ is protected by the knight on a6, so the king cannot take it, and Black's own pawn fills a7."
         },
         {
@@ -183,7 +183,7 @@ export default {
             "h8h7",
             "f3h5"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Sacrifice the rook on h7 with check. The king must take.",
           "explain": "Rxh7+ forces Kxh7, which puts the king on the h-file. Then Qh5+ is mate: the bishop on d5 covers g8, the queen covers g6, h6 and h8, and Black's own pawn fills g7."
         },
         {
@@ -215,7 +215,7 @@ export default {
             "g2h1",
             "h3f1"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Check with the queen on h3. The king must go to h1.",
           "explain": "Qh3+ is guarded by the bishop on f5, so the king must go to h1. Then Qxf1+ takes the rook with mate: the bishop on d4 and the queen cover g1, the queen covers g2, and White's own pawn fills h2."
         },
         {
@@ -228,7 +228,7 @@ export default {
             "h3h4",
             "b2h2"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Push the g-pawn with check. The king must go to h4.",
           "explain": "g4+ is protected by the rook on g7, so the king must go to h4. Then Qxh2+ is mate: the rook covers g5, the pawn on g4 covers h3, and White's own pawn fills g3."
         },
         {
@@ -241,7 +241,7 @@ export default {
             "h5h4",
             "a6h6"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Push the g-pawn with check. The king must go to h4.",
           "explain": "g4+ is protected by the pawn on h3 and the rook on g1, so the king must go to h4. Then Rxh6+ is mate: the rook on g1 covers g3, the pawn on g4 covers h5, and Black's own pawn fills g5."
         },
         {
@@ -254,7 +254,7 @@ export default {
             "f1e1",
             "c4c1"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Capture on e1 with check. The king must take.",
           "explain": "Rxe1+ forces Kxe1, because the rook on e2 is pinned by the queen on c4. Then Qc1+ is mate: the queen covers d1 and d2, White's own rook and pawn fill e2 and f2, and f1 is on her line."
         },
         {
@@ -267,7 +267,7 @@ export default {
             "g1f1",
             "d8d1"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Sacrifice the queen on f1 with check. The king must take.",
           "explain": "Qxf1+ forces Kxf1, dragging the king onto f1. Then Rd1+ is mate: the rook on e8 covers e1 and e2, White's own pawns fill f2 and g2, and g1 is on the rook's line."
         },
         {
@@ -280,7 +280,7 @@ export default {
             "h8h7",
             "f7h5"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Sacrifice the rook on h7 with check. The king must take.",
           "explain": "Rxh7+ forces Kxh7, pulling the king onto the h-file. Then Qh5+ is mate: the queen covers g6, h6 and h8, and Black's own pawn and rook fill g7 and g8."
         },
         {
@@ -310,7 +310,7 @@ export default {
             "h8g8",
             "h6g7"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Take on h6 with the queen, check. The king must go to g8.",
           "explain": "Qxh6+ cannot be taken, because the pawn on g7 is pinned by the bishop on c3, so the king must go to g8. Then Qxg7+ is mate: the bishop guards the queen, who covers f7, f8, h7 and h8."
         },
         {
@@ -323,7 +323,7 @@ export default {
             "h1h2",
             "a8h8"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Sacrifice the rook on h2 with check. The king must take.",
           "explain": "Rxh2+ forces Kxh2, dragging the king onto h2. Then Rh8+ is mate: the knight on e2 covers g1 and g3, White's own pawn fills g2, and h1 and h3 are on the rook's line."
         },
         {
@@ -336,7 +336,7 @@ export default {
             "g1h1",
             "f8f1"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "A knight check on e2 drives the king to h1.",
           "explain": "Ne2+ leaves the king only h1. Then Rf1+ is mate: White's own pawns fill g2 and h2, and g1 is covered by both the rook and the knight."
         },
         {
@@ -349,7 +349,7 @@ export default {
             "g4h4",
             "f3h3"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "A bishop check on f5 pushes the king to h4.",
           "explain": "Bf5+ is protected by the rook on f3, so the king cannot take it and must go to h4. Then Rh3+ is mate: the king on g2 and the bishop both guard the rook, the bishop covers g4, and Black's own pawns fill g5 and h5."
         },
         {
@@ -362,7 +362,7 @@ export default {
             "h8g8",
             "h6g7"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "The g7 pawn is pinned. Take on h6 with check, and the king goes to g8.",
           "explain": "Qxh6+ cannot be taken, because the pawn on g7 is pinned by the bishop on b2, so the king goes to g8. Then Qxg7+ is mate: the bishop guards the queen, and Black's own rook fills f8."
         },
         {
@@ -375,7 +375,7 @@ export default {
             "g1f1",
             "e8e1"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Sacrifice the rook on f1 with check. The king must take.",
           "explain": "Rxf1+ forces Kxf1, dragging the king onto f1. Then Qe1+ is protected by the bishop on b4, so the king cannot take it, and White's own pawns fill f2 and g2."
         },
         {
@@ -405,7 +405,7 @@ export default {
             "g8h8",
             "f4g6"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Take on h7 with the bishop, check. The knight guards it, so the king goes to h8.",
           "explain": "Bxh7+ is protected by the knight on g5, so the king cannot take it. After Kh8, Ng6+ is mate: the bishop on h7 covers g8, Black's own pawn fills g7, and nothing can capture the knight."
         },
         {
@@ -418,7 +418,7 @@ export default {
             "g8h8",
             "b7h7"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "A knight check on h6 drives the king to h8. Then the rook mates.",
           "explain": "Nh6+ leaves the king only h8, because the rook on b7 covers g7. Then Rh7+ is protected by the knight on g5, so the king cannot take it, and the knight on h6 covers g8."
         },
         {
@@ -431,7 +431,7 @@ export default {
             "h8g8",
             "f1f8"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Sacrifice the queen on g8 with check. The king must take.",
           "explain": "Qxg8+ forces Kxg8. Then Rf8+ is protected by the knight on e6, so the king cannot take it, and Black's own pawns fill g7 and h7."
         },
         {
@@ -444,7 +444,7 @@ export default {
             "b2c3",
             "c8c3"
           ],
-          "hint": "Start with a check. Think about how the king can answer it.",
+          "hint": "Give up the queen on c3 with check. The b-pawn must take.",
           "explain": "Qxc3+ forces bxc3, which opens the c-file. Then Rxc3+ is mate: the rook on h2 covers d2, e2 and f2, the pawns on f5 and g4 cover e4 and f3, and White's own pieces fill d4 and f4."
         },
         {
@@ -457,7 +457,7 @@ export default {
         {
           "type": "puzzles",
           "theme": "sacrifice",
-          "count": 1,
+          "count": 2,
           "minRating": 1300,
           "maxRating": 1700
         }

@@ -124,18 +124,11 @@ export default {
           "text": "Check the back rank every time you move: can a rook or queen land there with mate?",
           "fen": "3q2k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1",
           "line": [
-            "h2h3"
+            "g2g3"
           ],
-          "alt": [
-            "g2g3",
-            "f2f3",
-            "g2g4",
-            "f2f4",
-            "h2h4"
-          ],
-          "check": "legal",
+          "alt": [],
           "hint": "Move a pawn in front of the king.",
-          "explain": "h3 gives the king h2 as an escape square, so Qd1+ is no longer mate."
+          "explain": "g3 gives the king g2 as an escape square, so Qd1+ is no longer mate."
         },
         {
           "type": "move",
@@ -147,13 +140,11 @@ export default {
           ],
           "alt": [
             "h2h3",
-            "f2f3",
             "h2h4",
             "g2g4"
           ],
-          "check": "legal",
           "hint": "A pawn move gives the king a square.",
-          "explain": "g3 gives the king g2 as an escape square. Two rooks on the d-file threaten mate, so luft is urgent."
+          "explain": "g3 or h3 gives the king a square. Two rooks on the d-file threaten mate, so luft is urgent."
         },
         {
           "type": "move",
@@ -169,7 +160,6 @@ export default {
             "g7g5",
             "f7f5"
           ],
-          "check": "legal",
           "hint": "Make luft with a pawn.",
           "explain": "h6 gives your king h7, so Rd8+ or Rb8+ is not mate. Two rooks cannot make a mate against a king with luft."
         },
@@ -179,18 +169,11 @@ export default {
           "text": "A queen on d8 would be mate. Which pawn move gives your king a square?",
           "fen": "6k1/5ppp/8/8/8/8/5PPP/3Q2K1 b - - 0 1",
           "line": [
-            "h7h6"
+            "g7g6"
           ],
-          "alt": [
-            "g7g6",
-            "f7f6",
-            "h7h5",
-            "g7g5",
-            "f7f5"
-          ],
-          "check": "legal",
+          "alt": [],
           "hint": "Move a pawn.",
-          "explain": "h6 gives the king h7. A queen on d8 would only check."
+          "explain": "g6 gives the king g7. A queen on d8 would only check."
         },
         {
           "type": "puzzles",
@@ -333,7 +316,7 @@ export default {
             "b6c7"
           ],
           "hint": "Put the queen next to the king, guarded.",
-          "explain": "Qc7 is guarded by your king on d6 and is mate. Moves like Qc6 would be stalemate.",
+          "explain": "Qc7 is guarded by your king on d6 and is mate. Moves like Kc6, Ke6 or Ke7 would be stalemate.",
           "text": "The king stands on the eighth rank."
         },
         {

@@ -34,7 +34,10 @@ export default {
             "b1b8"
           ],
           "hint": "Put a rook on the seventh rank first.",
-          "explain": "Ra7 fences the king on the eighth rank and it has only Kg8. Then Rb8 is checkmate."
+          "explain": "Ra7 or Rb7 fences the king on the eighth rank and it has only Kg8. Then the other rook checks on the eighth: checkmate.",
+          "alt": [
+            "b1b7"
+          ]
         },
         {
           "type": "move",
@@ -47,7 +50,12 @@ export default {
             "h1h8"
           ],
           "hint": "First cut the king off on the seventh rank.",
-          "explain": "Rg7 fences the white king on the eighth rank and it can only go to b8. Then Rh8 is checkmate."
+          "explain": "Rg7 fences the white king on the eighth rank and it can only go to b8. Then Rh8 is checkmate.",
+          "alt": [
+            "h1h7",
+            "g2b2",
+            "h1b1"
+          ]
         },
         {
           "type": "move",
@@ -60,7 +68,10 @@ export default {
             "b2b8"
           ],
           "hint": "Which rook should fence the king in?",
-          "explain": "Ra7 fences the king in. Whatever it does on the eighth rank, Rb8 is checkmate."
+          "explain": "Ra7 fences the king in. Whatever it does on the eighth rank, Rb8 is checkmate.",
+          "alt": [
+            "b2b7"
+          ]
         },
         {
           "type": "play",
@@ -181,10 +192,10 @@ export default {
           "fen": "7k/8/7K/8/8/8/5Q2/8 w - - 0 1",
           "options": [
             "Qf7",
-            "Qf8",
-            "Qg3"
+            "Qg3",
+            "Qf8"
           ],
-          "answer": 1,
+          "answer": 2,
           "explain": "Qf8 is mate. Qf7 and Qg3 both take every square from the king without giving check: stalemate, a draw."
         },
         {

@@ -8,6 +8,7 @@ export default {
       id: "c4s1l1",
       title: "Promoting a pawn",
       goal: "Push a pawn all the way to a queen",
+      themes: ["endgame", "promotion"],
       steps: [
         {
           type: "squares",
@@ -89,6 +90,7 @@ export default {
       id: "c4s1l2",
       title: "The rule of the square",
       goal: "Know at a glance if a king can catch a pawn",
+      themes: ["endgame", "promotion"],
       steps: [
         {
           type: "move",
@@ -116,8 +118,8 @@ export default {
           prompt: "White to move. Can the black king stop the a-pawn?",
           text: "Count steps: the pawn needs four moves to promote. Does the king on e6 reach it?",
           fen: "8/8/4k3/8/P7/8/8/7K w - - 0 1",
-          options: ["No, the pawn promotes", "Yes, the king is inside the square"],
-          answer: 1,
+          options: ["Yes, the king is inside the square", "No, the pawn promotes"],
+          answer: 0,
           explain: "e6 is a corner of the square. After a5 Kd7 a6 Kc7 a7 Kb7 the king takes the pawn.",
         },
         {
@@ -166,25 +168,26 @@ export default {
       id: "c4s1l3",
       title: "Pawn races",
       goal: "Count moves and win a race to promote",
+      themes: ["endgame", "promotion", "advancedPawn"],
       steps: [
         {
           type: "move",
           prompt: "Black to move. Count, then push the b-pawn.",
-          text: "When both sides have a runaway pawn, count each side's moves to promote. Black needs 2 and White needs 3, so Black queens first, and with check.",
+          text: "When both sides have a runaway pawn, count each side's moves to promote. Black needs 2 and White needs 3, so Black queens first and stops the f-pawn.",
           fen: "k7/8/8/5P2/8/1p6/8/7K b - - 0 1",
           orientation: "b",
-          line: ["b3b2", "f5f6", "b2b1q"],
+          line: ["b3b2", "h1g2", "b2b1q"],
           hint: "Push the b-pawn. It queens in two moves.",
-          explain: "Black needs two moves (b2, b1) and White needs three (f6, f7, f8). The new queen on b1 even gives check along the first rank.",
+          explain: "Black needs two moves (b2, b1) and White needs three (f6, f7, f8). The white king cannot catch the b-pawn, and the new queen is in time to stop the f-pawn.",
         },
         {
           type: "move",
           prompt: "Win the race. Push your pawn.",
-          text: "Both pawns need two moves and you go first. Your new queen will arrive with check, so Black has no time left for his own pawn.",
+          text: "Both pawns need two moves and you go first. Your new queen arrives first, so Black has no time left for his own pawn.",
           fen: "k7/8/3P4/8/8/6p1/8/K7 w - - 0 1",
-          line: ["d6d7", "g3g2", "d7d8q"],
+          line: ["d6d7", "a8b7", "d7d8q"],
           hint: "Push the d-pawn. Then queen it.",
-          explain: "d8=Q is check, so Black has to answer it. That gives your new queen time to deal with the g-pawn before it promotes.",
+          explain: "d8=Q arrives before the g-pawn can promote. The black king move does not stop it, and the new queen then stops the g-pawn and wins.",
         },
         {
           type: "move",
@@ -212,7 +215,6 @@ export default {
           text: "Both pawns need three moves and you go first. Your new queen arrives with check, so Black has no time left. Count before you push.",
           fen: "7k/8/8/1P6/5p2/8/8/3K4 w - - 0 1",
           line: ["b5b6", "f4f3", "b6b7"],
-          check: "legal", // the race wins (+6.9); the engine's Ke2 wins even faster, but the lesson teaches counting the race
           hint: "Just push the b-pawn. You are one tempo ahead.",
           explain: "b8=Q will be check on the eighth rank, so Black loses a move and your queen stops the f-pawn.",
         },
@@ -243,6 +245,7 @@ export default {
       id: "c4s1l4",
       title: "Key squares",
       goal: "Walk your king to the squares that guarantee promotion",
+      themes: ["endgame", "promotion"],
       steps: [
         {
           type: "squares",
@@ -287,8 +290,9 @@ export default {
           fen: "8/8/8/8/3kp3/8/8/4K3 b - - 0 1",
           orientation: "b",
           line: ["d4d3"],
+          alt: ["d4e3"],
           hint: "Step one rank towards the first rank.",
-          explain: "From d3 the king is on a key square. The white king can no longer stop the pawn.",
+          explain: "From d3 or e3 the king is on a key square. The white king can no longer stop the pawn.",
         },
         {
           type: "play",
@@ -306,6 +310,7 @@ export default {
       id: "c4s1l5",
       title: "The opposition",
       goal: "Face the enemy king to push it back",
+      themes: ["endgame", "zugzwang", "quietMove"],
       steps: [
         {
           type: "squares",
@@ -321,7 +326,6 @@ export default {
           text: "Walk your king to face the black king with one square between. Then Black must step aside and your pawn can follow.",
           fen: "8/4k3/8/8/4K3/4P3/8/8 w - - 0 1",
           line: ["e4e5"],
-          check: "legal",
           hint: "Move the king up the e-file, to face the black king.",
           explain: "Ke5 faces Ke7 with a square between. Black is to move and must give way, so White's king gets in front.",
         },
@@ -360,8 +364,8 @@ export default {
           prompt: "White to move. Does White win this one?",
           text: "Black's king has the opposition. White is to move, so White is the one who must give way.",
           fen: "8/8/4k3/8/4K3/4P3/8/8 w - - 0 1",
-          options: ["Yes, with Kd4", "No, Black holds the draw"],
-          answer: 1,
+          options: ["No, Black holds the draw", "Yes, with Kd4"],
+          answer: 0,
           explain: "Same position, but the move is White's. Whoever has to move loses the opposition, and here that is White. It is a draw.",
         },
         {
@@ -391,6 +395,7 @@ export default {
       id: "c4s1l6",
       title: "Rook pawns and draws",
       goal: "Know when the a- and h-pawns cannot win",
+      themes: ["endgame", "promotion"],
       steps: [
         {
           type: "squares",

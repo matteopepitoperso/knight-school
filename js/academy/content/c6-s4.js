@@ -57,7 +57,6 @@ export default {
           "line": [
             "e1g1"
           ],
-          "check": "legal",
           "hint": "The king jumps two squares toward the rook.",
           "explain": "Castling puts the king behind its f, g and h pawns and the rook on f1 in one move."
         },
@@ -75,10 +74,10 @@ export default {
           "fen": "5rk1/5ppp/8/8/6P1/8/5P1P/6K1 w - - 0 1",
           "options": [
             "The king gets safer",
-            "The king gets weaker, so only do it with a reason",
-            "Nothing changes"
+            "Nothing changes",
+            "The king gets weaker, so only do it with a reason"
           ],
-          "answer": 1,
+          "answer": 2,
           "explain": "Each pawn move leaves squares that no pawn can guard. Push the shield pawns only if you gain something concrete."
         }
       ]
@@ -95,7 +94,7 @@ export default {
           "type": "squares",
           "text": "A king that stays in the middle can be hit by open files and fast attacks. Find the one that is still on its start square.",
           "prompt": "Tap the king that has not castled.",
-          "fen": "r1bq1rk1/ppp2ppp/2n2n2/3pp3/3P4/2N1PN2/PPP2PPP/R1BQKB1R w KQ - 0 6",
+          "fen": "r1bq1rk1/ppp1bppp/2n2n2/3pp3/3P4/2N1PN2/PPP2PPP/R1BQKB1R w KQ - 0 6",
           "orientation": "b",
           "targets": [
             "e1"
@@ -122,7 +121,6 @@ export default {
           "line": [
             "e8g8"
           ],
-          "check": "legal",
           "hint": "The king goes toward the corner and the rook jumps over.",
           "explain": "Castling tucks the king away and develops the rook. A safe king lets you attack without worry."
         },
@@ -135,7 +133,6 @@ export default {
           "line": [
             "e8c8"
           ],
-          "check": "legal",
           "hint": "Black can castle long.",
           "explain": "O-O-O puts the king on c8 and the rook on d8, on the open file. Castling can be both safety and activity."
         },
@@ -228,18 +225,15 @@ export default {
         },
         {
           "type": "move",
-          "text": "Open lines near the enemy king with pawns, then bring pieces. Start with the b-pawn.",
+          "text": "Open lines near the enemy king with pawns, then bring pieces. Start with the a-pawn.",
           "prompt": "Start the pawn storm.",
           "fen": "2kr3r/ppp2ppp/8/8/8/8/PPP2PPP/R4RK1 w - - 0 1",
           "line": [
-            "b2b4"
-          ],
-          "alt": [
             "a2a4"
           ],
-          "check": "legal",
+          "alt": [],
           "hint": "Push a pawn on the queenside.",
-          "explain": "b4, then b5 and a4-a5 open the lines in front of Black's king. In a race of pawn storms, speed counts."
+          "explain": "a4, then b4-b5 open lines in front of Black's king. In a race of pawn storms, speed counts."
         },
         {
           "type": "puzzles",
@@ -254,11 +248,11 @@ export default {
           "prompt": "Before you attack, what do you check first?",
           "fen": "r1bq1rk1/pppnnppp/4p3/3p3Q/3P4/2NB1N2/PPP2PPP/R4RK1 w - - 0 8",
           "options": [
-            "Do I have more attackers than they have defenders?",
             "Is my queen on the right square?",
+            "Do I have more attackers than they have defenders?",
             "How many pawns do I have?"
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "Count attackers and defenders near the king. If you have more, attack. If not, add attackers first."
         }
       ]
@@ -323,13 +317,16 @@ export default {
           "text": "Sometimes the best defence is a counterattack, if it is faster.",
           "fen": "r2q1rk1/ppp1bppp/2n1pn2/3p1b2/3P4/2NB1N2/PPP2PPP/R1BQ1RK1 b - - 0 8",
           "options": [
-            "Counterattack if it is faster, otherwise defend",
             "Always run away with the king",
-            "Ignore the attack"
+            "Ignore the attack",
+            "Counterattack if it is faster, otherwise defend"
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "Count the tempi. If your counterattack gets there first, play it. If not, remove the attackers or block the lines."
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -370,9 +367,7 @@ export default {
           "line": [
             "h2h3"
           ],
-          "alt": [
-            "g2g3"
-          ],
+          "alt": [],
           "hint": "Give the king a flight square.",
           "explain": "h3 gives the king h2, so back-rank checks are not mate."
         },
@@ -380,12 +375,11 @@ export default {
           "type": "move",
           "text": "The king is still in the centre. Make it safe.",
           "prompt": "Get the king to safety.",
-          "fen": "rnbqk2r/pppp1ppp/5n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 4 4",
+          "fen": "rnbqk2r/pppp1ppp/5n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 5",
           "orientation": "b",
           "line": [
             "e8g8"
           ],
-          "check": "legal",
           "hint": "Castle short.",
           "explain": "Castling is the standard way to finish king safety. Do not forget it."
         },

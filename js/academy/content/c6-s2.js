@@ -68,7 +68,6 @@ export default {
           "line": [
             "f1e2"
           ],
-          "check": "legal",
           "hint": "Develop a piece and keep d4 defended three times.",
           "explain": "Be2 develops, prepares castling and keeps d4 defended by c3, Nf3 and the queen. Black's three attackers cannot win it."
         },
@@ -85,6 +84,9 @@ export default {
           "answer": 0,
           "explain": "Remove the base and the whole chain collapses. Attacking the front pawn just runs into its defenders."
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -121,7 +123,6 @@ export default {
           "line": [
             "f6d5"
           ],
-          "check": "legal",
           "hint": "A knight move to the square in front of d4.",
           "explain": "Nd5 blockades the pawn. If White trades on d5, Black recaptures and the isolated pawn remains a long-term target."
         },
@@ -155,10 +156,12 @@ export default {
           "line": [
             "b5c6"
           ],
-          "check": "legal",
           "hint": "Capture the knight with the bishop.",
           "explain": "Bxc6 bxc6 leaves Black with doubled c-pawns. Whether to give up a bishop for that depends on the position, but it is a real structural gain."
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -232,13 +235,16 @@ export default {
           "prompt": "What is the golden rule for passed pawns?",
           "fen": "6k1/p4pp1/8/1P1P4/8/8/P4PP1/6K1 w - - 0 1",
           "options": [
-            "Passed pawns must be pushed, with support",
             "Keep it at home for safety",
+            "Passed pawns must be pushed, with support",
             "Trade it off at once"
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "A passed pawn is a long-term asset. The closer it gets to promotion, the more it ties down the enemy. Push it, but support it with pieces."
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -276,7 +282,6 @@ export default {
           "line": [
             "c2c4"
           ],
-          "check": "legal",
           "hint": "A pawn on the c-file takes space and starts the plan.",
           "explain": "c4, then b4 and c5 aims to trade pawns so that one white pawn is left free of black pawns. That is how a majority turns into a passed pawn."
         },
@@ -292,15 +297,15 @@ export default {
         },
         {
           "type": "move",
-          "prompt": "Begin the minority attack with a pawn break.",
-          "text": "A **pawn break** is a pawn move that challenges the enemy pawns and opens lines. Here the break is b4, then b5.",
+          "prompt": "Start the minority attack with a pawn move.",
+          "text": "A **pawn break** is a pawn move that challenges the enemy pawns and opens lines. Here the plan starts with a4, then b4 and b5.",
           "fen": "r1bq1rk1/pp1nbppp/2p2n2/3p4/3P4/2NBPN2/PP3PPP/R1BQ1RK1 w - - 0 9",
           "line": [
-            "b2b4"
+            "a2a4"
           ],
-          "check": "legal",
-          "hint": "Push the b-pawn two squares.",
-          "explain": "b4 prepares b5, attacking the c6 pawn. Pawn breaks change the structure and give your pieces open lines to work with."
+          "hint": "Push the a-pawn first to support b5.",
+          "explain": "a4 prepares b4 and b5, aiming at the c6 pawn. Pawn breaks change the structure and give your pieces open lines.",
+          "alt": []
         },
         {
           "type": "choose",
@@ -308,13 +313,16 @@ export default {
           "text": "A pawn break changes the structure on purpose.",
           "fen": "r1bq1rk1/pp1nbppp/2p2n2/3p4/3P4/2NBPN2/PP3PPP/R1BQ1RK1 w - - 0 9",
           "options": [
-            "They are the main way to open lines for your pieces",
             "They always win a pawn",
-            "They are only for the endgame"
+            "They are only for the endgame",
+            "They are the main way to open lines for your pieces"
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "Pieces need open lines. Pawn breaks are the tool that creates them, and they usually come at the right moment, not at once."
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -391,6 +399,9 @@ export default {
           "minRating": 900,
           "maxRating": 1400
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     }
   ]

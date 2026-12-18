@@ -433,6 +433,29 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **A step done by hand twice becomes a script.** Build 14 to 17 were swapped by hand (cancel, attach, upload, submit);
   the commands are now `tools/asc_wait.mjs`, `tools/asc_swap.mjs` and `scripts/submit.sh`.
 
+## Lesson audit fixes (2026-12-18)
+
+- **Fixed depth, not a time limit, keeps the validator honest.** At `movetime: 300` the lite engine flagged
+  `c3s2l2` and `c4s3l1`/`c4s4l5` on one run and passed them on the next. `tools/academy-validate.mjs` now searches
+  every position at depth 16, so a verdict is the same on every machine.
+- **Check the opponent's reply too.** A lesson line can have a sound player move and a reply that hangs the game.
+  The validator now judges every player move, every reply in the line and every `alt` move (best or within 30 cp,
+  or a forced mate when the engine finds one). This found the bad defences in c2, c3 and c4 that the old check missed.
+- **`check: "legal"` is a bypass, so forbid it in checked chapters.** It is the default for chapters 1 and 5 only.
+  In chapters 2, 3, 4 and 6 an explicit `legal` is now an error. Chapter 6 had 35 such steps hiding real blunders
+  (for example `Rd7` in `c6s1l2`, where `Kxd7` wins the rook, and `c6s5l3` step 2, where `Nc2+` forks).
+- **Opening prompts must name every move.** The player sees one prompt for the whole line, so a multi-move step in
+  chapter 5 says each player move in order (for example "Play e4, Nf3, then Bc4"). All 136 multi-move chapter 5
+  prompts were checked; the fast Academy test enforces the SAN of every player move in them.
+- **The right answer was in position 2 too often.** Across 111 `choose` steps the answers sat 43/61/7/0 in positions
+  1/2/3/4. Rotating the options to the least-used position gives 37/37/37/0; the regression test fails if one
+  position holds over 40 percent.
+- **Homework themes now cover chapters 2 to 6.** Every lesson in those chapters has `themes` (163 of 193 lessons;
+  chapter 1 rules stay untagged on purpose) and the test checks each theme has at least 20 puzzles in the library.
+- **A `promote` play goal needs a simple check.** Self-playing the engine at depth 10 walked its king instead of
+  pushing the pawn and flagged good positions. The validator now checks that the player has a pawn, the pawn's
+  distance to promotion fits `maxMoves`, and the engine sees a winning position.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

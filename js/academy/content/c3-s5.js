@@ -199,7 +199,7 @@ export default {
           fen: "3r2k1/3q1ppp/8/8/3R4/8/3Q1PPP/3R2K1 w - - 0 1",
           line: ["d4d7"],
           hint: "Capture with the piece in front.",
-          explain: "Rxd7 Rxd7 Rxd7 (or Qxd7): three attackers against one defender win the queen for a rook.",
+          explain: "Rxd7 wins the queen. If the rook on d8 recaptures, Qxd7 wins the rook too: the other rook on d1 is blocked by the queen, so the queen takes. You win a queen and a rook for a rook.",
         },
         { type: "puzzles", theme: "hangingPiece", count: 3, minRating: 1000, maxRating: 1300 },
         { type: "puzzles", theme: "trappedPiece", count: 3, minRating: 1200, maxRating: 1500 },

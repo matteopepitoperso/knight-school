@@ -61,13 +61,16 @@ export default {
           "prompt": "You are a piece up. What is the best plan?",
           "fen": "3qk3/pp3ppp/8/8/8/8/PP3PPP/3QK2R w K - 0 1",
           "options": [
-            "Trade pieces and keep control",
             "Look for a flashy sacrifice",
-            "Push every pawn at once"
+            "Push every pawn at once",
+            "Trade pieces and keep control"
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "When you are ahead, simplify and keep control. Flashy ideas give your opponent counterplay."
         }
+      ],
+      "themes": [
+        "endgame"
       ]
     },
     {
@@ -93,7 +96,6 @@ export default {
           "line": [
             "h2h3"
           ],
-          "check": "legal",
           "hint": "A pawn move that attacks the g4 square.",
           "explain": "h3 takes g4 away from the bishop for good. Prophylaxis is not passive: it removes the opponent's best plan."
         },
@@ -101,7 +103,7 @@ export default {
           "type": "squares",
           "text": "Another idea to prevent: Black's bishop can come to b4 and trade itself for the knight on c3. Which square does it want?",
           "prompt": "Tap the square where Black wants to pin the knight.",
-          "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 4 5",
+          "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/2NP1N2/PPP2PPP/R1BQKB1R w KQkq - 0 5",
           "targets": [
             "b4"
           ],
@@ -111,13 +113,13 @@ export default {
           "type": "move",
           "text": "The a-pawn can control b4. That stops the trade and keeps your pieces flexible.",
           "prompt": "Prevent ...Bb4 with a pawn.",
-          "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 4 5",
+          "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/2NP1N2/PPP2PPP/R1BQKB1R w KQkq - 0 5",
           "line": [
             "a2a3"
           ],
-          "check": "legal",
           "hint": "The a-pawn can attack b4.",
-          "explain": "a3 prevents ...Bb4 and gives the bishop on c4 a retreat square on a2. Ask what your opponent wants, then spend a move stopping it."
+          "explain": "a3 prevents ...Bb4+ and takes b4 away from the bishop. Ask what your opponent wants, then spend a move stopping it.",
+          "alt": []
         },
         {
           "type": "puzzles",
@@ -139,6 +141,9 @@ export default {
           "answer": 0,
           "explain": "Judge it by what it prevents. If the idea you stop was the opponent's best plan, the move is excellent."
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -165,7 +170,6 @@ export default {
           "line": [
             "f5d3"
           ],
-          "check": "legal",
           "hint": "Capture the bishop that eyes your king's side.",
           "explain": "...Bxd3 removes White's best attacker. Even if you are slightly worse, fewer attackers makes the defence much easier.",
           "orientation": "b"
@@ -197,13 +201,16 @@ export default {
           "text": "Think like a goalkeeper: the best defenders make every move difficult.",
           "fen": "5rk1/5ppp/8/8/3B4/8/5PPP/3R2K1 b - - 0 1",
           "options": [
-            "Keep pieces active and look for counterplay",
             "Pass and hope",
+            "Keep pieces active and look for counterplay",
             "Push pawns near the king"
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "Passive defence usually loses slowly. Active pieces, trades of attackers and a sound king cover give your opponent the most problems."
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -266,11 +273,11 @@ export default {
           "prompt": "You have a bad position and your opponent offers a draw. What do you consider?",
           "fen": "4k3/8/3b4/8/8/8/3R4/4K3 w - - 0 1",
           "options": [
-            "Accept if the position is clearly worse for you",
             "Always refuse",
-            "Resign instead"
+            "Resign instead",
+            "Accept if the position is clearly worse for you"
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "If you are worse, a draw is a good result. If you are better, play on. Judge the position, not your pride."
         }
       ]
@@ -338,16 +345,16 @@ export default {
         },
         {
           "type": "move",
-          "text": "Develop a knight toward the centre, and hit e4 at the same time.",
-          "prompt": "Develop a knight toward the centre.",
+          "text": "Develop a piece and prepare to castle.",
+          "prompt": "Develop the bishop and make the king ready to castle.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 5 4",
           "orientation": "b",
           "line": [
-            "g8f6"
+            "f8e7"
           ],
-          "check": "legal",
-          "hint": "A knight move that attacks e4.",
-          "explain": "Nf6 develops and hits e4, preparing to castle. Develop first, then think about the rest."
+          "hint": "A bishop move that clears the back rank.",
+          "explain": "Be7 develops the bishop and clears f8 for the rook after you castle. Develop first, then think about the rest.",
+          "alt": []
         },
         {
           "type": "puzzles",
@@ -363,6 +370,10 @@ export default {
           "minRating": 900,
           "maxRating": 1500
         }
+      ],
+      "themes": [
+        "middlegame",
+        "endgame"
       ]
     }
   ]

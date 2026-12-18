@@ -8,6 +8,7 @@ export default {
       id: "c4s5l1",
       title: "The outside passed pawn",
       goal: "Use a far-away passed pawn to deflect the king",
+      themes: ["endgame", "promotion"],
       steps: [
         {
           type: "squares",
@@ -88,9 +89,9 @@ export default {
           prompt: "Break through with the middle pawn.",
           text: "Three pawns against three. Push the middle pawn, then follow up with the rest. Black can capture either way.",
           fen: "8/3ppp2/8/3PPP2/8/7K/8/k7 w - - 0 1",
-          line: ["e5e6", "d7e6", "f5f6", "e7f6", "d5d6"],
+          line: ["e5e6", "f7e6", "d5d6", "e7d6", "f5f6"],
           hint: "The middle pawn goes forward first.",
-          explain: "e6 offers a pawn. After dxe6 f6 exf6 d6, the d-pawn is passed and runs to d8. Black cannot stop it.",
+          explain: "e6 offers a pawn. If ...fxe6, d6! exd6 f6 and the f-pawn runs. If ...dxe6, f6! exf6 d6 does the same on the d-file.",
         },
         {
           type: "move",
@@ -107,9 +108,9 @@ export default {
           prompt: "The breakthrough on the queenside.",
           text: "Pawns on a, b and c this time. Which pawn goes first? The one in the middle.",
           fen: "8/ppp5/8/PPP5/8/7K/8/k7 w - - 0 1",
-          line: ["b5b6", "a7b6", "c5c6", "b7c6", "a5a6"],
+          line: ["b5b6", "c7b6", "a5a6", "b7a6", "c5c6"],
           hint: "The b-pawn is the middle pawn.",
-          explain: "b6 axb6 c6 bxc6 a6 and the a-pawn promotes. The pawns on the edge are the ones that break through.",
+          explain: "b6 cxb6 a6! bxa6 c6 and the c-pawn runs to c8. The pawns on the edge are the ones that break through.",
         },
         {
           type: "move",
@@ -128,6 +129,7 @@ export default {
       id: "c4s5l3",
       title: "Making a passed pawn",
       goal: "Use a pawn majority to create a passed pawn",
+      themes: ["endgame", "promotion"],
       steps: [
         {
           type: "squares",
@@ -169,18 +171,18 @@ export default {
           text: "Black has three pawns against two on the queenside. March the king to the centre first.",
           fen: "8/p1p5/1p1k4/8/8/8/PP3K2/8 b - - 0 1",
           orientation: "b",
-          line: ["d6c5"],
-          hint: "Walk the king towards the pawns.",
-          explain: "Kc5 brings the king where the majority is. The pawns can follow.",
+          line: ["d6d5"],
+          hint: "Step the king to d5, in the centre.",
+          explain: "Kd5 brings the king to the centre, where it supports the pawns. The pawns can follow.",
         },
         {
           type: "move",
           prompt: "Centralize with the king.",
           text: "The pawns can wait. Bring your king towards the centre.",
           fen: "5k2/pp6/8/8/2P5/1P1K4/P7/8 w - - 0 1",
-          line: ["d3e4"],
-          hint: "One step up and to the right.",
-          explain: "Ke4 heads for d5. A central king supports the pawns and attacks the enemy ones.",
+          line: ["d3d4"],
+          hint: "One step up the d-file.",
+          explain: "Kd4 heads for c5 or d5. A central king supports the pawns and attacks the enemy ones.",
         },
       ],
     },
@@ -188,6 +190,7 @@ export default {
       id: "c4s5l4",
       title: "Zugzwang",
       goal: "Make the opponent run out of useful moves",
+      themes: ["endgame", "zugzwang", "quietMove"],
       steps: [
         {
           type: "squares",
@@ -203,9 +206,10 @@ export default {
           prompt: "Take the opposition and force a zugzwang.",
           text: "The black king has to give way. Step up to face it with one square between.",
           fen: "8/5k2/8/8/5K2/5P2/8/8 w - - 0 1",
-          line: ["f4e5"],
-          hint: "Face the king on f7, from e5.",
-          explain: "Ke5 and Black must move away. Every black move loses ground and the pawn walks forward.",
+          line: ["f4f5"],
+          alt: ["f4e5"],
+          hint: "Face the king on f7, from f5.",
+          explain: "Kf5 takes the opposition: the kings face each other with f6 between, so Black must move away. Every black move loses ground and the pawn walks forward.",
         },
         {
           type: "move",
@@ -221,8 +225,8 @@ export default {
           prompt: "White to move. Can White win this one?",
           text: "The kings face each other. Which side must give way?",
           fen: "8/8/5k2/8/5K2/5P2/8/8 w - - 0 1",
-          options: ["Yes, push the pawn", "No, White is in zugzwang"],
-          answer: 1,
+          options: ["No, White is in zugzwang", "Yes, push the pawn"],
+          answer: 0,
           explain: "White moves and loses the opposition. If it were Black's turn, White would win. This is why the move matters.",
         },
         {
@@ -252,6 +256,7 @@ export default {
       id: "c4s5l5",
       title: "Fortresses",
       goal: "Build a wall that cannot be broken",
+      themes: ["endgame", "defensiveMove"],
       steps: [
         {
           type: "squares",

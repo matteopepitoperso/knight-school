@@ -38,7 +38,7 @@ export default {
         {
           "type": "move",
           "text": "Black can take the pawn. White will win it back, so it is not a real gambit.",
-          "prompt": "Take the pawn with ...dxc4.",
+          "prompt": "Play ...dxc4, ...Nf6, then ...e6.",
           "fen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
           "orientation": "b",
           "line": [
@@ -55,7 +55,7 @@ export default {
         {
           "type": "move",
           "text": "White takes the pawn back with the bishop: it was never really lost.",
-          "prompt": "Win the pawn back with Bxc4.",
+          "prompt": "Play Bxc4, then O-O.",
           "fen": "rnbqkb1r/ppp2ppp/4pn2/8/2pP4/4PN2/PP3PPP/RNBQKB1R w KQkq - 0 5",
           "line": [
             "f1c4",
@@ -69,7 +69,7 @@ export default {
         {
           "type": "move",
           "text": "Black can also decline and defend d5 with ...e6.",
-          "prompt": "Decline the gambit with ...e6.",
+          "prompt": "Play ...e6, then ...Nf6.",
           "fen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
           "orientation": "b",
           "line": [
@@ -84,7 +84,7 @@ export default {
         {
           "type": "move",
           "text": "Or support d5 with ...c6, the Slav.",
-          "prompt": "Play the Slav: ...c6.",
+          "prompt": "Play ...c6, then ...Nf6.",
           "fen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
           "orientation": "b",
           "line": [
@@ -102,13 +102,16 @@ export default {
           "prompt": "Is 2.c4 really a gambit?",
           "fen": "rnbqkbnr/ppp1pppp/8/8/2pP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
           "options": [
-            "No: White can almost always win the pawn back",
             "Yes: White can never regain it",
-            "It is a blunder"
+            "It is a blunder",
+            "No: White can almost always win the pawn back"
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "After 2...dxc4 White usually recovers the pawn with e3 and Bxc4, or with Nf3 and e3. That is why it is a safe, popular opening."
         }
+      ],
+      "themes": [
+        "opening"
       ]
     },
     {
@@ -136,7 +139,7 @@ export default {
         {
           "type": "move",
           "text": "White builds with e3 and castles. Develop the last knight.",
-          "prompt": "Play e3, castle, develop.",
+          "prompt": "Play e3, then Nf3.",
           "fen": "rnbqk2r/ppp1bppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR w KQkq - 4 5",
           "line": [
             "e2e3",
@@ -150,7 +153,7 @@ export default {
         {
           "type": "move",
           "text": "Black's problem is the bishop on c8. Free it with ...b6 and ...Bb7. This setup is called the Tartakower System.",
-          "prompt": "Free the light bishop: ...b6.",
+          "prompt": "Play ...b6, then ...Nxd5.",
           "fen": "rnbq1rk1/ppp1bpp1/4pn1p/3p4/2PP3B/2N1PN2/PP3PPP/R2QKB1R b KQ - 1 7",
           "orientation": "b",
           "line": [
@@ -178,7 +181,7 @@ export default {
         {
           "type": "move",
           "text": "White tries the Exchange Variation: take on d5 with the c-pawn.",
-          "prompt": "Exchange on d5.",
+          "prompt": "Play cxd5, then Bg5.",
           "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4",
           "line": [
             "c4d5",
@@ -191,30 +194,35 @@ export default {
         },
         {
           "type": "move",
-          "text": "Trade a pair of pieces to ease the cramped position: take on d5, then take the bishop on e7.",
-          "prompt": "Open the c-file and the bishop.",
+          "text": "White exchanges to open the c-file: take on d5, trade bishops on e7, then take the knight on d5.",
+          "prompt": "Play cxd5, Bxe7, then Nxd5.",
           "fen": "rnbq1rk1/p1p1bpp1/1p2pn1p/3p4/2PP3B/2N1PN2/PP3PPP/R2QKB1R w KQ - 0 8",
           "line": [
             "c4d5",
             "f6d5",
-            "h4e7"
+            "h4e7",
+            "d8e7",
+            "c3d5"
           ],
           "check": "legal",
-          "hint": "Take on d5 with the pawn.",
-          "explain": "cxd5 Nxd5 Bxe7 Qxe7 trades pieces, which eases Black's cramped position."
+          "hint": "Start by taking on d5 with the c-pawn.",
+          "explain": "cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5 Rc1 gives White a half-open c-file and easy play. Black is solid; the game is balanced."
         },
         {
           "type": "choose",
           "text": "Look at the c8 bishop and the pawns in front of it.",
           "prompt": "What is Black's biggest worry in the QGD?",
           "options": [
-            "The queen is too exposed",
             "The light-squared bishop behind the pawns",
+            "The queen is too exposed",
             "The king cannot castle"
           ],
-          "answer": 1,
+          "answer": 0,
           "explain": "The c8 bishop is buried behind d7 and e6. Black frees it with ...b6 or ...dxc4, or trades pieces."
         }
+      ],
+      "themes": [
+        "opening"
       ]
     },
     {
@@ -225,7 +233,7 @@ export default {
         {
           "type": "move",
           "text": "Take the pawn, but do not try to hold it. Give it back later for development.",
-          "prompt": "Accept the gambit: ...dxc4.",
+          "prompt": "Play ...dxc4, then ...Nf6.",
           "fen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
           "orientation": "b",
           "line": [
@@ -240,7 +248,7 @@ export default {
         {
           "type": "move",
           "text": "White plays e3 to open the bishop, then takes the pawn back.",
-          "prompt": "Open the bishop, then take back.",
+          "prompt": "Play e3, then Bxc4.",
           "fen": "rnbqkb1r/ppp1pppp/5n2/8/2pP4/5N2/PP2PPPP/RNBQKB1R w KQkq - 2 4",
           "line": [
             "e2e3",
@@ -273,7 +281,7 @@ export default {
         {
           "type": "move",
           "text": "Black strikes at once with ...c5 to break up the centre.",
-          "prompt": "Strike with ...c5.",
+          "prompt": "Play ...c5, then ...a6.",
           "fen": "rnbqkb1r/ppp2ppp/4pn2/8/2BP4/4PN2/PP3PPP/RNBQK2R b KQkq - 0 5",
           "orientation": "b",
           "line": [
@@ -302,7 +310,7 @@ export default {
         {
           "type": "move",
           "text": "Alternatively, play 3.e3 at once and take the pawn back with the bishop.",
-          "prompt": "Win back the pawn with e3.",
+          "prompt": "Play e3, then Bxc4.",
           "fen": "rnbqkbnr/ppp1pppp/8/8/2pP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
           "line": [
             "e2e3",
@@ -326,6 +334,9 @@ export default {
           "answer": 1,
           "explain": "Black returns the pawn at the right moment and gets a healthy, free game."
         }
+      ],
+      "themes": [
+        "opening"
       ]
     },
     {
@@ -336,7 +347,7 @@ export default {
         {
           "type": "move",
           "text": "The Slav: ...c6 supports d5 and keeps the bishop on c8 free to move.",
-          "prompt": "Play the Slav.",
+          "prompt": "Play ...c6, ...Nf6, then ...dxc4.",
           "fen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
           "orientation": "b",
           "line": [
@@ -353,7 +364,7 @@ export default {
         {
           "type": "move",
           "text": "White stops ...b5 with a4 so the pawn on c4 can be recovered. Black's bishop then goes out.",
-          "prompt": "Stop ...b5 with a4.",
+          "prompt": "Play a4, then e3.",
           "fen": "rnbqkb1r/pp2pppp/2p2n2/8/2pP4/2N2N2/PP2PPPP/R1BQKB1R w KQkq - 0 5",
           "line": [
             "a2a4",
@@ -388,7 +399,7 @@ export default {
         {
           "type": "move",
           "text": "Black completes the set with ...e6 and then the bishop to b4.",
-          "prompt": "Develop with ...e6.",
+          "prompt": "Play ...e6, then ...Bb4.",
           "fen": "rn1qkb1r/pp2pppp/2p2n2/5b2/P1pP4/2N1PN2/1P3PPP/R1BQKB1R b KQkq - 0 6",
           "orientation": "b",
           "line": [
@@ -403,7 +414,7 @@ export default {
         {
           "type": "move",
           "text": "White can also play more quietly with the Semi-Slav: Nc3, then e3.",
-          "prompt": "Answer ...Nf6 with Nc3.",
+          "prompt": "Play Nc3, then e3.",
           "fen": "rnbqkb1r/pp2pppp/2p2n2/3p4/2PP4/5N2/PP2PPPP/RNBQKB1R w KQkq - 2 4",
           "line": [
             "b1c3",
@@ -417,7 +428,7 @@ export default {
         {
           "type": "move",
           "text": "A quiet way to meet the Slav is Nc3 and e3: develop without hurry.",
-          "prompt": "Develop without hurry.",
+          "prompt": "Play Nc3, then e3.",
           "fen": "rnbqkbnr/pp2pppp/2p5/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
           "line": [
             "b1c3",
@@ -434,13 +445,16 @@ export default {
           "prompt": "Why does ...c6 help Black?",
           "fen": "rnbqkbnr/pp2pppp/2p5/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
           "options": [
-            "It supports d5 without blocking the bishop",
             "It attacks c4",
-            "It prepares castling"
+            "It prepares castling",
+            "It supports d5 without blocking the bishop"
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "A pawn on e6 would block the c8 bishop. A pawn on c6 does not."
         }
+      ],
+      "themes": [
+        "opening"
       ]
     },
     {
@@ -451,7 +465,7 @@ export default {
         {
           "type": "move",
           "text": "Put the dark bishop on f4 before playing e3. Then it is not shut in behind its own pawn.",
-          "prompt": "Play the London: Bf4 and e3.",
+          "prompt": "Play d4, Bf4, then e3.",
           "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
           "line": [
             "d2d4",
@@ -467,7 +481,7 @@ export default {
         {
           "type": "move",
           "text": "Now a knight and a plan: Nf3, Bg3 and Nbd2.",
-          "prompt": "Build the London setup.",
+          "prompt": "Play Nf3, Bg3, then Nbd2.",
           "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 0 4",
           "line": [
             "g1f3",
@@ -483,7 +497,7 @@ export default {
         {
           "type": "move",
           "text": "The final touch: c3 gives the d4 pawn a strong base, then Bd3.",
-          "prompt": "Support the centre with c3.",
+          "prompt": "Play c3, then Bd3.",
           "fen": "rnbq1rk1/pp3ppp/3bpn2/2pp4/3P4/4PNB1/PPPN1PPP/R2QKB1R w KQ - 0 7",
           "line": [
             "c2c3",
@@ -516,7 +530,7 @@ export default {
         {
           "type": "move",
           "text": "When you play Black against the London, strike with ...c5 right away.",
-          "prompt": "Meet Bf4 with ...c5.",
+          "prompt": "Play ...c5, then ...Nc6.",
           "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2",
           "orientation": "b",
           "line": [
@@ -531,7 +545,7 @@ export default {
         {
           "type": "move",
           "text": "Against 1...Nf6 the same bishop move works: Bf4 first, e3 after.",
-          "prompt": "Answer 1...Nf6 with 2.Bf4.",
+          "prompt": "Play Bf4, then e3.",
           "fen": "rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 1 2",
           "line": [
             "c1f4",
@@ -555,6 +569,9 @@ export default {
           "answer": 0,
           "explain": "After e3 the dark bishop cannot get past its own pawn. Develop it first."
         }
+      ],
+      "themes": [
+        "opening"
       ]
     },
     {
@@ -582,7 +599,7 @@ export default {
         {
           "type": "move",
           "text": "White takes the centre with e4. Black plays ...d6 and gets ready to castle.",
-          "prompt": "Build the big centre.",
+          "prompt": "Play e4, Nf3, then Be2.",
           "fen": "rnbqk2r/ppppppbp/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4",
           "line": [
             "e2e4",
@@ -645,7 +662,7 @@ export default {
         {
           "type": "move",
           "text": "White also fianchettos. The bishop on g2 covers the long diagonal.",
-          "prompt": "Fianchetto with Bg2.",
+          "prompt": "Play Bg2, then O-O.",
           "fen": "rn1qkb1r/pbpp1ppp/1p2pn2/8/2PP4/5NP1/PP2PP1P/RNBQKB1R w KQkq - 1 5",
           "line": [
             "f1g2",
@@ -668,6 +685,9 @@ export default {
           "answer": 1,
           "explain": "This is the hypermodern idea: control the centre from a distance, then strike at it later."
         }
+      ],
+      "themes": [
+        "opening"
       ]
     }
   ]

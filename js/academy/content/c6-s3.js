@@ -13,11 +13,11 @@ export default {
           "type": "squares",
           "prompt": "Tap the square where the rook can land on the seventh rank.",
           "text": "An **open file** has no pawns on it. Rooks are strongest there. This d-file is open: the rook can run all the way up.",
-          "fen": "4k3/pp2pppp/8/8/8/8/PP2PPPP/3RK3 w - - 0 1",
+          "fen": "6k1/pp2pppp/8/8/8/8/PP2PPPP/3RK3 w - - 0 1",
           "targets": [
             "d7"
           ],
-          "explain": "The d-file has no pawns, so the rook reaches d7 in one move. From there it attacks along the whole seventh rank.",
+          "explain": "The d-file has no pawns, so the rook reaches d7 in one move. The black king is far away, so the rook is safe there.",
           "marks": {
             "arrows": [
               {
@@ -58,7 +58,6 @@ export default {
           "line": [
             "e1c1"
           ],
-          "check": "legal",
           "hint": "Which castling move puts the rook on d1?",
           "explain": "O-O-O puts the king on c1 and the rook on d1, right on the open d-file."
         },
@@ -70,7 +69,6 @@ export default {
           "line": [
             "a8d8"
           ],
-          "check": "legal",
           "hint": "A rook move to the d-file.",
           "explain": "Rd8 puts the rook on a half-open file and attacks d3. Even if the pawn is defended, it ties White's pieces down.",
           "orientation": "b"
@@ -79,7 +77,7 @@ export default {
           "type": "choose",
           "prompt": "Which file would you most like for your rook?",
           "text": "Rooks can only do their job on files that are open or half-open.",
-          "fen": "4k3/pp2pppp/8/8/8/8/PP2PPPP/3RK3 w - - 0 1",
+          "fen": "6k1/pp2pppp/8/8/8/8/PP2PPPP/3RK3 w - - 0 1",
           "options": [
             "The d-file (no pawns)",
             "The a-file behind two pawns",
@@ -88,6 +86,9 @@ export default {
           "answer": 0,
           "explain": "An open file lets the rook reach the enemy camp. Behind your own pawns the rook is stuck."
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -153,13 +154,16 @@ export default {
           "text": "Think about where the enemy pawns and king usually are.",
           "fen": "6k1/pp3p1p/8/8/8/8/PP3PPP/3R2K1 w - - 0 1",
           "options": [
-            "It attacks pawns at home and cuts off the king",
             "It is closer to your own king",
+            "It attacks pawns at home and cuts off the king",
             "It threatens to promote"
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "The pawns on the seventh rank are the ones most players leave undefended, and the king is boxed in behind them."
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -232,12 +236,15 @@ export default {
           "fen": "r2q1rk1/pp3ppp/2n5/8/2P1P3/5N2/PP3PPP/R2Q1RK1 w - - 0 1",
           "options": [
             "It is far from the edge",
-            "A pawn supports it and no enemy pawn can attack it",
-            "It is in the centre"
+            "It is in the centre",
+            "A pawn supports it and no enemy pawn can attack it"
           ],
-          "answer": 1,
+          "answer": 2,
           "explain": "Pawn support plus no enemy pawn that can kick the piece is what makes an outpost permanent."
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -274,7 +281,6 @@ export default {
           "line": [
             "c1f4"
           ],
-          "check": "legal",
           "hint": "The diagonal c1-h6 is open now.",
           "explain": "Bf4 puts the bishop outside its own pawn chain before it gets locked in behind e3. It stays a good piece."
         },
@@ -321,6 +327,9 @@ export default {
           "answer": 0,
           "explain": "Two bishops cover both colours of squares and work best when the position opens. The side without the pair often tries to keep it closed."
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -352,7 +361,6 @@ export default {
             "b1c3",
             "b1d2"
           ],
-          "check": "legal",
           "hint": "A pawn move to the fifth rank.",
           "explain": "e5 gains space and takes the f6 square away from the knight. The side with more space has an easier game, as long as the pawn stays healthy."
         },
@@ -384,7 +392,6 @@ export default {
           "line": [
             "g1e2"
           ],
-          "check": "legal",
           "hint": "A square from which the knight can go to f4 or g3.",
           "explain": "Ne2 heads toward f4 and g3. In a locked position, knights jump over the pawns and bishops cannot."
         },
@@ -408,6 +415,9 @@ export default {
           "answer": 1,
           "explain": "Knights jump, so closed pawn chains do not bother them. Bishops need open diagonals."
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     },
     {
@@ -455,7 +465,6 @@ export default {
           "line": [
             "c3d5"
           ],
-          "check": "legal",
           "hint": "The square supported by e4 that no black pawn can attack.",
           "explain": "Nd5 is protected by e4 and no black pawn can hit it. It is the dream outpost."
         },
@@ -467,7 +476,6 @@ export default {
           "line": [
             "g2g3"
           ],
-          "check": "legal",
           "hint": "A pawn move that makes room for the f1 bishop.",
           "explain": "g3 followed by Bg2 puts the bishop on the long diagonal where it hits b7 and the centre."
         },
@@ -485,6 +493,9 @@ export default {
           "minRating": 900,
           "maxRating": 1400
         }
+      ],
+      "themes": [
+        "middlegame"
       ]
     }
   ]

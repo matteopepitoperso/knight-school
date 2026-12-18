@@ -12,7 +12,7 @@ export default {
         {
           "type": "move",
           "text": "The Italian Game: pawn, knight, then the bishop to c4. The bishop aims at f7, which only the king guards.",
-          "prompt": "Play the Italian Game.",
+          "prompt": "Play e4, Nf3, then Bc4.",
           "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
           "line": [
             "e2e4",
@@ -61,7 +61,7 @@ export default {
         {
           "type": "move",
           "text": "Now build a big centre: first c3 to support d4, then d4 itself.",
-          "prompt": "Prepare d4 with c3.",
+          "prompt": "Play c3, d4, then cxd4.",
           "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
           "line": [
             "c2c3",
@@ -77,7 +77,7 @@ export default {
         {
           "type": "move",
           "text": "White's d4 attacks your bishop. Retreat with a check, so White must answer it and you win a tempo.",
-          "prompt": "Check with the bishop.",
+          "prompt": "Play ...Bb4+, ...Bxd2+, then ...d5.",
           "fen": "r1bqk2r/pppp1ppp/2n2n2/2b5/2BPP3/5N2/PP3PPP/RNBQK2R b KQkq - 0 6",
           "orientation": "b",
           "line": [
@@ -94,7 +94,7 @@ export default {
         {
           "type": "move",
           "text": "Prefer something calmer? Support the centre with d3 and castle. This is the Giuoco Pianissimo, the \"very quiet game\".",
-          "prompt": "Play the quiet Giuoco Pianissimo.",
+          "prompt": "Play d3, then O-O.",
           "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
           "line": [
             "d2d3",
@@ -111,13 +111,16 @@ export default {
           "prompt": "Which square is the key target in the Italian?",
           "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
           "options": [
-            "h7",
             "f7",
+            "h7",
             "a7"
           ],
-          "answer": 1,
+          "answer": 0,
           "explain": "Before Black castles, f7 is guarded only by the king. Bc4, and later Ng5, aim straight at it."
         }
+      ],
+      "themes": [
+        "opening"
       ]
     },
     {
@@ -128,7 +131,7 @@ export default {
         {
           "type": "move",
           "text": "Instead of c4, put the bishop on b5. It pressures the knight that guards e5. Nothing is threatened yet, so be patient.",
-          "prompt": "Play the Ruy Lopez.",
+          "prompt": "Play Bb5, Ba4, then O-O.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
           "line": [
             "f1b5",
@@ -144,7 +147,7 @@ export default {
         {
           "type": "move",
           "text": "Black develops the bishop to a safe square, ready to castle.",
-          "prompt": "Develop and prepare to castle.",
+          "prompt": "Play ...Be7, then ...b5.",
           "fen": "r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 3 5",
           "orientation": "b",
           "line": [
@@ -159,7 +162,7 @@ export default {
         {
           "type": "move",
           "text": "Black's pawn on b5 attacks your bishop. Retreat it to b3 and keep the long diagonal to f7.",
-          "prompt": "Retreat the bishop to b3.",
+          "prompt": "Play Bb3, then c3.",
           "fen": "r1bqk2r/2ppbppp/p1n2n2/1p2p3/B3P3/5N2/PPPP1PPP/RNBQR1K1 w kq - 0 7",
           "line": [
             "a4b3",
@@ -173,7 +176,7 @@ export default {
         {
           "type": "move",
           "text": "Black can castle now and challenge the strong bishop with the knight.",
-          "prompt": "Castle, then challenge the bishop.",
+          "prompt": "Play ...O-O, then ...Na5.",
           "fen": "r1bqk2r/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N2/PP1P1PPP/RNBQR1K1 b kq - 0 8",
           "orientation": "b",
           "line": [
@@ -201,7 +204,7 @@ export default {
         {
           "type": "move",
           "text": "The Exchange Variation: take the knight to wreck Black's pawns.",
-          "prompt": "Take the knight on c6.",
+          "prompt": "Play Bxc6, then O-O.",
           "fen": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
           "line": [
             "b5c6",
@@ -215,7 +218,7 @@ export default {
         {
           "type": "move",
           "text": "Black can strike back at once: attack e4 with the other knight. This is the Berlin Defence.",
-          "prompt": "Play the Berlin: counterattack e4.",
+          "prompt": "Play ...Nf6, then ...Nxe4.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
           "orientation": "b",
           "line": [
@@ -227,6 +230,9 @@ export default {
           "hint": "The knight from g8 attacks e4.",
           "explain": "In the Berlin Defence Black takes the e4 pawn after White castles. White gets quick play, but Black's position is very solid."
         }
+      ],
+      "themes": [
+        "opening"
       ]
     },
     {
@@ -237,7 +243,7 @@ export default {
         {
           "type": "move",
           "text": "Strike in the centre at once. Push d4: if Black takes, you retake with the knight and your pieces get active.",
-          "prompt": "Play the Scotch Game.",
+          "prompt": "Play d4, then Nxd4.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
           "line": [
             "d2d4",
@@ -269,7 +275,7 @@ export default {
         {
           "type": "move",
           "text": "Black's bishop can hit the knight and develop at the same time.",
-          "prompt": "Attack the knight with a developing bishop.",
+          "prompt": "Play ...Bc5, then ...Bb6.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/8/3NP3/8/PPP2PPP/RNBQKB1R b KQkq - 0 4",
           "orientation": "b",
           "line": [
@@ -284,7 +290,7 @@ export default {
         {
           "type": "move",
           "text": "Black can also counterattack with the other knight. Attack e4.",
-          "prompt": "Counterattack with the knight.",
+          "prompt": "Play ...Nf6, ...bxc6, then ...Qe7.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/8/3NP3/8/PPP2PPP/RNBQKB1R b KQkq - 0 4",
           "orientation": "b",
           "line": [
@@ -301,7 +307,7 @@ export default {
         {
           "type": "move",
           "text": "White's e5 pawn is attacked. Defend it and line up the queen on the e-file.",
-          "prompt": "Defend e5 and attack the knight.",
+          "prompt": "Play Qe2, then c4.",
           "fen": "r1b1kb1r/p1ppqppp/2p2n2/4P3/8/8/PPP2PPP/RNBQKB1R w KQkq - 1 7",
           "line": [
             "d1e2",
@@ -315,7 +321,7 @@ export default {
         {
           "type": "move",
           "text": "You can also give up a pawn for quick development: the Scotch Gambit. It is a sound, standard idea.",
-          "prompt": "Develop with a gambit.",
+          "prompt": "Play Bc4, then c3.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 4",
           "line": [
             "f1c4",
@@ -332,13 +338,16 @@ export default {
           "prompt": "What is the idea of 3.d4?",
           "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3",
           "options": [
-            "Open the centre so pieces get active fast",
             "Win a pawn by force",
-            "Prepare castling"
+            "Prepare castling",
+            "Open the centre so pieces get active fast"
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "The d-pawn trades itself for Black's e-pawn, so the centre opens and your pieces get room to move."
         }
+      ],
+      "themes": [
+        "opening"
       ]
     },
     {
@@ -377,7 +386,7 @@ export default {
         {
           "type": "move",
           "text": "The standard answer is a counterattack in the centre. Strike with d5.",
-          "prompt": "Hit the centre with d5.",
+          "prompt": "Play ...d5, then ...Na5.",
           "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
           "orientation": "b",
           "line": [
@@ -392,7 +401,7 @@ export default {
         {
           "type": "move",
           "text": "White checks on b5 to win a tempo. Black blocks with a pawn.",
-          "prompt": "Check on b5.",
+          "prompt": "Play Bb5+, then dxc6.",
           "fen": "r1bqkb1r/ppp2ppp/5n2/n2Pp1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 1 6",
           "line": [
             "c4b5",
@@ -419,7 +428,7 @@ export default {
         {
           "type": "move",
           "text": "Prefer something quiet as White? Play d3, develop the bishop and castle.",
-          "prompt": "Play the quiet Two Knights.",
+          "prompt": "Play d3, then O-O.",
           "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
           "line": [
             "d2d3",
@@ -433,7 +442,7 @@ export default {
         {
           "type": "move",
           "text": "When White plays d3, Black can copy the Giuoco Pianissimo with the bishop on c5.",
-          "prompt": "Answer with the bishop on c5.",
+          "prompt": "Play ...Bc5, then ...d6.",
           "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 4",
           "orientation": "b",
           "line": [
@@ -445,6 +454,9 @@ export default {
           "hint": "The bishop eyes f2.",
           "explain": "A solid and balanced position. Black will castle and play ...a6."
         }
+      ],
+      "themes": [
+        "opening"
       ]
     },
     {
@@ -455,7 +467,7 @@ export default {
         {
           "type": "move",
           "text": "White attacks e5. Answer with a move that defends AND develops.",
-          "prompt": "Defend e5 by developing a knight.",
+          "prompt": "Play ...Nc6, then ...a6.",
           "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
           "orientation": "b",
           "line": [
@@ -470,7 +482,7 @@ export default {
         {
           "type": "move",
           "text": "Another way is to counterattack with the other knight: the Petroff Defence. Attack e4.",
-          "prompt": "Play the Petroff: attack e4.",
+          "prompt": "Play ...Nf6, then ...d6.",
           "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
           "orientation": "b",
           "line": [
@@ -485,7 +497,7 @@ export default {
         {
           "type": "move",
           "text": "White's knight is attacked. Retreat to f3 so Black's knight can take e4.",
-          "prompt": "Retreat the knight to f3.",
+          "prompt": "Play Nf3, then d4.",
           "fen": "rnbqkb1r/ppp2ppp/3p1n2/4N3/4P3/8/PPPP1PPP/RNBQKB1R w KQkq - 0 4",
           "line": [
             "e5f3",
@@ -499,7 +511,7 @@ export default {
         {
           "type": "move",
           "text": "Black has a solid structure. Support the knight on e4 with ...d5.",
-          "prompt": "Fight for the centre with d5.",
+          "prompt": "Play ...d5, then ...Be7.",
           "fen": "rnbqkb1r/ppp2ppp/3p4/8/3Pn3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 5",
           "orientation": "b",
           "line": [
@@ -540,7 +552,7 @@ export default {
         {
           "type": "move",
           "text": "The Philidor is solid but passive: it defends e5 with a pawn.",
-          "prompt": "Defend e5 with a pawn.",
+          "prompt": "Play ...d6, then ...Nf6.",
           "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
           "orientation": "b",
           "line": [
@@ -552,6 +564,9 @@ export default {
           "hint": "A pawn move defends e5.",
           "explain": "...d6 supports e5 but blocks the bishop on c8. Black gets a cramped but flexible game."
         }
+      ],
+      "themes": [
+        "opening"
       ]
     },
     {
@@ -562,7 +577,7 @@ export default {
         {
           "type": "move",
           "text": "Play the Ruy Lopez: the bishop goes to b5 and pressures the knight that guards e5.",
-          "prompt": "Play the first five moves of the Ruy Lopez.",
+          "prompt": "Play e4, Nf3, then Bb5.",
           "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
           "line": [
             "e2e4",
@@ -578,7 +593,7 @@ export default {
         {
           "type": "move",
           "text": "Black answers the Italian: develop with e5, Nc6 and the bishop to c5.",
-          "prompt": "Answer the Italian.",
+          "prompt": "Play ...e5, ...Nc6, then ...Bc5.",
           "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
           "orientation": "b",
           "line": [
@@ -595,7 +610,7 @@ export default {
         {
           "type": "move",
           "text": "Strike the centre at once with d4.",
-          "prompt": "Play the Scotch.",
+          "prompt": "Play d4, then Nxd4.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
           "line": [
             "d2d4",
@@ -609,7 +624,7 @@ export default {
         {
           "type": "move",
           "text": "White may jump with Ng5. Answer ...Nf6 first, and when the knight jumps, hit the centre with ...d5.",
-          "prompt": "Play ...Nf6 and meet Ng5 with d5.",
+          "prompt": "Play ...Nf6, then ...d5.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
           "orientation": "b",
           "line": [
@@ -624,7 +639,7 @@ export default {
         {
           "type": "move",
           "text": "White took the e5 pawn in the Petroff and Black kicked the knight with ...d6. Retreat it to f3.",
-          "prompt": "Retreat the knight after ...d6.",
+          "prompt": "Play Nf3, then d4.",
           "fen": "rnbqkb1r/ppp2ppp/3p1n2/4N3/4P3/8/PPPP1PPP/RNBQKB1R w KQkq - 0 4",
           "line": [
             "e5f3",
@@ -638,7 +653,7 @@ export default {
         {
           "type": "move",
           "text": "White plays the Ruy Lopez. Ask the bishop a question with a pawn move.",
-          "prompt": "Answer 3.Bb5 with ...a6.",
+          "prompt": "Play ...a6, then ...Nf6.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
           "orientation": "b",
           "line": [
@@ -656,13 +671,16 @@ export default {
           "prompt": "Which opening starts 1.e4 e5 2.Nf3 Nc6 3.Bc4?",
           "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
           "options": [
-            "Italian Game",
             "Ruy Lopez",
-            "Scotch Game"
+            "Scotch Game",
+            "Italian Game"
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "3.Bc4 is the Italian. 3.Bb5 is the Ruy Lopez and 3.d4 is the Scotch."
         }
+      ],
+      "themes": [
+        "opening"
       ]
     }
   ]

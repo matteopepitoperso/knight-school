@@ -60,20 +60,20 @@ export default {
           "type": "move",
           "prompt": "White to play. Mate in two.",
           "text": "Philidor's legacy: sacrifice the queen to drag the rook into the corner, then the knight mates.",
-          "fen": "5r1k/6pp/7N/8/8/8/Q7/6K1 w - - 0 1",
+          "fen": "k1r5/pp6/N7/8/8/8/7Q/6K1 w - - 0 1",
           "line": [
-            "a2g8",
-            "f8g8",
-            "h6f7"
+            "h2b8",
+            "c8b8",
+            "a6c7"
           ],
           "hint": "Give the queen on the edge, with check, guarded by the knight.",
-          "explain": "Qg8+ is guarded by the knight on h6, so only Rxg8 is possible. That puts Black's rook on g8, where it smothers its own king, and Nf7 is mate."
+          "explain": "Qb8+ is guarded by the knight on a6, so only Rxb8 is possible. That puts Black's rook on b8, where it smothers its own king, and Nc7 is mate."
         },
         {
           "type": "move",
           "prompt": "Black to play. Mate in two.",
           "text": "The same idea as Black.",
-          "fen": "6k1/q7/8/8/8/7n/6PP/5R1K b - - 0 1",
+          "fen": "1k6/q7/8/8/8/7n/6PP/5R1K b - - 0 1",
           "line": [
             "a7g1",
             "f1g1",
@@ -345,28 +345,14 @@ export default {
       "title": "Early traps: Fool, Scholar, Legall",
       "goal": "Win quickly and avoid the same traps",
       "themes": [
+        "mateIn1",
         "mateIn2"
       ],
       "steps": [
         {
           "type": "learn",
-          "title": "Greek gift",
-          "text": "A bishop on d3 can sacrifice itself on h7 with check: Bxh7+ Kxh7, then Ng5+ and the queen joins. It works only if the attack that follows is strong enough.",
-          "fen": "r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQ1RK1 w - - 0 9",
-          "marks": {
-            "arrows": [
-              {
-                "from": "d3",
-                "to": "h7",
-                "color": "gold"
-              },
-              {
-                "from": "f3",
-                "to": "g5",
-                "color": "red"
-              }
-            ]
-          }
+          "title": "Early traps",
+          "text": "Fast mates hit the weak squares f7 and f2 before the king is safe. Learn the Fool's Mate, the Scholar's Mate and Legall's Mate, and how to stop them."
         },
         {
           "type": "move",
@@ -406,18 +392,14 @@ export default {
         },
         {
           "type": "move",
-          "prompt": "Legall's Mate: win a piece and then the game.",
-          "text": "Black pins and takes the queen. White sacrifices it and mates with minor pieces.",
-          "fen": "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+          "prompt": "Legall's Mate: start the trap on e5.",
+          "text": "Black's bishop pins the knight and eyes your queen. Spring the trap by taking on e5.",
+          "fen": "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK1R1 w Qkq - 0 5",
           "line": [
-            "f3e5",
-            "g4d1",
-            "c4f7",
-            "e8e7",
-            "c3d5"
+            "f3e5"
           ],
-          "hint": "Capture on e5 with the knight. If the bishop takes your queen, check on f7.",
-          "explain": "Nxe5 invites Bxd1. Then Bxf7+ forces Ke7 and Nd5 is checkmate. Bishop and two knights beat a queen."
+          "hint": "Capture on e5 with the knight.",
+          "explain": "Nxe5 looks like it hangs the queen, but if Black takes it with Bxd1, then Bxf7+ Ke7 and Nd5 is checkmate. If Black defends instead, White wins a pawn and stands better."
         },
         {
           "type": "puzzles",

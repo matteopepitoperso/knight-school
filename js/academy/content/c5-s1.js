@@ -91,7 +91,7 @@ export default {
         {
           "type": "move",
           "text": "Pawns in the centre can be challenged. White strikes with d4.",
-          "prompt": "Challenge the e5 pawn with a pawn.",
+          "prompt": "Play d4, then Nxd4.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
           "line": [
             "d2d4",
@@ -108,12 +108,15 @@ export default {
           "prompt": "Why do centre pawns matter?",
           "options": [
             "They are worth more than other pawns",
-            "They give pieces room and take squares from the opponent",
-            "They cannot be captured"
+            "They cannot be captured",
+            "They give pieces room and take squares from the opponent"
           ],
-          "answer": 1,
+          "answer": 2,
           "explain": "A pawn in the centre controls key squares and opens roads for your bishops and queen. It is about space, not value."
         }
+      ],
+      "themes": [
+        "opening"
       ]
     },
     {
@@ -209,17 +212,17 @@ export default {
           "text": "Knights have fixed good squares (f3 and c3). Bishops have to wait and see the pawns first.",
           "prompt": "Why do knights usually come out before bishops?",
           "options": [
-            "Knights have clear squares; bishops need pawns to move",
             "Bishops are not allowed to move first",
-            "Knights are worth more"
+            "Knights are worth more",
+            "Knights have clear squares; bishops need pawns to move"
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "The knight's best squares (f3, c3) are known early, while a bishop's best diagonal depends on the pawn structure. Knights first, then decide."
         },
         {
           "type": "move",
           "text": "Put it all together: a centre pawn, a knight, then a bishop.",
-          "prompt": "Play the full plan.",
+          "prompt": "Play e4, Nf3, then Bc4.",
           "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
           "line": [
             "e2e4",
@@ -232,6 +235,9 @@ export default {
           "hint": "e4, then Nf3, then Bc4.",
           "explain": "A pawn to the centre, then a knight, then a bishop is a healthy start to almost any open game."
         }
+      ],
+      "themes": [
+        "opening"
       ]
     },
     {
@@ -293,16 +299,16 @@ export default {
           "prompt": "What stops you from castling?",
           "options": [
             "The rook is on its home square",
-            "You have already moved your king",
-            "You moved a pawn on move one"
+            "You moved a pawn on move one",
+            "You have already moved your king"
           ],
-          "answer": 1,
+          "answer": 2,
           "explain": "Once the king (or that rook) has moved, you can no longer castle with it. You also cannot castle out of, through or into check."
         },
         {
           "type": "move",
           "text": "Pawn, bishop, castle. Add them all in order.",
-          "prompt": "Play the quiet plan and castle.",
+          "prompt": "Play Bc4, d3, then O-O.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
           "line": [
             "f1c4",
@@ -315,6 +321,9 @@ export default {
           "hint": "Bishop out, quiet pawn, knight out, castle.",
           "explain": "Develop first, castle soon. Your king is safe and your rook is ready."
         }
+      ],
+      "themes": [
+        "opening"
       ]
     },
     {
@@ -325,7 +334,7 @@ export default {
         {
           "type": "move",
           "text": "White's queen came out on move two and attacks e5. Defend with a developing move, then g6 will chase the queen away.",
-          "prompt": "Develop the knight that defends e5.",
+          "prompt": "Play ...Nc6, then ...g6.",
           "fen": "rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2",
           "line": [
             "b8c6",
@@ -362,8 +371,8 @@ export default {
         },
         {
           "type": "move",
-          "text": "Black's queen came out early to d5. Attack it with a developing move.",
-          "prompt": "Develop and attack the queen.",
+          "text": "In the Scandinavian, Black takes on d5 with the queen at once. Attack it with a developing move and gain time.",
+          "prompt": "Play Nc3, then d4.",
           "fen": "rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3",
           "line": [
             "b1c3",
@@ -372,7 +381,7 @@ export default {
           ],
           "check": "legal",
           "hint": "A knight on c3 attacks the queen.",
-          "explain": "Nc3 attacks the queen and develops a piece. Every move the queen spends running is a free move for you."
+          "explain": "Nc3 attacks the queen and develops a piece. ...Qa5 is the normal retreat, and then d4 takes the centre. The Scandinavian is playable, but White gets space and time."
         },
         {
           "type": "choose",
@@ -389,7 +398,7 @@ export default {
         {
           "type": "move",
           "text": "Build a solid base and keep the queen at home for now: c3 and d3 support the centre.",
-          "prompt": "Play a developing plan.",
+          "prompt": "Play c3, then d3.",
           "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
           "line": [
             "c2c3",
@@ -400,6 +409,9 @@ export default {
           "hint": "c3 prepares d4; d3 supports the centre.",
           "explain": "c3 and d3 make a solid base. The queen can wait."
         }
+      ],
+      "themes": [
+        "opening"
       ]
     },
     {
@@ -410,7 +422,7 @@ export default {
         {
           "type": "move",
           "text": "Count pieces: only the knight on b1 and the bishop on c1 are still at home. Bring one out.",
-          "prompt": "Develop the last knight.",
+          "prompt": "Play Nbd2, then Bb3.",
           "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1 w - - 2 7",
           "line": [
             "b1d2",
@@ -449,7 +461,7 @@ export default {
         {
           "type": "move",
           "text": "White moved first, so White has the first chance. Black must develop with purpose.",
-          "prompt": "Develop the bishop, aiming at f2.",
+          "prompt": "Play ...Bc5, then ...Nf6.",
           "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
           "orientation": "b",
           "line": [
@@ -467,16 +479,16 @@ export default {
           "prompt": "What does White's extra move give?",
           "options": [
             "A guaranteed win",
-            "The first chance to take the initiative",
-            "Nothing at all"
+            "Nothing at all",
+            "The first chance to take the initiative"
           ],
-          "answer": 1,
+          "answer": 2,
           "explain": "White moves first, so White often leads in development. Black's job is to catch up, then fight for equality."
         },
         {
           "type": "move",
           "text": "Same principles, new opening: pawn, pawn, knight, pawn.",
-          "prompt": "Open with d4 and play the plan.",
+          "prompt": "Play d4, c4, then Nc3.",
           "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
           "line": [
             "d2d4",
@@ -489,6 +501,9 @@ export default {
           "hint": "d4, then c4, then Nc3.",
           "explain": "Centre pawns first, then the knight. The principles work in every opening."
         }
+      ],
+      "themes": [
+        "opening"
       ]
     }
   ]

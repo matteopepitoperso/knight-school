@@ -13,6 +13,7 @@ const only = args.filter((a) => !a.startsWith("--"));
 
 const jobs = [
   { name: "merge", cmd: ["tools/test-merge.mjs"] },
+  { name: "academy", cmd: ["tests/academy.mjs"] },
   { name: "puzzles", cmd: ["tests/puzzles.mjs"] },
   { name: "lessons", cmd: full ? ["tests/lessons.mjs", "--all"] : ["tests/lessons.mjs"] },
   { name: "review", cmd: ["tests/review.mjs"] },

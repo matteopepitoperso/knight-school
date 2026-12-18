@@ -13,6 +13,8 @@ const args = process.argv.slice(2);
 const file = args.find((arg) => !arg.startsWith("--"));
 const FAST = args.includes("--fast");
 const QUIET = args.includes("--quiet");
+// Fixed depth, not a time limit: a run must give the same answer on every machine.
+const SEARCH_DEPTH = 16;
 if (!file) {
   console.error("usage: node tools/academy-validate.mjs <chapter-file.js> [--fast]");
   process.exit(2);
@@ -192,8 +194,8 @@ async function startEngine() {
 const value = (score) => (!score ? 0 : score.mate !== undefined ? (score.mate > 0 ? 100000 - score.mate : -100000 - score.mate) : score.cp);
 
 async function judgeMove(where, fen, uci, label) {
-  const top = await engine.search(fen, { movetime: 300 });
-  const mine = await engine.search(fen, { movetime: 300, searchmoves: uci });
+  const top = await engine.search(fen, { depth: SEARCH_DEPTH });
+  const mine = await engine.search(fen, { depth: SEARCH_DEPTH, searchmoves: uci });
   const best = value(top.score);
   const got = value(mine.score);
   if (top.best === uci) return;
@@ -302,7 +304,7 @@ for (const [si, section] of (chapter.sections || []).entries()) {
       } else if (step.type === "puzzles") {
         if (!THEMES.has(step.theme)) err(where, `theme "${step.theme}" is not in the dataset`);
         const count = step.count ?? 3;
-        if (!Number.isInteger(count) || count < 1 || count > 5) err(where, "count must be 1 to 5");
+        if (!Number.isInteger(count) || count < 2 || count > 4) err(where, "count must be 2 to 4");
         const pool = puzzleList.filter((p) => p.themes.includes(step.theme) && p.rating >= (step.minRating ?? 0) && p.rating <= (step.maxRating ?? 9999));
         if (pool.length < count * 4) err(where, `only ${pool.length} ${step.theme} puzzles in that rating range, need at least ${count * 4}`);
       } else if (step.type === "move") {
@@ -315,11 +317,16 @@ for (const [si, section] of (chapter.sections || []).entries()) {
           err(where, "line must be an odd number of UCI moves (player, reply, player ...)");
           continue;
         }
+        const mode = step.check || defaultCheck;
+        if (step.check !== undefined && !["best", "legal"].includes(step.check)) err(where, 'check must be "best" or "legal"');
+        else if (step.check === "legal" && defaultCheck === "best") err(where, 'check "legal" is not allowed here: fix the move or add alt moves');
         const probe = new Chess(step.fen);
         let ok = true;
         const fens = [];
+        const replies = [];
         for (const [k, uci] of step.line.entries()) {
           if (k % 2 === 0) fens.push({ fen: probe.fen(), uci, index: k });
+          else replies.push({ fen: probe.fen(), uci, index: k });
           try {
             probe.move(uciMove(uci));
           } catch {
@@ -336,8 +343,9 @@ for (const [si, section] of (chapter.sections || []).entries()) {
             ok = false;
           }
         }
-        if (ok && (step.check || defaultCheck) === "best" && !FAST) {
+        if (ok && mode === "best" && !FAST) {
           for (const entry of fens) jobs.push(() => judgeMove(where, entry.fen, entry.uci, `move ${entry.index + 1}`));
+          for (const entry of replies) jobs.push(() => judgeMove(where, entry.fen, entry.uci, `reply ${entry.index + 1}`));
           for (const alt of step.alt || []) jobs.push(() => judgeMove(where, step.fen, alt, "alt"));
         }
       } else if (step.type === "play") {
@@ -350,11 +358,29 @@ for (const [si, section] of (chapter.sections || []).entries()) {
         if (!Number.isInteger(step.maxMoves) || step.maxMoves < 1 || step.maxMoves > 40) err(where, "maxMoves must be 1 to 40");
         if (step.goal === "mate" && !FAST) {
           jobs.push(async () => {
-            const result = await engine.search(step.fen, { depth: 16, movetime: 4000 });
+            const result = await engine.search(step.fen, { depth: SEARCH_DEPTH });
             const score = result.score;
             if (!score || score.mate === undefined || score.mate <= 0) err(where, "the engine does not find a forced mate from this position");
             else if (score.mate > step.maxMoves) err(where, `forced mate takes ${score.mate} moves, maxMoves is ${step.maxMoves}`);
             else if (step.maxMoves - score.mate < 2) warn(where, `maxMoves ${step.maxMoves} is tight (mate in ${score.mate}); give the player slack`);
+          });
+        }
+        if (step.goal === "promote" && !FAST) {
+          jobs.push(async () => {
+            const probe = new Chess(step.fen);
+            const player = probe.turn();
+            const pawns = [];
+            for (const row of probe.board()) for (const piece of row) if (piece && piece.type === "p" && piece.color === player) pawns.push(piece.square);
+            if (!pawns.length) {
+              err(where, "promote goal needs a pawn for the player");
+              return;
+            }
+            const steps = Math.min(...pawns.map((sq) => (player === "w" ? 8 - Number(sq[1]) : Number(sq[1]) - 1)));
+            if (steps > step.maxMoves) err(where, `the pawn needs at least ${steps} moves to promote, maxMoves is ${step.maxMoves}`);
+            const result = await engine.search(step.fen, { depth: SEARCH_DEPTH });
+            const score = result.score;
+            const winning = score && (score.mate > 0 || (score.cp !== undefined && score.cp >= 100));
+            if (!winning) err(where, `the engine does not see a winning position for the player (score ${score ? (score.mate !== undefined ? `mate ${score.mate}` : `${score.cp}cp`) : "none"})`);
           });
         }
       }

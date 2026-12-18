@@ -9,7 +9,7 @@ export default {
       "title": "Spot the checkmate",
       "goal": "Tell check from checkmate and mate in one",
       "themes": [
-        "mateIn2"
+        "mateIn1"
       ],
       "steps": [
         {
@@ -101,7 +101,7 @@ export default {
       "title": "Queen mates",
       "goal": "Find checkmates with the queen",
       "themes": [
-        "mateIn2"
+        "mateIn1"
       ],
       "steps": [
         {
@@ -202,7 +202,7 @@ export default {
       "title": "Rook mates",
       "goal": "Find checkmates with the rook",
       "themes": [
-        "mateIn2"
+        "mateIn1"
       ],
       "steps": [
         {
@@ -256,10 +256,10 @@ export default {
           "fen": "7k/8/8/6K1/8/8/8/R7 w - - 0 1",
           "options": [
             "Yes, it is mate",
-            "No, the king escapes to g7 or h7",
-            "No, the rook can be captured"
+            "No, the rook can be captured",
+            "No, the king escapes to g7 or h7"
           ],
-          "answer": 1,
+          "answer": 2,
           "explain": "Your king on g5 does not cover g7 or h7, so the black king just steps away. Bring your king closer first."
         },
         {
@@ -302,7 +302,7 @@ export default {
       "title": "Bishop, knight and pawn mates",
       "goal": "Mate with the smaller pieces",
       "themes": [
-        "mateIn2"
+        "mateIn1"
       ],
       "steps": [
         {
@@ -498,7 +498,7 @@ export default {
       "title": "Mate in one: test",
       "goal": "Find the mate in one, whatever the piece",
       "themes": [
-        "mateIn2"
+        "mateIn1"
       ],
       "steps": [
         {
@@ -572,7 +572,7 @@ export default {
         },
         {
           "type": "puzzles",
-          "theme": "mateIn2",
+          "theme": "mateIn1",
           "count": 3,
           "minRating": 900,
           "maxRating": 1100

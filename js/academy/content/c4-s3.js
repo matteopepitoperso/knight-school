@@ -8,6 +8,7 @@ export default {
       id: "c4s3l1",
       title: "Rook behind the pawn",
       goal: "Put the rook behind a passed pawn and push",
+      themes: ["endgame", "promotion"],
       steps: [
         {
           type: "squares",
@@ -73,6 +74,7 @@ export default {
       id: "c4s3l2",
       title: "Cutting the king off",
       goal: "Use the rook to wall off the enemy king",
+      themes: ["endgame", "promotion"],
       steps: [
         {
           type: "squares",
@@ -137,6 +139,7 @@ export default {
       id: "c4s3l3",
       title: "The Lucena position",
       goal: "Win the most important rook ending",
+      themes: ["endgame", "promotion", "quietMove"],
       steps: [
         {
           type: "move",
@@ -183,8 +186,8 @@ export default {
           prompt: "Why does the Lucena win work?",
           text: "Think about what the attacking rook does in the end.",
           fen: "3K4/3P1k2/8/8/8/8/r7/4R3 w - - 0 1",
-          options: ["The pawn runs and the king stays", "The rook builds a bridge so the king gets out of checks", "White gives up the rook for the pawn"],
-          answer: 1,
+          options: ["The pawn runs and the king stays", "White gives up the rook for the pawn", "The rook builds a bridge so the king gets out of checks"],
+          answer: 2,
           explain: "The king cannot come out of the corner because of checks. The rook blocks the checks like a bridge, so the king can walk to safety and the pawn promotes.",
         },
         {
@@ -203,6 +206,7 @@ export default {
       id: "c4s3l4",
       title: "The Philidor defence",
       goal: "Save a half-point with the rook on the sixth rank",
+      themes: ["endgame", "defensiveMove"],
       steps: [
         {
           type: "move",
@@ -267,6 +271,7 @@ export default {
       id: "c4s3l5",
       title: "Rook endings test",
       goal: "Mix of rook technique: behind, cut off, win",
+      themes: ["endgame", "promotion", "defensiveMove"],
       steps: [
         {
           type: "squares",
