@@ -472,6 +472,12 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   has no friends yet. KnightBot is a normal API client (not special code in the server), marked by a secret key, and the
   app must label it. Test it end to end with the real server and tiny delays.
 
+- **`rsync --delete` deletes server-side secrets.** The first deploy removed `/opt/knightschool-server/.env` (bot
+  key and login), so the bot could not start. Exclude `.env`, `keys` and `data` from the sync, and check the bot log
+  after a deploy. A bot that starts before the server listens logs one failed tick and recovers on the next poll.
+- **A deploy can be half done safely:** code, pm2 and the nginx site went up before the certificate step failed on the
+  missing DNS record; the script is idempotent, so it is simply run again after DNS.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

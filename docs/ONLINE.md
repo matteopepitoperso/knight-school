@@ -63,9 +63,9 @@ Invitations expire after 7 days. Limits: 40 active games, 5 waiting invitations 
 Anything that arrives before the page is ready is replayed after load and also left in `window.__pushToken`,
 `window.__pendingGame` and `window.__pendingJoinCode`. Only plain identifiers are ever put into JavaScript.
 
-Not enabled yet: the Push Notifications capability and the `aps-environment` entitlement. Enabling the capability on
-the bundle id is the owner's go (with the DNS record and the VPS deploy). Until then registration fails quietly
-(`KS-PUSH registration failed` in the log) and the app works as before.
+Push Notifications is enabled on the bundle id (2026-12-18, owner's go) and `App/App.entitlements` has
+`aps-environment = development`; Xcode switches it to production when it signs for TestFlight and the App Store.
+Check a real push on a phone before submitting (the server logs `[push] failed ... reason=` on APNs errors).
 
 ## Web client (`js/online/`)
 

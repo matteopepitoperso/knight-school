@@ -255,6 +255,9 @@ share cards, an opening trainer with spaced repetition, an in-app feedback link,
 
 ## Change log
 
+- 2026-12-18 (later): W5 server and KnightBot deployed on the VPS (internal port only; no DNS record or certificate yet),
+  Push Notifications enabled on the bundle id and the entitlement added. Waiting on the Cloudflare DNS record
+  (needs the owner to sign in), then smoke test, build 18, privacy page, App Privacy answers, review notes, recording.
 - 2026-12-18: W5 correspondence chess started. Server written (server/, copied from the STRATTEO and Invasion servers,
   chess.js as referee), 12 API tests green. Not deployed: DNS record, SSH deploy and the Push capability need the
   owner's go. Learnings and the online-play reference also went into the appstore-template repo (PR 8).
