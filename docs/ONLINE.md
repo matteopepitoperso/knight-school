@@ -119,7 +119,14 @@ Secrets (`BOT_KEY`, `BOT_EMAIL`, `BOT_PASSWORD`) live in `/opt/knightschool-serv
 
 Status 2026-12-18: steps 1 to 5 done (server and bot live at https://knightschool.matteomajnoni.com, production smoke test
 passed, push enabled on the bundle id, privacy page live, build 18 = version 1.1 on TestFlight). Open: a push test on a
-phone, App Privacy answers, review notes and the new screen recording, 1.1 listing, the owner's go to submit.
+phone and the owner's go to submit.
+Done later the same day: App Privacy answers published (Email Address, User ID, Gameplay Content: App Functionality,
+linked, no tracking); review notes rewritten for 1.1 with a demo account (credentials only in
+`~/.appstoreconnect/knightschool-review.env`, placeholders `{{REVIEW_*}}` in the repo, filled by `scripts/submit.sh`);
+no new screen recording (owner's decision; the notes offer one on request); 1.1 listing text and "What's New" written in
+`appstore/metadata.json` (`asc_metadata.mjs` now sends `whatsNew` for versions after 1.0). The App Privacy label changed
+before 1.1 ships, so it over-declares for a short time on the live 1.0 listing.
+To submit: `scripts/submit.sh 18 1.1` (creates the 1.1 version, attaches the build, screenshots, notes, submits).
 
 ## Not decided or not built
 

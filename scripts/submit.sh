@@ -13,6 +13,8 @@ cd "$(dirname "$0")/.."
 BUILD=${1:?build number required}
 VERSION=${2:-1.0}
 
+# Creates the version record when it does not exist yet (a new version after a release), or updates it.
+node tools/asc_metadata.mjs "$VERSION"
 node tools/asc_swap.mjs "$VERSION" "$BUILD"
 
 PORT=8099 node tools/serve.mjs >/dev/null 2>&1 &
@@ -23,8 +25,15 @@ nice -n 10 node tools/store/capture.mjs
 nice -n 10 node tools/store/frame.mjs
 kill $SERVER 2>/dev/null || true
 
-node tools/asc_metadata.mjs "$VERSION"
 node tools/asc_screenshots.mjs "$VERSION" build/store/framed
-node tools/asc_review.mjs "$VERSION" appstore/review-notes.txt
+# The review notes carry a demo account. Its credentials live outside the repo in ~/.appstoreconnect/knightschool-review.env.
+NOTES=appstore/review-notes.txt
+if grep -q '{{REVIEW_' appstore/review-notes.txt; then
+  source "$HOME/.appstoreconnect/knightschool-review.env"
+  mkdir -p build
+  sed -e "s|{{REVIEW_EMAIL}}|$REVIEW_EMAIL|g" -e "s|{{REVIEW_PASSWORD}}|$REVIEW_PASSWORD|g" -e "s|{{REVIEW_USERNAME}}|$REVIEW_USERNAME|g" appstore/review-notes.txt > build/review-notes.rendered.txt
+  NOTES=build/review-notes.rendered.txt
+fi
+node tools/asc_review.mjs "$VERSION" "$NOTES"
 node tools/asc_submit.mjs "$VERSION"
 node tools/asc.mjs GET "/v1/apps/${ASC_APP_ID:-6847509271}/appStoreVersions?fields[appStoreVersions]=appStoreState" | grep appStoreState
