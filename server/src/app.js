@@ -27,9 +27,9 @@ async function defaultAppleVerify(identityToken) {
 
 /**
  * Builds the HTTP app plus a WebSocket attach function and the sweep job.
- * deps: { db, push(userId, text, data), appleVerify(token), now(), authLimit }
+ * deps: { db, push(userId, text, data), appleVerify(token), now(), authLimit, botKey }
  */
-function createApp({ db, push = async () => {}, appleVerify = defaultAppleVerify, now = () => Date.now(), authLimit = 30 }) {
+function createApp({ db, push = async () => {}, appleVerify = defaultAppleVerify, now = () => Date.now(), authLimit = 30, botKey = process.env.BOT_KEY }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -66,7 +66,7 @@ function createApp({ db, push = async () => {}, appleVerify = defaultAppleVerify
 
   // ---------- helpers ----------
   const newId = () => crypto.randomBytes(12).toString('hex');
-  const publicUser = (u, rating) => (u ? { id: u.id, username: u.username, rating: rating ?? u.rating, wins: u.wins, losses: u.losses, draws: u.draws } : null);
+  const publicUser = (u, rating) => (u ? { id: u.id, username: u.username, rating: rating ?? u.rating, wins: u.wins, losses: u.losses, draws: u.draws, bot: !!u.bot } : null);
   const body = (req) => req.body || {};
 
   function newCode() {
@@ -275,8 +275,9 @@ function createApp({ db, push = async () => {}, appleVerify = defaultAppleVerify
     const name = USERNAME.test(username) && !q.userByName.get(username) ? username : null;
     const id = newId();
     const hash = await bcrypt.hash(password, 10);
-    db.prepare('INSERT INTO users (id, email, password_hash, username, rating, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-      .run(id, email, hash, name, clampRating(body(req).rating) ?? 1000, now());
+    const bot = botKey && body(req).botKey === botKey ? 1 : 0; // only the house bot knows this key
+    db.prepare('INSERT INTO users (id, email, password_hash, username, rating, bot, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .run(id, email, hash, name, clampRating(body(req).rating) ?? 1000, bot, now());
     res.json(issueSession(id));
   }));
 

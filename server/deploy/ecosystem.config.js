@@ -16,6 +16,21 @@ module.exports = {
         APNS_TEAM_ID: 'PHMYT9RVCR',
         APNS_TOPIC: 'com.matteomajnoni.knightschool',
         APPLE_BUNDLE_ID: 'com.matteomajnoni.knightschool',
+        // BOT_KEY marks the KnightBot account as a bot. It comes from /opt/knightschool-server/.env (see deploy.sh); never commit it.
+        BOT_KEY: process.env.BOT_KEY,
+      },
+    },
+    {
+      name: 'knightschool-bot',
+      script: 'bot/run.js',
+      cwd: '/opt/knightschool-server',
+      max_memory_restart: '150M',
+      env: {
+        NODE_ENV: 'production',
+        BOT_API: 'http://127.0.0.1:3079/v1',
+        BOT_EMAIL: process.env.BOT_EMAIL,
+        BOT_PASSWORD: process.env.BOT_PASSWORD,
+        BOT_KEY: process.env.BOT_KEY,
       },
     },
   ],

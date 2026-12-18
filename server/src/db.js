@@ -16,6 +16,7 @@ function openDb(file) {
       wins INTEGER NOT NULL DEFAULT 0,
       losses INTEGER NOT NULL DEFAULT 0,
       draws INTEGER NOT NULL DEFAULT 0,
+      bot INTEGER NOT NULL DEFAULT 0, -- 1: a house bot (KnightBot), shown as a bot in the app
       created_at INTEGER NOT NULL
     );
     CREATE TABLE IF NOT EXISTS sessions (
