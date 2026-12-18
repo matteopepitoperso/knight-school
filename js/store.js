@@ -52,6 +52,8 @@ export function defaultState() {
     play: { rating: RATING_START_PLAY, wins: 0, draws: 0, losses: 0, games: 0 },
     league: { division: 0, season: 1, round: 0, yourResults: [] },
     history: [],
+    // Ids of online games already counted in your rating, so none is counted twice.
+    onlineDone: [],
   };
 }
 
@@ -310,6 +312,7 @@ export function mergeStates(local, remote) {
   out.play = (ga.games || 0) >= (gb.games || 0) ? ga : gb;
   out.history = trimHistory(byNewest([...(local.history || []), ...(remote.history || [])], (h) => h.id || `${h.at}`, (h) => h.at));
   out.ratingLog = byNewest([...(local.ratingLog || []), ...(remote.ratingLog || [])], (p) => `${p.kind}:${p.at}`, (p) => p.at, MAX_RATING_LOG).reverse();
+  out.onlineDone = [...new Set([...(local.onlineDone || []), ...(remote.onlineDone || [])])].slice(-300);
   out.ongoing = byNewest([...(local.ongoing || []), ...(remote.ongoing || [])], (g) => g.id, (g) => g.at, 12);
 
   // League: the furthest season and round.

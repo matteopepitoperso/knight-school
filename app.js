@@ -11,6 +11,7 @@ import { applyBoardTheme, DEFAULT_BOARD } from "./js/themes.js";
 import { audioReady, setHaptics, setMusic, setSfx, sound, unlockAudio } from "./js/sound.js";
 import { levelFor, pieceSrc, xpTodayOf } from "./js/academy/levels.js";
 import { confetti, toast } from "./js/fx.js";
+import { deleteOnlineIfAny, initOnline } from "./js/online/online.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -346,8 +347,10 @@ if (appleBridge) {
     appleBridge.postMessage("signOut");
   });
   $("deleteAccount").classList.toggle("hidden", !window.__appleUser);
-  $("deleteAccount").addEventListener("click", () => {
+  $("deleteAccount").addEventListener("click", async () => {
     if (!window.confirm("Delete your account? Your progress is removed from this device and from iCloud. This cannot be undone.")) return;
+    // An online play account lives on our game server: it must go too, or nothing is deleted.
+    if (!(await deleteOnlineIfAny())) return window.alert("Your online play account could not be deleted because the game server cannot be reached. Try again when you are online.");
     setCloudPush(null);
     replaceState(defaultState(), { push: false });
     appleBridge.postMessage("deleteAccount");
@@ -534,6 +537,9 @@ for (const button of document.querySelectorAll("#goalSeg [data-goal]")) {
     updateAll();
   });
 }
+
+// Online play (optional): the card on the Play tab opens the full-screen panel. Needs no account until it is used.
+initOnline({ onReview: (game) => { setView("play"); review.open(game); }, fitBoards });
 
 // Low Power Mode (told by the iOS shell): the evaluation bar rests to save the battery.
 window.onPowerState = () => playView.refresh();

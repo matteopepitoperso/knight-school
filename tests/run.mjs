@@ -21,6 +21,8 @@ const jobs = [
   { name: "weak-spots", cmd: ["tests/weak-spots.mjs"] },
   { name: "low-power", cmd: ["tests/low-power.mjs"] },
   { name: "theme-picker", cmd: ["tests/theme-picker.mjs"] },
+  { name: "online", cmd: ["tests/online.mjs"] },
+  ...(full ? [{ name: "server", cmd: ["--test", "server/test/api.test.js"] }] : []),
   ...(full ? [{ name: "bundle", cmd: ["tests/bundle.mjs"] }] : []),
   ...(full ? [1, 2, 3, 4, 5, 6].map((n) => ({ name: `validate c${n}`, cmd: ["tools/academy-validate.mjs", `js/academy/content/c${n}.js`, "--quiet"] })) : []),
 ].filter((job) => !only.length || only.some((o) => job.name === o || job.name.startsWith(o)));

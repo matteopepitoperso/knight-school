@@ -1,7 +1,7 @@
 # Correspondence chess (online play)
 
-Status: server written and tested (`server/`). Not deployed. Client, push registration in the shell, privacy and
-review notes are next. Design reference for the whole family of apps: `appstore/ONLINE-PLAY.md` in the
+Status: server (`server/`), iOS shell bridge and web client (`js/online/`) written and tested. Not deployed. Privacy page,
+review notes and the owner-gated steps below are next. Design reference for the whole family of apps: `appstore/ONLINE-PLAY.md` in the
 appstore-template repo.
 
 Decisions (owner, 2026-12-18): friends by username, share code and open seeks all at the start; 1, 3 or 7 days per
@@ -66,6 +66,25 @@ Anything that arrives before the page is ready is replayed after load and also l
 Not enabled yet: the Push Notifications capability and the `aps-environment` entitlement. Enabling the capability on
 the bundle id is the owner's go (with the DNS record and the VPS deploy). Until then registration fails quietly
 (`KS-PUSH registration failed` in the log) and the app works as before.
+
+## Web client (`js/online/`)
+
+- `api.js`: base URL (default `https://knightschool.matteomajnoni.com`, override with localStorage `ks-online-url` or
+  `?server=`), token in localStorage `ks-online-session`, `request()`, WebSocket with reconnect. Offline gives one calm
+  message and never breaks the app.
+- `auth.js`: sign-in sheet text (what is stored), Apple (`window.onAppleToken`, only used after the person tapped the
+  Apple button on the online screen), email and password, pick-a-username, rating sync (`PUT /me/rating`), delete.
+- `online.js`: the Online panel (card "Play a friend online" on the Play tab), new game sheet (Friend, Share a code,
+  Open seek plus Join with a code), game screen, native hooks (`onOpenGame`, `onJoinCode`, `onPushToken`, and the
+  replayed `__pendingGame`, `__pendingJoinCode`, `__pushToken`).
+- A finished game is counted once: `state.onlineDone` (and `gameId` in the history entry) guard it. The rating uses
+  `ratingChange()` from `js/play.js` with the opponent snapshot (`opponent.rating`). Aborted, declined and cancelled
+  games change nothing. History entries have `kind: "online"` and can be reviewed.
+- "Delete account and data" in the app deletes the server account first (`DELETE /me`); if the server cannot be
+  reached nothing is deleted and the person is told. The Online screen also has "Sign out of online play" and
+  "Delete my online account".
+- Push permission is requested (`push.postMessage("register")`) once a game exists, never at launch.
+- Test: `tests/online.mjs` starts the real server in memory and plays through the UI with two or three browsers.
 
 ## Not decided or not built
 

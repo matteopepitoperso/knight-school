@@ -215,6 +215,11 @@
         <div class="intro-text"><b>Play.</b> <span>Tap an opponent, then pick your colour and clock.</span></div>
         <button class="intro-close" type="button">Got it</button>
       </div>
+      <button id="onlineCard" class="online-card" type="button">
+        <span class="oc-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 20v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
+        <span class="oc-text"><b>Play a friend online</b><small>Take your time: a few days per move</small></span>
+        <span id="onlineBadge" class="oc-badge hidden" aria-label="Games waiting for your move">0</span>
+      </button>
       <div class="setup-head">
         <h2>Choose your opponent</h2>
         <p class="muted">Tap one to set up your game.</p>
@@ -600,7 +605,7 @@
     <button id="welcomeApple" class="apple-btn" type="button"> Sign in with Apple</button>
     <p id="welcomeError" class="welcome-error hidden">Sign in with Apple did not complete. Try again.</p>
     <button id="welcomeSkip" class="welcome-skip" type="button">Continue without an account</button>
-    <p class="welcome-legal">We run no account server and never see your data. It stays on your device and in your own iCloud. You can delete it any time in Profile.</p>
+    <p class="welcome-legal">Your progress stays on your device and in your own iCloud. Online play with friends is optional and has its own small account. You can delete it any time in Profile.</p>
   </div>
 </div>
 

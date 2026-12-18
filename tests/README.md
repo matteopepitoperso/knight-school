@@ -32,6 +32,8 @@ Only `playwright-core` is installed (no browser download). The runner looks for 
 | `weak-spots` | 1 and 2 star lessons: practice button and weak markers |
 | `low-power` | No evaluation bar when `window.__lowPower` is set |
 | `theme-picker` | Focus button, grouped sheet, picking a theme, homework option |
+| `online` | Real server in memory, 3 players through the UI: sign-up, challenge, mate, share code, draw, open seek, abort, resign, rating once, Apple and push mock, offline message |
+| `server` (full) | `server/test/api.test.js`, the API tests |
 | `bundle` (full) | `scripts/sync-web.sh` build in `App/Web`: splash, one bundle, Stockfish answers, a lesson opens |
 | `validate c1..c6` (full) | `tools/academy-validate.mjs` on every chapter |
 
