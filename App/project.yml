@@ -51,6 +51,10 @@ targets:
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
         UIApplicationSupportsIndirectInputEvents: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.matteomajnoni.knightschool
+            CFBundleURLSchemes:
+              - knightschool
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         AppURL: app://local/index.html

@@ -9,6 +9,8 @@ private let fallbackURL = AppSchemeHandler.home
 
 @main
 struct KnightSchool: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     init() {
         // Sounds and music are played by the web page (Web Audio). Without this, iOS mutes them whenever the ringer
         // switch is on silent. Mixing keeps the player's own music playing underneath.
@@ -17,7 +19,11 @@ struct KnightSchool: App {
     }
 
     var body: some Scene {
-        WindowGroup { WebScreen().preferredColorScheme(.dark) }
+        WindowGroup {
+            WebScreen()
+                .preferredColorScheme(.dark)
+                .onOpenURL { PushBridge.shared.open(url: $0) } // knightschool://join/CODE
+        }
     }
 }
 
@@ -58,6 +64,7 @@ struct WebView: UIViewRepresentable {
         config.userContentController.add(context.coordinator, name: "notify")
         config.userContentController.add(context.coordinator, name: "haptic")
         config.userContentController.add(context.coordinator, name: "rate")
+        config.userContentController.add(context.coordinator, name: "push")
         config.userContentController.addScriptMessageHandler(context.coordinator.cloud, contentWorld: .page, name: "cloud")
         var boot = "window.__appleUser = \(AppleAccount.json(AppleAccount.load())); window.__lowPower = \(ProcessInfo.processInfo.isLowPowerModeEnabled);"
         #if DEBUG
@@ -67,6 +74,7 @@ struct WebView: UIViewRepresentable {
             WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let view = WKWebView(frame: .zero, configuration: config)
         context.coordinator.webView = view
+        PushBridge.shared.webView = view
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
         view.isOpaque = false
@@ -101,6 +109,7 @@ struct WebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             loading.wrappedValue = false
+            PushBridge.shared.pageReady()
             #if DEBUG
             // Debug builds log what the page really contains, so offline loading can be checked without a screen.
             DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
@@ -165,6 +174,10 @@ struct WebView: UIViewRepresentable {
                 Reminders.handle(message.body)
                 return
             }
+            if message.name == "push" {
+                PushBridge.shared.handle(message.body)
+                return
+            }
             if message.name == "haptic" {
                 Haptics.play(message.body as? String)
                 return
@@ -207,6 +220,12 @@ struct WebView: UIViewRepresentable {
             account.save()
             cloud.saveAccount(account)
             push(account)
+            // Online play needs Apple's identity token (it proves who you are to the game server). It is only
+            // handed to the page; the page decides whether to use it.
+            if let data = credential.identityToken, let token = String(data: data, encoding: .utf8),
+               token.range(of: "^[A-Za-z0-9._-]+$", options: .regularExpression) != nil {
+                webView?.evaluateJavaScript("window.onAppleToken && window.onAppleToken('\(token)')")
+            }
         }
 
         func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {

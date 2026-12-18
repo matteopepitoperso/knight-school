@@ -49,6 +49,24 @@ fifty-move rule end the game automatically. Time: a move resets the clock; one w
 after the deadline the player to move loses, unless fewer than two moves were played (then the game is cancelled).
 Invitations expire after 7 days. Limits: 40 active games, 5 waiting invitations per player.
 
+## Native contract (iOS shell, `App/Sources/Push.swift` and `App.swift`)
+
+| Page to shell | Shell to page |
+|---------------|---------------|
+| `webkit.messageHandlers.apple.postMessage("signIn")` | `window.onAppleUser(account)` as before, then `window.onAppleToken(jwt)` with Apple's identity token (used once for `POST /v1/auth/apple`; the page decides) |
+| `webkit.messageHandlers.push.postMessage("register")` asks for permission and registers with APNs | `window.onPushToken(hex, "sandbox" or "production")` (Debug builds are sandbox, TestFlight and App Store are production) |
+| `push.postMessage({openGame: id or null})` | a push for the game on screen is not shown as a banner |
+| `push.postMessage({badge: n})` | app icon badge = games waiting for your move |
+| | tap on a push: `window.onOpenGame(id)`; `knightschool://game/ID` does the same |
+| | `knightschool://join/CODE`: `window.onJoinCode(code)` |
+
+Anything that arrives before the page is ready is replayed after load and also left in `window.__pushToken`,
+`window.__pendingGame` and `window.__pendingJoinCode`. Only plain identifiers are ever put into JavaScript.
+
+Not enabled yet: the Push Notifications capability and the `aps-environment` entitlement. Enabling the capability on
+the bundle id is the owner's go (with the DNS record and the VPS deploy). Until then registration fails quietly
+(`KS-PUSH registration failed` in the log) and the app works as before.
+
 ## Not decided or not built
 
 - Blocking and reporting players (needed if chat or free-text profiles are ever added; usernames only for now).

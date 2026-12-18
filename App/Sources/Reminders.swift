@@ -23,7 +23,7 @@ enum Reminders {
             switch settings.authorizationStatus {
             case .notDetermined:
                 // The system prompt appears here, after the first puzzle or game (or when the switch is turned on).
-                center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+                center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
                     if granted { schedule(playedToday: playedToday, streak: streak) }
                 }
             case .authorized, .provisional, .ephemeral:
