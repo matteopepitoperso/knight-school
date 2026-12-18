@@ -13,7 +13,7 @@ function runBot({
   username = 'KnightBot',
   rating = 800,
   delay = [4000, 20000], // ms before it replies
-  seekAfter = 5 * 60e3, // takes an open seek only after it has waited this long
+  seekAfter = 30e3, // takes an open seek only after it has waited this long
   maxGames = 8,
   pollMs = 15000,
   log = () => {},

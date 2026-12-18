@@ -89,7 +89,7 @@ Check a real push on a phone before submitting (the server logs `[push] failed .
 
 A house player so that App Review (and a player with no friends yet) always has an opponent. It is an ordinary account
 driven through the public API (`server/bot/bot.js`, run by pm2 as `knightschool-bot`): it accepts challenges sent to
-`KnightBot`, answers a move after 4 to 20 seconds, takes open seeks that waited 5 minutes (at most 8 games at once),
+`KnightBot`, answers a move after 4 to 20 seconds, takes open seeks that waited 30 seconds (at most 8 games at once),
 accepts a draw in a long game. It plays a few plies of material search with some noise (`server/src/botplay.js`, about
 800 strength, one move in six is a lesser one). The server marks it (`bot: true` on users and opponents) only when it
 registers with the secret `BOT_KEY`; the app must show a "bot" tag so nobody thinks it is a person. Rating is fixed at 800.
