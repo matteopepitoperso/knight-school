@@ -141,7 +141,7 @@ export function renderUsername(box) {
   box.innerHTML = `
     <div class="ol-card">
       <h2>Pick a username</h2>
-      <p class="muted">This is how friends find you and how opponents see you. 3 to 16 letters, numbers or _.</p>
+      <p class="muted">Playing online needs a public name: it is how friends find you and how opponents see you, and it is separate from the name on your profile. 3 to 16 letters, numbers or _.</p>
       <form id="olNameForm" class="ol-form">
         <label>Username<input id="olPick" type="text" autocapitalize="none" autocomplete="username" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" required></label>
         <button class="primary big" type="submit">Save username</button>
@@ -149,6 +149,12 @@ export function renderUsername(box) {
       <p id="olNameError" class="ol-error hidden" role="alert"></p>
     </div>`;
   errorBox = box.querySelector("#olNameError");
+  // Suggest the profile name, cleaned to the allowed characters, when it is usable.
+  let suggestion = "";
+  try {
+    suggestion = String(getState().profile.name || "").replace(/[^A-Za-z0-9_]/g, "").slice(0, 16);
+  } catch { /* no state yet */ }
+  if (suggestion.length >= 3 && suggestion.toLowerCase() !== "guest") box.querySelector("#olPick").value = suggestion;
   box.querySelector("#olNameForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     const name = box.querySelector("#olPick").value.trim();
