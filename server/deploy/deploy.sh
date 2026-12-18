@@ -14,7 +14,7 @@ ssh "$HOST" "mkdir -p /opt/knightschool-server/data /opt/knightschool-server/key
   (cp -n /opt/stratteo/keys/AuthKey_CSPNABX53F.p8 /opt/knightschool-server/keys/ 2>/dev/null || \
    cp -n /opt/sport-tracker/backend/AuthKey_CSPNABX53F.p8 /opt/knightschool-server/keys/ 2>/dev/null || true); \
   chmod 600 /opt/knightschool-server/keys/*.p8 2>/dev/null || true"
-rsync -az --delete --exclude node_modules --exclude data --exclude keys --exclude test ./ "$HOST:/opt/knightschool-server/"
+rsync -az --delete --exclude node_modules --exclude data --exclude keys --exclude .env --exclude test ./ "$HOST:/opt/knightschool-server/"
 
 # One-time, on the server: /opt/knightschool-server/.env holds BOT_KEY, BOT_EMAIL and BOT_PASSWORD (chmod 600, never in git).
 echo "==> Installing dependencies and (re)starting the pm2 process"
