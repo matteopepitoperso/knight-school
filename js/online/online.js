@@ -86,7 +86,9 @@ function lastMoveText(g) {
 }
 
 const sideText = (g) => (g.mySide === "w" ? "White" : g.mySide === "b" ? "Black" : "");
-const nameOf = (g) => (g.opponent ? g.opponent.username || "Player" : "Waiting");
+// The house bot is always labelled, so nobody mistakes it for a person.
+const tagged = (u) => `${u.username}${u.bot ? " (bot)" : ""}`;
+const nameOf = (g) => (g.opponent ? (g.opponent.username ? tagged(g.opponent) : "Player") : "Waiting");
 const ratingOf = (g) => (g.opponent && g.status !== "invited" ? ` (${g.opponent.rating})` : "");
 
 async function guard(fn) {
@@ -747,7 +749,7 @@ async function search(q) {
     const me = currentUser();
     const list = found.filter((u) => !me || u.id !== me.id);
     box.innerHTML = list.length
-      ? list.map((u) => `<button class="ol-row" type="button" data-act="challenge" data-name="${esc(u.username)}"><span class="avatar small">${esc(u.username[0].toUpperCase())}</span><span class="ol-text"><b>${esc(u.username)}</b><small>rating ${u.rating} · ${u.wins}W ${u.draws}D ${u.losses}L</small></span><span class="tag">Challenge</span></button>`).join("")
+      ? list.map((u) => `<button class="ol-row" type="button" data-act="challenge" data-name="${esc(u.username)}"><span class="avatar small">${esc(u.username[0].toUpperCase())}</span><span class="ol-text"><b>${esc(tagged(u))}</b><small>rating ${u.rating} · ${u.wins}W ${u.draws}D ${u.losses}L</small></span><span class="tag">Challenge</span></button>`).join("")
       : '<p class="muted">Nobody found with that name.</p>';
   });
 }
@@ -758,7 +760,7 @@ async function loadSeeks() {
     const box = $("olSeeks");
     if (!box) return;
     box.innerHTML = seeks.length
-      ? seeks.map((s) => `<button class="ol-row" type="button" data-act="seekaccept" data-id="${esc(s.id)}"><span class="avatar small">${esc(s.creator.username[0].toUpperCase())}</span><span class="ol-text"><b>${esc(s.creator.username)} (${s.creator.rating})</b><small>plays ${s.color} · ${s.days} day${s.days > 1 ? "s" : ""} per move</small></span><span class="tag">Accept</span></button>`).join("")
+      ? seeks.map((s) => `<button class="ol-row" type="button" data-act="seekaccept" data-id="${esc(s.id)}"><span class="avatar small">${esc(s.creator.username[0].toUpperCase())}</span><span class="ol-text"><b>${esc(tagged(s.creator))} (${s.creator.rating})</b><small>plays ${s.color} · ${s.days} day${s.days > 1 ? "s" : ""} per move</small></span><span class="tag">Accept</span></button>`).join("")
       : '<p class="muted">No open games right now. Post one above.</p>';
   });
 }
@@ -770,7 +772,7 @@ async function previewCode() {
     const p = await request("GET", `/invites/${encodeURIComponent(code)}`);
     $("olPreview").innerHTML = p.mine
       ? '<p class="muted">This is your own code. Send it to a friend.</p>'
-      : `<div class="ol-row invite"><span class="ol-text"><b>${esc(p.creator.username)} (${p.creator.rating})</b><small>plays ${esc(p.color)} · ${p.days} day${p.days > 1 ? "s" : ""} per move</small></span><span class="ol-btns"><button class="primary" type="button" data-act="joinaccept" data-code="${esc(code)}">Accept</button></span></div>`;
+      : `<div class="ol-row invite"><span class="ol-text"><b>${esc(tagged(p.creator))} (${p.creator.rating})</b><small>plays ${esc(p.color)} · ${p.days} day${p.days > 1 ? "s" : ""} per move</small></span><span class="ol-btns"><button class="primary" type="button" data-act="joinaccept" data-code="${esc(code)}">Accept</button></span></div>`;
   });
 }
 
