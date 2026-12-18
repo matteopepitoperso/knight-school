@@ -453,6 +453,10 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   fake push collector, an injectable clock and a fake Apple verifier. The deploy script ends with a body check on
   `/v1/health`.
 
+- **A bot is part of shipping online play.** Apple's reviewer cannot test a two-player feature alone, and a new player
+  has no friends yet. KnightBot is a normal API client (not special code in the server), marked by a secret key, and the
+  app must label it. Test it end to end with the real server and tiny delays.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

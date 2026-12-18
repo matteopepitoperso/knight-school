@@ -67,8 +67,18 @@ Not enabled yet: the Push Notifications capability and the `aps-environment` ent
 the bundle id is the owner's go (with the DNS record and the VPS deploy). Until then registration fails quietly
 (`KS-PUSH registration failed` in the log) and the app works as before.
 
+## KnightBot
+
+A house player so that App Review (and a player with no friends yet) always has an opponent. It is an ordinary account
+driven through the public API (`server/bot/bot.js`, run by pm2 as `knightschool-bot`): it accepts challenges sent to
+`KnightBot`, answers a move after 4 to 20 seconds, takes open seeks that waited 5 minutes (at most 8 games at once),
+accepts a draw in a long game. It plays a few plies of material search with some noise (`server/src/botplay.js`, about
+800 strength, one move in six is a lesser one). The server marks it (`bot: true` on users and opponents) only when it
+registers with the secret `BOT_KEY`; the app must show a "bot" tag so nobody thinks it is a person. Rating is fixed at 800.
+Secrets (`BOT_KEY`, `BOT_EMAIL`, `BOT_PASSWORD`) live in `/opt/knightschool-server/.env` on the VPS, never in git.
+
 ## Not decided or not built
 
 - Blocking and reporting players (needed if chat or free-text profiles are ever added; usernames only for now).
-- Live games with server clocks. Server-side bot opponent.
+- Live games with server clocks. A stronger bot (Stockfish on the server).
 - Universal links for share codes (for now: a code the friend types, later a `knightschool://join/<code>` link).
