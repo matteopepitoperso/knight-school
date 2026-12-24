@@ -510,6 +510,16 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   row, not a second card; "Change my starting level" sits at the bottom of the page.
 - This change is in the web files only. The app bundles them, so it reaches the phone with the next TestFlight build.
 
+## Release 1.2 (build 19)
+
+- **A live version cannot take a new build.** 1.1 was READY_FOR_SALE, so the lessons polish shipped as 1.2: bump
+  `MARKETING_VERSION` in `App/project.yml`, update `whatsNew` (EN and FR) and the first lines of
+  `appstore/review-notes.txt` in a PR, merge, then `scripts/release.sh 19` and `scripts/submit.sh 19 1.2`
+  (the second argument is the version; it defaults to 1.0).
+- **Install deps in a fresh release worktree first:** `npm install` at the root and in `server/` (the `online` test
+  needs it), and symlink `tools/node_modules`, excluded through the worktree's `info/exclude` so the clean-tree check passes.
+- Build 19 is on TestFlight; 1.2 with build 19 was submitted on 2026-12-24 (WAITING_FOR_REVIEW).
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.
