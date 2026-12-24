@@ -1140,3 +1140,33 @@ button.rank { min-height: 44px; }
 .ol-draw { padding: 12px 14px; border-radius: 16px; background: rgba(91, 140, 255, 0.16); border: 1px solid rgba(91, 140, 255, 0.45); }
 .ol-draw .row { margin: 10px 0 0; }
 .ol-actions .ghost { padding: 10px 8px; font-size: calc(14px * var(--ts, 1)); }
+
+/* ================= smoother lesson and Learn tab ================= */
+
+/* The footer never changes height: the banner has its own slot and the button row keeps its height. */
+.lesson-banner-slot { min-height: 5.6em; }
+.lesson-banner { animation: bannerIn 0.22s ease both; }
+@keyframes bannerIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.lesson-buttons { min-height: 58px; align-items: center; }
+.lesson-foot { transition: background-color 0.25s ease; }
+
+/* Calmer words: a clear question, then one quieter line. Both keep their room so the board stays put. */
+.lesson-prompt { min-height: 2.5em; margin: 4px 0 6px; font-size: calc(20px * var(--ts, 1)); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+.lesson-text { min-height: 3em; margin: 0 0 12px; font-size: calc(15px * var(--ts, 1)); line-height: 1.5; color: var(--muted); }
+.lesson-text b { color: var(--text); }
+
+/* Puzzle coach: keep room for three lines so the cards below do not jump. */
+.coach { min-height: 92px; }
+
+/* Learn tab: one clear action, the rest quiet. */
+.learn-hero { padding: 14px 16px; }
+.learn-actions { gap: 0; margin: 12px 0 4px; }
+#learnContinue { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 13px 18px 14px; margin: 0; text-align: left; }
+#learnContinue small { font-size: calc(11px * var(--ts, 1)); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+#learnContinue b { font-size: calc(18px * var(--ts, 1)); }
+.learn-practice { width: 100%; padding: 12px 4px; font-size: calc(14.5px * var(--ts, 1)); font-weight: 700; color: var(--gold-light); text-align: center; }
+.progress-card { margin-top: 8px; padding: 8px 14px; background: transparent; border-color: transparent; }
+.progress-ring { width: 40px; height: 40px; }
+.progress-ring::before { inset: 4px; }
+.progress-ring b { font-size: calc(11px * var(--ts, 1)); }
+.learn-level-link { margin: 22px auto 8px; }

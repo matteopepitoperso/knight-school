@@ -35,10 +35,11 @@ main(suite("layout", async (t) => {
   const geo = () => page.evaluate(() => {
     const b = document.getElementById("lessonBoard").getBoundingClientRect();
     const f = document.getElementById("lessonFoot").getBoundingClientRect();
-    return { bottom: b.bottom, footTop: f.top };
+    return { bottom: b.bottom, footTop: f.top, top: b.top, width: b.width, footHeight: f.height };
   });
   await page.waitForFunction(() => document.getElementById("lessonBoard").getBoundingClientRect().width > 100);
   let g = await geo();
+  const before = g;
   assert.ok(g.bottom <= g.footTop + 1, `board above footer before a banner (${g.bottom} vs ${g.footTop})`);
   // a wrong move makes the footer show a banner
   const sq = (s) => t.tap(page, `#lessonBoard [data-square="${s}"]`);
@@ -46,6 +47,10 @@ main(suite("layout", async (t) => {
   await page.waitForSelector("#lessonFoot.bad, #lessonFoot.good", { timeout: 5000 });
   g = await geo();
   assert.ok(g.bottom <= g.footTop + 1, `board above footer with a banner (${g.bottom} vs ${g.footTop})`);
+  // A banner must not move or resize the board or the footer
+  assert.equal(g.width, before.width, "board keeps its size when a banner shows");
+  assert.equal(g.top, before.top, "board keeps its place when a banner shows");
+  assert.equal(g.footHeight, before.footHeight, "footer keeps its height when a banner shows");
   await t.tap(page, "#lessonClose");
 
   // The "my lesson" jump button does not follow you to other tabs

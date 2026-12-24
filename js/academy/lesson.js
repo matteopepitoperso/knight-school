@@ -158,17 +158,16 @@ export function createLessonRunner(hooks) {
     $("bannerText").innerHTML = rich(text || "");
     $("lessonFoot").classList.toggle("good", kind === "good");
     $("lessonFoot").classList.toggle("bad", kind === "bad");
-    fitLessonBoard();
   }
 
   function clearBanner() {
     banner.className = "lesson-banner hidden";
     $("lessonFoot").classList.remove("good", "bad");
-    fitLessonBoard();
   }
 
-  // The board gets the room that is really left between the text and the footer, so a banner never hides the
-  // bottom ranks on a small phone. It is a multiple of 8 pixels so the squares stay whole.
+  // The board gets the room left between the text and the footer. The footer has a fixed height (the banner has
+  // its own reserved slot), so the board is sized once per step and never jumps when feedback appears.
+  // It is a multiple of 8 pixels so the squares stay whole.
   function fitLessonBoard() {
     if (wrap.classList.contains("hidden")) return;
     const body = $("lessonBody");
@@ -182,7 +181,6 @@ export function createLessonRunner(hooks) {
     if (width > 0) board.style.width = `${Math.floor(size / 8) * 8}px`;
   }
   window.addEventListener("resize", fitLessonBoard);
-  if (window.ResizeObserver) new ResizeObserver(fitLessonBoard).observe($("lessonFoot"));
 
   function progress(done = false) {
     const total = run.steps.length;

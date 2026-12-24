@@ -498,6 +498,18 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   needs its own screenshots, build and notes: `scripts/submit.sh 18 1.1` does all of it and ended in WAITING_FOR_REVIEW.
   `releaseType` is AFTER_APPROVAL, so 1.1 goes live by itself once approved.
 
+## Smooth lesson and Learn tab (twenty-first round)
+
+- **A board sized to "the room that is left" shrinks whenever something below it grows.** The lesson board was fitted
+  to the space above the footer, and the footer grew when feedback appeared, so the board shrank on every answer.
+  Give anything that appears later (the feedback banner) its own reserved slot, keep the button row at a fixed
+  height, and size the board once per step. `tests/layout.mjs` now fails if a banner moves or resizes the board.
+- **Reserve room for text that changes length** (lesson prompt, lesson line, coach card), or the board jumps
+  between steps.
+- **Learn tab: one loud action.** One yellow "Up next" button; weak spots is a quiet text row; progress is a plain
+  row, not a second card; "Change my starting level" sits at the bottom of the page.
+- This change is in the web files only. The app bundles them, so it reaches the phone with the next TestFlight build.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.
