@@ -1,13 +1,13 @@
 1. SCREEN RECORDING
-This is update 1.1 of the approved app. No new recording is attached: the one attached to 1.0 still shows everything
-that existed (puzzles, bot games, league, Learn tab, Profile, account deletion). The new feature is optional online play
-(section 3), which needs two players, so we provide a demo account and a computer opponent, KnightBot, that is always
-available. We can send a recording of the online flow from a physical iPhone if you want one.
+This is update 1.2 of the approved app. It only polishes the lesson and Learn screens (steadier board, clearer text);
+nothing else changed since 1.1. No new recording is attached: the one attached to 1.0 still shows everything that
+existed (puzzles, bot games, league, Learn tab, Profile, account deletion). Optional online play (section 3, added in
+1.1) needs two players, so we provide a demo account and a computer opponent, KnightBot, that is always available. We can send a recording of the online flow from a physical iPhone if you want one.
 
 2. PURPOSE AND AUDIENCE
 Knight School is a chess trainer for people who know the rules and want to improve: tactics puzzles from real games,
 full games against bots and an adaptive coach, a small league, and a review of every game. The whole app, including the
-chess engines and puzzles, is bundled and works with no connection. New in 1.1: optional correspondence chess against
+chess engines and puzzles, is bundled and works with no connection. Added in 1.1: optional correspondence chess against
 friends (one move at a time, 1, 3 or 7 days per move) through a small game server we run. Native features: Sign in with
 Apple, iCloud sync, sound and haptics, a daily local reminder, and push notifications for "your move" in online games.
 Chess pieces: Cburnett (CC BY-SA 3.0). Puzzles: Lichess database (CC0). Faces: DiceBear Lorelei (CC0). Analysis:
