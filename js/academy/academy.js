@@ -84,14 +84,20 @@ export function createAcademyView(hooks = {}) {
     $("learnLevel").textContent = info.level.name;
     $("learnBadge").innerHTML = `<img src="${pieceSrc(info.level)}" alt="" draggable="false">`;
     $("learnBadge").classList.toggle("gold", !!info.level.gold);
-    $("learnXp").textContent = info.next ? `${state.xp || 0} XP - ${info.toNext} to ${info.next.name}` : `${state.xp || 0} XP - top level`;
+    $("learnXp").textContent = info.next ? `${state.xp || 0} XP \u00b7 ${info.toNext} to ${info.next.name}` : `${state.xp || 0} XP \u00b7 top level`;
     $("learnMeter").style.width = `${info.next ? Math.round((info.into / info.span) * 100) : 100}%`;
 
     renderProgress();
     const next = recommended();
     const button = $("learnContinue");
     button.classList.toggle("hidden", !next);
-    if (next) button.textContent = `${academy().lessons[next.lesson.id] ? "Continue" : "Start"}: ${next.lesson.title}`;
+    if (next) {
+      const label = document.createElement("small");
+      label.textContent = academy().lessons[next.lesson.id] ? "Continue" : "Up next";
+      const title = document.createElement("b");
+      title.textContent = next.lesson.title;
+      button.replaceChildren(label, title);
+    }
     const weak = weakLessons();
     const practise = $("learnPractice");
     practise.classList.toggle("hidden", weak.length === 0);
@@ -133,7 +139,7 @@ export function createAcademyView(hooks = {}) {
     $("progressPct").textContent = `${share}%`;
     $("progressRing").style.setProperty("--p", `${share}%`);
     $("progressLine").textContent = `${all.done} of ${all.total} lessons done`;
-    $("progressSub").textContent = `${all.stars} of ${all.maxStars} stars. See every chapter`;
+    $("progressSub").textContent = `${all.stars} of ${all.maxStars} stars`;
   }
 
   function openProgress() {

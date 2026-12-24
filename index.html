@@ -100,10 +100,10 @@
     </button>
     <div class="learn-actions">
       <button id="learnContinue" class="primary big" type="button">Continue learning</button>
-      <button id="learnPractice" class="ghost big hidden" type="button">Practise your weak spots</button>
-      <button id="learnLevelBtn" class="link center-link" type="button">Change my starting level</button>
+      <button id="learnPractice" class="learn-practice hidden" type="button">Practise your weak spots</button>
     </div>
     <div id="learnPath" class="path"></div>
+    <button id="learnLevelBtn" class="link center-link learn-level-link" type="button">Change my starting level</button>
   </section>
 </main>
 
@@ -486,7 +486,7 @@
     <div id="lessonOptions" class="lesson-options"></div>
   </div>
   <footer id="lessonFoot" class="lesson-foot">
-    <div id="lessonBanner" class="lesson-banner hidden" aria-live="polite"><b id="bannerTitle"></b><p id="bannerText"></p></div>
+    <div class="lesson-banner-slot"><div id="lessonBanner" class="lesson-banner hidden" aria-live="polite"><b id="bannerTitle"></b><p id="bannerText"></p></div></div>
     <div class="lesson-buttons">
       <button id="lessonSecond" class="ghost hidden" type="button">Hint</button>
       <button id="lessonAction" class="primary big" type="button">Continue</button>
