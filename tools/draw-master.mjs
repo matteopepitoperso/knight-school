@@ -13,46 +13,50 @@ function star(x, y, r) {
 }
 
 function aurelius(mood) {
+  const T = 2.2; // line weight: thin and even, like the bot faces
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="256" height="256"><rect width="200" height="200" fill="${BG}"/>`;
-  // long hair behind
-  s += `<path d="M46 76 Q34 150 52 204 L148 204 Q166 150 154 76 Z" fill="${PAPER}" ${ln()}/><path d="M62 120 Q58 160 64 196 M72 126 Q70 164 74 200 M138 120 Q142 160 136 196 M128 126 Q130 164 126 200" fill="none" ${ln(2.4)}/>`;
-  // robe
-  s += `<path d="M14 208 C14 168 52 152 100 152 C148 152 186 168 186 208 Z" fill="${INK}"/>`;
-  s += star(40, 186, 5) + star(158, 180, 6) + star(26, 200, 3.4) + star(176, 198, 3.4) + star(60, 172, 3);
-  s += `<path d="M80 152 L100 182 L120 152 Z" fill="${PAPER}" ${ln()}/>`;
+  // long hair behind: one soft rounded mass
+  s += `<path d="M52 84 C36 104 38 150 54 176 C70 188 130 188 146 176 C162 150 164 104 148 84 Z" fill="${PAPER}" ${ln(T)}/>`;
+  s += `<path d="M56 126 C54 146 56 162 62 174 M144 126 C146 146 144 162 138 174" fill="none" ${ln(1.7)}/>`;
+  // robe with round shoulders, stars, and a soft white collar
+  s += `<path d="M8 210 C8 170 48 152 100 152 C152 152 192 170 192 210 Z" fill="${INK}"/>`;
+  s += star(38, 188, 5) + star(162, 182, 6) + star(24, 202, 3.4) + star(178, 200, 3.4) + star(58, 174, 3) + star(146, 172, 3);
+  s += `<path d="M76 156 C84 176 92 182 100 184 C108 182 116 176 124 156" fill="${PAPER}" ${ln(T)}/>`;
   // neck
-  s += `<path d="M88 128 V156 Q100 164 112 156 V128" fill="${PAPER}" ${ln()}/>`;
-  // ears and head
-  s += `<ellipse cx="56" cy="94" rx="8" ry="11" fill="${PAPER}" ${ln()}/><ellipse cx="144" cy="94" rx="8" ry="11" fill="${PAPER}" ${ln()}/>`;
-  s += `<ellipse cx="100" cy="88" rx="45" ry="52" fill="${PAPER}" ${ln()}/>`;
-  // hair on top, with strands
-  s += `<path d="M54 88 Q46 38 100 33 Q154 38 146 88 Q142 58 104 52 Q72 56 54 88 Z" fill="${PAPER}" ${ln()}/><path d="M74 46 Q70 56 66 66 M92 38 Q88 48 84 56 M112 38 Q114 48 118 56 M128 46 Q132 56 136 66" fill="none" ${ln(2.4)}/>`;
+  s += `<path d="M90 130 V156 C94 162 106 162 110 156 V130" fill="${PAPER}" ${ln(T)}/>`;
+  // ears and round head
+  s += `<circle cx="55" cy="96" r="9" fill="${PAPER}" ${ln(T)}/><circle cx="145" cy="96" r="9" fill="${PAPER}" ${ln(T)}/>`;
+  s += `<path d="M100 36 C132 36 148 62 148 92 C148 122 128 142 100 142 C72 142 52 122 52 92 C52 62 68 36 100 36 Z" fill="${PAPER}" ${ln(T)}/>`;
+  // swept fringe, with a few curved strands
+  s += `<path d="M52 94 C42 48 76 26 104 30 C134 34 160 54 148 94 C146 74 132 62 110 60 C86 58 62 68 52 94 Z" fill="${PAPER}" ${ln(T)}/>`;
+  s += `<path d="M72 44 C66 54 62 64 60 74 M90 36 C84 46 80 54 78 62 M116 36 C120 44 124 52 126 60" fill="none" ${ln(1.7)}/>`;
   // nose
-  s += `<path d="M100 90 Q91 104 99 108 Q106 109 107 104" fill="none" ${ln()}/>`;
+  s += `<path d="M100 92 C95 101 94 106 99 108 C103 109 106 107 106 104" fill="none" ${ln(T)}/>`;
   // eyes and brows
   const ex = [78, 122];
   if (mood === "good") {
-    for (const x of ex) s += `<path d="M${x - 9} 90 Q${x} 78 ${x + 9} 90" fill="none" ${ln(4)}/>`;
-    s += `<path d="M66 68 Q78 60 90 67 M110 67 Q122 60 134 68" fill="none" ${ln(4.5)}/>`;
-    s += `<circle cx="62" cy="106" r="8" fill="${BLUSH}"/><circle cx="138" cy="106" r="8" fill="${BLUSH}"/>`;
+    for (const x of ex) s += `<path d="M${x - 8} 90 C${x - 5} 80 ${x + 5} 80 ${x + 8} 90" fill="none" ${ln(2.6)}/>`;
+    s += `<path d="M66 68 C72 60 84 60 90 66 M110 66 C116 60 128 60 134 68" fill="none" ${ln(3)}/>`;
+    s += `<circle cx="63" cy="108" r="8" fill="${BLUSH}"/><circle cx="137" cy="108" r="8" fill="${BLUSH}"/>`;
   } else if (mood === "bad") {
-    for (const x of ex) s += `<ellipse class="eye" cx="${x}" cy="90" rx="4.6" ry="5.6" fill="${INK}"/><circle cx="${x + 1.5}" cy="88" r="1.5" fill="${PAPER}"/>`;
-    s += `<path d="M64 76 L90 65 M110 65 L136 76" fill="none" ${ln(4.5)}/>`;
-    s += `<path d="M152 62 Q159 73 152 80 Q145 73 152 62 Z" fill="${TEAR}" ${ln(2.4)}/>`;
+    for (const x of ex) s += `<ellipse class="eye" cx="${x}" cy="90" rx="4.4" ry="5.4" fill="${INK}"/><circle cx="${x + 1.4}" cy="88" r="1.4" fill="${PAPER}"/>`;
+    s += `<path d="M66 76 C74 72 82 68 90 65 M110 65 C118 68 126 72 134 76" fill="none" ${ln(3)}/>`;
+    s += `<path d="M152 62 C157 70 158 76 152 80 C146 76 147 70 152 62 Z" fill="${TEAR}" ${ln(1.7)}/>`;
   } else {
-    for (const x of ex) s += `<ellipse class="eye" cx="${x}" cy="89" rx="4.6" ry="5.6" fill="${INK}"/><circle cx="${x + 1.5}" cy="87" r="1.5" fill="${PAPER}"/>`;
-    s += `<path d="M66 72 Q78 68 90 71 M110 62 Q122 56 134 66" fill="none" ${ln(4.5)}/>`;
+    for (const x of ex) s += `<ellipse class="eye" cx="${x}" cy="89" rx="4.4" ry="5.4" fill="${INK}"/><circle cx="${x + 1.4}" cy="87" r="1.4" fill="${PAPER}"/>`;
+    s += `<path d="M66 72 C73 67 83 67 90 70 M110 62 C117 56 128 57 134 65" fill="none" ${ln(3)}/>`;
   }
-  // half-moon glasses, low on the nose
-  s += `<g fill="rgba(255,255,255,.55)" ${ln(3.2)}><path d="M62 95 H94 Q94 113 78 113 Q62 113 62 95 Z"/><path d="M106 95 H138 Q138 113 122 113 Q106 113 106 95 Z"/></g><path d="M94 96 Q100 92 106 96 M62 96 L51 92 M138 96 L149 92" fill="none" ${ln(3)}/>`;
-  // long beard, then mouth, then moustache on top
-  s += `<path d="M62 108 Q58 162 90 190 L110 190 Q142 162 138 108 Q124 134 100 134 Q76 134 62 108 Z" fill="${PAPER}" ${ln()}/><path d="M82 150 Q86 170 92 184 M118 150 Q114 170 108 184 M100 142 V186" fill="none" ${ln(2.4)}/>`;
+  // half-moon glasses: true semicircles, low on the nose
+  s += `<g fill="rgba(255,255,255,.5)" ${ln(2.2)}><path d="M63 95 H93 A15 15 0 0 1 63 95 Z"/><path d="M107 95 H137 A15 15 0 0 1 107 95 Z"/></g><path d="M93 96 C97 92 103 92 107 96 M63 96 L52 92 M137 96 L148 92" fill="none" ${ln(2.2)}/>`;
+  // soft teardrop beard, mouth, curled moustache
+  s += `<path d="M58 108 C50 144 66 176 100 180 C134 176 150 144 142 108 C130 130 116 138 100 138 C84 138 70 130 58 108 Z" fill="${PAPER}" ${ln(T)}/>`;
+  s += `<path d="M84 150 C86 162 90 170 95 175 M116 150 C114 162 110 170 105 175" fill="none" ${ln(1.7)}/>`;
   let mouth;
-  if (mood === "good") mouth = `<path d="M86 121 Q100 138 114 121 Q100 126 86 121 Z" fill="${INK}" ${ln(2.6)}/>`;
-  else if (mood === "bad") mouth = `<path d="M88 128 Q100 118 112 128" fill="none" ${ln(4)}/>`;
-  else mouth = `<path d="M90 124 Q100 127 112 122" fill="none" ${ln(4)}/>`;
+  if (mood === "good") mouth = `<path d="M87 123 C90 136 110 136 113 123 C106 127 94 127 87 123 Z" fill="${INK}" ${ln(2.2)}/>`;
+  else if (mood === "bad") mouth = `<path d="M89 129 C93 121 107 121 111 129" fill="none" ${ln(2.6)}/>`;
+  else mouth = `<path d="M91 125 C97 128 105 128 111 123" fill="none" ${ln(2.6)}/>`;
   s += mouth;
-  s += `<path d="M100 111 C92 103 73 106 70 119 C82 121 92 116 100 117 C108 117 118 121 130 119 C127 106 108 103 100 111 Z" fill="${PAPER}" ${ln()}/>`;
+  s += `<path d="M100 112 C94 103 76 104 68 115 C65 121 73 125 80 121 C88 117 95 117 100 119 C105 117 112 117 120 121 C127 125 135 121 132 115 C124 104 106 103 100 112 Z" fill="${PAPER}" ${ln(T)}/>`;
   return s + "</svg>\n";
 }
 
