@@ -542,6 +542,12 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   The lesson swaps the face with the mood (thoughtful, happy after a right answer, unhappy after a miss). An SVG
   with a repeated attribute (two `stroke-width`s) is invalid XML and silently renders nothing: validate it.
 
+## Release 1.3 (build 20)
+
+- 1.2 went live, so the Duolingo-style lessons shipped as 1.3 with build 20: PR (lessons) merged, version PR (bump,
+  What's new, review notes) merged, `scripts/release.sh 20`, `scripts/submit.sh 20 1.3` (2026-12-25, WAITING_FOR_REVIEW).
+  Same recipe as 1.2: ask ASC for the version states first; a live version cannot take a new build.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.
