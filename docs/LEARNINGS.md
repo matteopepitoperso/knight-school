@@ -537,6 +537,10 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **Pre-existing engine disagreements** on a few untouched steps still show in the Stockfish validator (for example
   c2s2l2 alt moves, c3s2l2 step 2, c4s3l1 step 3). They flicker between runs; see the PR for the list.
 - **Robot:** consecutive `puzzles` steps are played in one loop; skip the second one.
+- **The master is Professor Aurelius**, drawn as original ink-on-pastel SVGs (white skin, black line, lavender
+  circle) to match the bot faces: `node tools/draw-master.mjs` writes `assets/master/aurelius-{ask,good,bad}.svg`.
+  The lesson swaps the face with the mood (thoughtful, happy after a right answer, unhappy after a miss). An SVG
+  with a repeated attribute (two `stroke-width`s) is invalid XML and silently renders nothing: validate it.
 
 ## Open items
 

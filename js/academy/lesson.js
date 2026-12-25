@@ -79,6 +79,9 @@ export function createLessonRunner(hooks) {
   const coach = $("coach");
   const sayEl = $("lessonSay");
   const verdict = $("lessonVerdict");
+  const masterFace = $("masterFace");
+
+  for (const mood of ["ask", "good", "bad"]) new Image().src = `assets/master/aurelius-${mood}.svg`; // no flicker on the swap
 
   let run = null; // the lesson being played
   let game = null; // the position on the board
@@ -163,6 +166,8 @@ export function createLessonRunner(hooks) {
   function speak(text, mood = "") {
     sayEl.textContent = text || "";
     coach.className = `coach-row ${mood}`.trim();
+    // Professor Aurelius looks happy after a right answer, unhappy after a miss, and thoughtful otherwise.
+    masterFace.src = `assets/master/aurelius-${mood === "good" ? "good" : mood === "bad" ? "bad" : "ask"}.svg`;
     void coach.offsetWidth; // restart the little bounce
     coach.classList.add("talk");
   }
