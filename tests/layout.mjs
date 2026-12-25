@@ -38,6 +38,7 @@ main(suite("layout", async (t) => {
     return { bottom: b.bottom, footTop: f.top, top: b.top, width: b.width, footHeight: f.height };
   });
   await page.waitForFunction(() => document.getElementById("lessonBoard").getBoundingClientRect().width > 100);
+  await page.waitForTimeout(600); // let the step-in animation finish
   let g = await geo();
   const before = g;
   assert.ok(g.bottom <= g.footTop + 1, `board above footer before a banner (${g.bottom} vs ${g.footTop})`);

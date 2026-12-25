@@ -477,19 +477,21 @@
     <span id="lessonCount" class="lesson-count"></span>
   </header>
   <div id="lessonBody" class="lesson-body">
-    <h2 id="lessonPrompt" class="lesson-prompt"></h2>
-    <p id="lessonText" class="lesson-text"></p>
+    <p id="lessonKind" class="lesson-kind"></p>
+    <div id="coach" class="coach-row">
+      <span class="master"><img src="assets/avatars/vera.svg" alt="" draggable="false" width="84" height="84"></span>
+      <div class="bubble" aria-live="polite"><p id="lessonSay"></p></div>
+    </div>
     <div id="lessonWrap" class="board-wrap lesson-board">
       <div id="lessonBoard" class="board" role="grid" aria-label="Lesson position"></div>
       <div id="lessonPromo" class="promo hidden" role="dialog" aria-label="Choose a piece to promote to"></div>
     </div>
-    <div id="lessonOptions" class="lesson-options"></div>
   </div>
   <footer id="lessonFoot" class="lesson-foot">
-    <div class="lesson-banner-slot"><div id="lessonBanner" class="lesson-banner hidden" aria-live="polite"><b id="bannerTitle"></b><p id="bannerText"></p></div></div>
+    <p id="lessonVerdict" class="lesson-verdict" aria-hidden="true"></p>
     <div class="lesson-buttons">
       <button id="lessonSecond" class="ghost hidden" type="button">Hint</button>
-      <button id="lessonAction" class="primary big" type="button">Continue</button>
+      <button id="lessonAction" class="primary big hidden" type="button">Continue</button>
     </div>
   </footer>
   <section id="lessonDone" class="lesson-done hidden">

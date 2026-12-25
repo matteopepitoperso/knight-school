@@ -520,6 +520,24 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   needs it), and symlink `tools/node_modules`, excluded through the worktree's `info/exclude` so the clean-tree check passes.
 - Build 19 is on TestFlight; 1.2 with build 19 was submitted on 2026-12-24 (WAITING_FOR_REVIEW).
 
+## Duolingo-style lessons (twenty-second round)
+
+- **Gameplay only.** The 111 multiple-choice and 23 text-card steps became `move` or `squares` steps; every step
+  (except `puzzles`) has two short lines for a master who talks in a speech bubble: `say` (the instruction, max 90
+  characters) and `done` (his reaction, max 130). The old `text` and `explain` are no longer shown. The validator
+  now rejects `learn` and `choose` and requires `say` and `done`.
+- **One fixed layout, like Duolingo.** Master row (fixed height), board sized once per step, one bottom bar of
+  fixed height. Feedback replaces the buttons in that bar and the master answers in his bubble, so nothing resizes
+  or scrolls. The previous round's reserved banner slot (about 200 pt of empty footer) cropped the multiple-choice
+  options on a phone: reserve space for what appears later, but keep the total small.
+- **Rewrite content as data, not by hand.** `tools/academy-dump.mjs` lists a chapter compactly; agents wrote
+  `{lessonId: {stepIndex: {say, done, replace?}}}` JSON per section; `tools/academy-apply.mjs <section> <json>
+  [--write]` merges it and validates the section in place (`academy-validate.mjs --only=<section>`). A diff against
+  `origin/main` proved the 1,123 untouched steps kept their answers (fen, line, targets, marks).
+- **Pre-existing engine disagreements** on a few untouched steps still show in the Stockfish validator (for example
+  c2s2l2 alt moves, c3s2l2 step 2, c4s3l1 step 3). They flicker between runs; see the PR for the list.
+- **Robot:** consecutive `puzzles` steps are played in one loop; skip the second one.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

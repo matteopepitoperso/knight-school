@@ -1,5 +1,7 @@
-// The lesson player: one step at a time, full screen. No energy, no lives: a wrong answer explains itself
-// and you try again. Stars come from how few mistakes you made.
+// The lesson player: one step at a time, full screen, gameplay only. A master speaks in a bubble at the top
+// (step.say before the answer, step.done after it), the board never changes size, and the bottom bar keeps one
+// height so feedback replaces the buttons instead of pushing anything around. No energy, no lives: a wrong
+// answer gives a hint and you try again. Stars come from how few mistakes you made.
 
 import { Chess } from "../../vendor/chess.js";
 import { askPromotion, bindBoard, drawBoard, legalTargets } from "../board.js";
@@ -14,11 +16,12 @@ import { maybeAskForRating } from "../rate.js";
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
-const rich = (text) => String(text || "").replace(/[&<>"]/g, (c) => ESCAPES[c]).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 const uciMove = (uci) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
 const PRAISE = ["Correct!", "Nice!", "Exactly!", "Well spotted!", "Great!", "Yes!"];
 const praise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
+const KIND = { move: "Find the move", squares: "Tap the squares", play: "Play it out" };
+// What the master says after a right answer: his short line, or the old explanation as a fallback.
+const doneLine = (step) => step.done || step.explain;
 
 
 // A puzzles step becomes a few move steps taken from the real puzzle set.
@@ -55,6 +58,8 @@ async function expandSteps(steps) {
         type: "move",
         puzzle: true,
         prompt: `Puzzle ${index + 1} of ${picked.length}: ${theme ? theme.title : "tactic"}. Find the best move for ${game.turn() === "w" ? "White" : "Black"}.`,
+        say: `${game.turn() === "w" ? "White" : "Black"} to play. ${theme ? `Look for ${theme.title.toLowerCase()}.` : "Find the best move."}`,
+        done: "That's the move. Real puzzles come from real games, so this idea will come back.",
         fen: game.fen(),
         line,
         hint: theme ? theme.text : "Look for a check, a capture or a threat.",
@@ -70,7 +75,10 @@ export function createLessonRunner(hooks) {
   const wrap = $("lessonWrap");
   const action = $("lessonAction");
   const second = $("lessonSecond");
-  const banner = $("lessonBanner");
+  const stage = $("lessonBody");
+  const coach = $("coach");
+  const sayEl = $("lessonSay");
+  const verdict = $("lessonVerdict");
 
   let run = null; // the lesson being played
   let game = null; // the position on the board
@@ -113,11 +121,10 @@ export function createLessonRunner(hooks) {
     $("lessonDone").classList.add("hidden");
     $("lessonBody").classList.remove("hidden");
     $("lessonFoot").classList.remove("hidden");
-    $("lessonPrompt").textContent = "Loading the lesson";
-    $("lessonText").textContent = "";
+    $("lessonKind").textContent = "";
+    speak("Setting up the board...");
     wrap.classList.add("hidden");
-    $("lessonOptions").innerHTML = "";
-    banner.classList.add("hidden");
+    clearBanner();
     action.classList.add("hidden");
     second.classList.add("hidden");
     $("lessonFill").style.width = "0%";
@@ -152,31 +159,39 @@ export function createLessonRunner(hooks) {
     second.onclick = handler;
   }
 
+  // The master's speech bubble. mood: "" (asking), "good", "bad" or "hint" (changes the face and the colour).
+  function speak(text, mood = "") {
+    sayEl.textContent = text || "";
+    coach.className = `coach-row ${mood}`.trim();
+    void coach.offsetWidth; // restart the little bounce
+    coach.classList.add("talk");
+  }
+
+  // good and bad also colour the bottom bar and name the verdict ("Great!", "Not quite") there.
   function showBanner(kind, title, text) {
-    banner.className = `lesson-banner ${kind}`;
-    $("bannerTitle").textContent = title;
-    $("bannerText").innerHTML = rich(text || "");
+    speak(text, kind);
+    verdict.textContent = kind === "good" || kind === "bad" ? title : "";
     $("lessonFoot").classList.toggle("good", kind === "good");
     $("lessonFoot").classList.toggle("bad", kind === "bad");
   }
 
   function clearBanner() {
-    banner.className = "lesson-banner hidden";
+    verdict.textContent = "";
     $("lessonFoot").classList.remove("good", "bad");
   }
 
-  // The board gets the room left between the text and the footer. The footer has a fixed height (the banner has
-  // its own reserved slot), so the board is sized once per step and never jumps when feedback appears.
-  // It is a multiple of 8 pixels so the squares stay whole.
+  // The board gets the room left under the master. The master row and the bottom bar both have a fixed height,
+  // so the board is sized once per step and never jumps when feedback appears. A multiple of 8 pixels keeps the
+  // squares whole.
   function fitLessonBoard() {
     if (wrap.classList.contains("hidden")) return;
-    const body = $("lessonBody");
+    const body = stage;
     if (body.classList.contains("hidden")) return;
     const style = getComputedStyle(wrap);
     const bar = wrap.querySelector(".eval-bar:not(.hidden)") ? 30 : 0;
     const width = wrap.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - bar;
     const top = wrap.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
-    const room = body.clientHeight - top - 16 - ($("lessonOptions").offsetHeight || 0);
+    const room = body.clientHeight - top - 12;
     const size = Math.max(200, Math.min(width, room));
     if (width > 0) board.style.width = `${Math.floor(size / 8) * 8}px`;
   }
@@ -226,9 +241,11 @@ export function createLessonRunner(hooks) {
     setSecond(null);
     setAction(null);
     busy = false;
-    $("lessonOptions").innerHTML = "";
-    $("lessonPrompt").textContent = step.type === "learn" ? step.title || "" : step.prompt || "";
-    $("lessonText").innerHTML = rich(step.text);
+    $("lessonKind").textContent = step.puzzle ? "Solve the puzzle" : KIND[step.type] || "";
+    speak(step.say || step.prompt || "");
+    stage.classList.remove("enter");
+    void stage.offsetWidth;
+    stage.classList.add("enter");
     marks = step.marks || null;
     game = null;
     ctrl = null;
@@ -240,9 +257,7 @@ export function createLessonRunner(hooks) {
     }
     $("lessonBody").scrollTop = 0;
 
-    if (step.type === "learn") startLearn(step);
-    else if (step.type === "choose") startChoose(step);
-    else if (step.type === "squares") startSquares(step);
+    if (step.type === "squares") startSquares(step);
     else if (step.type === "move") startMove(step);
     else if (step.type === "play") startPlay(step);
     if (hasBoard) {
@@ -260,43 +275,6 @@ export function createLessonRunner(hooks) {
     void board.offsetWidth;
     board.classList.add("shake");
     setTimeout(() => board.classList.remove("shake"), 400);
-  }
-
-  /* ---------- learn ---------- */
-
-  function startLearn() {
-    ctrl = { locked: true };
-    setAction(run.index === run.steps.length - 1 ? "Finish" : "Continue", next);
-  }
-
-  /* ---------- choose ---------- */
-
-  function startChoose(step) {
-    ctrl = { locked: true, wrong: new Set() };
-    const list = $("lessonOptions");
-    step.options.forEach((label, index) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "option";
-      button.innerHTML = `<span class="option-key">${index + 1}</span><span>${rich(label)}</span>`;
-      button.addEventListener("click", () => {
-        if (ctrl.done || ctrl.wrong.has(index)) return;
-        if (index === step.answer) {
-          ctrl.done = true;
-          button.classList.add("right");
-          for (const other of list.querySelectorAll(".option")) other.disabled = true;
-          showBanner("good", praise(), step.explain);
-          stepFinished();
-        } else {
-          ctrl.wrong.add(index);
-          button.classList.add("wrong");
-          button.disabled = true;
-          mistake();
-          showBanner("bad", "Not quite", "Look again and try another answer.");
-        }
-      });
-      list.appendChild(button);
-    });
   }
 
   /* ---------- squares ---------- */
@@ -323,7 +301,7 @@ export function createLessonRunner(hooks) {
       ctrl.done = true;
       ctrl.locked = true;
       marks = squareMarks(step, step.targets.map((sq) => ({ sq, color: "green" })));
-      showBanner("good", praise(), step.explain);
+      showBanner("good", praise(), doneLine(step));
       drawStepBoard();
       return stepFinished();
     }
@@ -333,14 +311,14 @@ export function createLessonRunner(hooks) {
       ctrl.done = true;
       ctrl.locked = true;
       marks = squareMarks(step, step.targets.map((sq) => ({ sq, color: "green" })));
-      showBanner("bad", "Here they are", step.explain);
+      showBanner("bad", "Here they are", doneLine(step));
       drawStepBoard();
       return stepFinished();
     }
     const parts = [];
     if (missing.length) parts.push(`${missing.length} missing`);
     if (extra.length) parts.push(`${extra.length} too many`);
-    showBanner("bad", "Not quite", `${parts.join(", ")}. The wrong ones are cleared, try again.`);
+    showBanner("bad", "Not quite", `Not quite: ${parts.join(", ")}. I cleared the wrong ones, try again.`);
     for (const sq of extra) got.delete(sq);
     renderPicked(step);
   }
@@ -409,6 +387,8 @@ export function createLessonRunner(hooks) {
     if (uci === expected || alternative) {
       ctrl.hint = null;
       clearBanner();
+      // a miss or a hint coloured the bubble: he goes back to his normal voice once the move is right
+      if (coach.classList.contains("bad") || coach.classList.contains("hint")) speak(step.say || step.prompt || "");
       await playLine(step, uci, false, alternative);
     } else {
       ctrl.wrong += 1;
@@ -460,7 +440,7 @@ export function createLessonRunner(hooks) {
     ctrl.done = true;
     ctrl.locked = true;
     ctrl.selected = null;
-    showBanner(shown ? "bad" : "good", shown ? "Here is the move" : praise(), step.explain);
+    showBanner(shown ? "bad" : "good", shown ? "Here is the move" : praise(), doneLine(step));
     drawStepBoard();
     stepFinished();
   }
@@ -551,7 +531,7 @@ export function createLessonRunner(hooks) {
     if (!ok) return playFail(step, "That ends the game without the result you need.");
     ctrl.done = true;
     ctrl.locked = true;
-    showBanner("good", step.goal === "mate" ? "Checkmate!" : praise(), step.explain);
+    showBanner("good", step.goal === "mate" ? "Checkmate!" : praise(), doneLine(step));
     drawStepBoard();
     stepFinished();
   }

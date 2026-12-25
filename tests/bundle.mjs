@@ -35,5 +35,5 @@ main(suite("bundle", async (t) => {
   // a lesson opens
   await t.tap(page, '[data-view="learn"]');
   await t.tap(page, "#learnContinue");
-  await page.waitForSelector("#lessonBoard .sq, #lessonPrompt", { state: "attached", timeout: 15000 });
+  await page.waitForSelector("#lessonBoard .sq, #lessonSay", { state: "attached", timeout: 15000 });
 }, { root: join(ROOT, "App/Web") }));
