@@ -46,18 +46,25 @@ teaches the idea, the last one is a mixed "test" (all `move` or `puzzles` steps,
 
 ## Step types
 
-All text is plain text; `**bold**` is allowed. Every step except `puzzles` may carry `text` (the coach's line above the board). Keep `text` under about 300 characters, `prompt` under 90.
+All text is plain text; `**bold**` is allowed. Keep `prompt` under 90 characters. `text` is optional background for authors and is not shown.
 Write for a smart adult: short, concrete, friendly, no jargon without explanation. No em dashes or long dashes.
 Never use an emoji.
 
-### `learn`: teach something, nothing to answer
-```js
-{ type: "learn", title: "The knight jumps", text: "It moves in an L: two squares one way, one square sideways. It is the only piece that can jump over others.",
-  fen: "8/8/8/8/3N4/8/8/8 w - - 0 1",
-  marks: { squares: [{ sq: "e6", color: "green" }], arrows: [{ from: "d4", to: "e6", color: "gold" }] } }
-```
-`fen` is optional (omit for a text-only card). `marks.squares[].color`: `gold | green | red | blue`.
-`marks.arrows[].color` same. `orientation: "b"` flips the board (default: the side to move).
+### Every step speaks: `say` and `done`
+
+A lesson is gameplay only: no text cards and no multiple choice. A friendly master talks in a speech bubble at the top
+of the screen, like Duolingo's chess coach. Every step except `puzzles` carries his two lines:
+
+- `say` (max 90 characters, aim 25 to 55): the short instruction while the step is open. One spoken sentence, warm
+  and confident: "Tap the white king." "Black threatens mate. Make luft!" "Fork the king and queen."
+  The old long `text` is not shown any more, so `say` must be enough on its own, and the first time a term appears
+  in a lesson it explains itself in a few words.
+- `done` (max 130 characters, aim 40 to 90): his reaction after a right answer: a short approving word plus the one
+  key idea. Vary the opener ("Yes!", "Spot on.", "Exactly.", "Nice one.").
+- `hint` (existing field) is what he says when the learner misses or taps Hint. Keep it under about 80 characters.
+
+`explain` stays as the longer reason (it is not shown in the lesson). The runner falls back to `prompt` and `explain`
+when `say` or `done` is missing. `node tools/academy-validate.mjs` requires both. `puzzles` steps get theirs from the app.
 
 ### `move`: find a move, or a short forced line
 ```js
@@ -74,13 +81,6 @@ Never use an emoji.
   `"best"` (default for chapters 2, 3, 4, 6): it must be Stockfish's best move, or within 0.30 pawns of it,
   or be a forced mate when the engine finds mate. `"legal"` (default for chapters 1 and 5): only legality.
   Opening lines are judged `"legal"`: a theory line can be playable without being engine best.
-
-### `choose`: multiple choice
-```js
-{ type: "choose", prompt: "Which piece is pinned?", fen: "...", options: ["The knight", "The bishop", "The queen"], answer: 0,
-  explain: "The knight cannot move without exposing the king.", marks: { squares: [{ sq: "e4", color: "blue" }] } }
-```
-2 to 4 options. `fen` optional. Make wrong options plausible. Vary the position of the right answer.
 
 ### `squares`: tap all the right squares
 ```js
@@ -115,17 +115,17 @@ moves of slack in the app. Use `play` for endgames only (king and queen, king an
 
 The Academy believes in learning by doing. A lesson is a series of things to DO on a board, not pages to read.
 
-1. **At least 80% of the steps in a lesson are interactive, and at least 60% are `move`, `play`, `squares` or
-   `puzzles` steps.** Reading and multiple choice are the exception, not the method.
-2. **At most one `learn` card per lesson** (an optional opener, two sentences at most), and at most one `choose`
-   step. Put the teaching on the step the learner must do: any step may carry a `text` (the coach's sentence, up to
-   about 260 characters) shown above the board. Teach in the moment: "Knights jump. Move this one to f3."
+1. **Every step is something to DO on the board**: `move`, `squares`, `play` or `puzzles`. There are no `learn` cards
+   and no `choose` (multiple choice) steps. Put the teaching in the master's `say` and `done` lines on the step the
+   learner must do: "Knights jump. Move this one to f3."
+2. A concept that used to be a question becomes an action: "Which colour moves first?" becomes "Tap the king of the
+   side that moves first". "Is it mate?" becomes "Find the mate".
 3. Even rules lessons are made of moves: "castle kingside", "capture the free pawn", "get out of check three ways",
    "promote the pawn", "tap every square the bishop attacks". Prefer `move` (use `check: "legal"` in chapters 1
    and 5), `squares` and `play` over explaining.
 4. One idea per lesson: do it once simply, then in a harder position, then in a position where it is hidden, then
    a mixed "test" with `puzzles` steps.
-5. Every interactive step has an `explain` (why the answer is right) and every `move` or `play` step a `hint`.
+5. Every step has `say` and `done`, an `explain` (why the answer is right) and every `move` or `play` step a `hint`.
 6. Facts must be correct. If unsure about a chess fact, leave it out. Positions must be legal and real.
 7. Difficulty rises inside a chapter. Chapter 1 assumes nothing. Chapters 2 to 6 assume chapter 1.
 8. Use standard algebraic names (Nf3, Bb5+) sparingly; explain notation before using it (chapter 1).

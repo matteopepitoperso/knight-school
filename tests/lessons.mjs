@@ -23,6 +23,8 @@ main(suite("lessons " + chapterIds.join(","), async (t) => {
 
   async function playLesson(lesson) {
     for (const [index, step] of lesson.steps.entries()) {
+      // the puzzle loop plays every puzzle in a row, so a puzzles step right after another is already done
+      if (step.type === "puzzles" && lesson.steps[index - 1]?.type === "puzzles") continue;
       try {
         await playStep(step);
       } catch (error) {
@@ -32,16 +34,13 @@ main(suite("lessons " + chapterIds.join(","), async (t) => {
   }
 
   async function playStep(step) {
-    // wait until the runner shows this step (its prompt is on screen) before touching the board
-    const expected = step.type === "learn" ? step.title || "" : step.prompt || "";
+    // wait until the runner shows this step (the master's line is on screen) before touching the board
+    const expected = step.say || step.prompt || "";
     if (step.type !== "puzzles" && expected) {
-      await page.waitForFunction((text) => document.getElementById("lessonPrompt").textContent === text, expected, { timeout: 10000 });
+      await page.waitForFunction((text) => document.getElementById("lessonSay").textContent === text, expected, { timeout: 10000 });
     }
-    if (step.type === "learn") {
-      await t.tap(page, "#lessonAction");
-    } else if (step.type === "choose") {
-      await page.$$eval(".option", (n, i) => n[i].click(), step.answer);
-      await t.tap(page, "#lessonAction");
+    if (step.type === "learn" || step.type === "choose") {
+      throw new Error(`${step.type} steps are gone: lessons are gameplay only`);
     } else if (step.type === "squares") {
       for (const s of step.targets) await sq(s);
       await t.tap(page, "#lessonAction");
@@ -61,16 +60,23 @@ main(suite("lessons " + chapterIds.join(","), async (t) => {
       await page.waitForSelector("#lessonFoot.good", { timeout: 5000 });
       await t.tap(page, "#lessonAction");
     } else if (step.type === "puzzles") {
-      // The runner turns this into "Puzzle N of M" move steps (M may be below step.count if the library is thin).
-      // Hint, Hint, Show me: the runner plays the solution itself and ends on a "bad" banner.
+      // The runner turns this into a few "Solve the puzzle" move steps (the count can be below step.count if the
+      // library is thin). Hint, Hint, Show me: the runner plays the solution itself and ends on a "bad" verdict.
       for (;;) {
-        await page.waitForFunction(() => /Puzzle \d+ of \d+/.test(document.getElementById("lessonPrompt").textContent), null, { timeout: 10000 });
-        const [n, m] = (await page.textContent("#lessonPrompt")).match(/Puzzle (\d+) of (\d+)/).slice(1).map(Number);
+        await page.waitForFunction(() => document.getElementById("lessonKind").textContent === "Solve the puzzle", null, { timeout: 10000 });
         for (let h = 0; h < 3; h++) await t.tap(page, "#lessonSecond");
-        await page.waitForSelector("#lessonFoot.bad", { timeout: 30000 });
+        try {
+          await page.waitForSelector("#lessonFoot.bad", { timeout: 30000 });
+        } catch (error) {
+          const state = await page.evaluate(() => ({ say: document.getElementById("lessonSay").textContent, foot: document.getElementById("lessonFoot").className, second: document.getElementById("lessonSecond").textContent + (document.getElementById("lessonSecond").classList.contains("hidden") ? " (hidden)" : ""), action: document.getElementById("lessonAction").className }));
+          throw new Error(`puzzle did not end on the solution: ${JSON.stringify(state)}`);
+        }
         await page.waitForFunction(() => !document.getElementById("lessonAction").classList.contains("hidden"), null, { timeout: 30000 });
         await t.tap(page, "#lessonAction");
-        if (n >= m) break;
+        // the next step starts with no Continue button: is it another puzzle?
+        await page.waitForFunction(() => document.getElementById("lessonAction").classList.contains("hidden") || !document.getElementById("lessonDone").classList.contains("hidden"), null, { timeout: 5000 });
+        const more = await page.evaluate(() => document.getElementById("lessonKind").textContent === "Solve the puzzle" && document.getElementById("lessonDone").classList.contains("hidden"));
+        if (!more) break;
       }
     } else {
       throw new Error(`unsupported step type ${step.type}`);
@@ -94,7 +100,7 @@ main(suite("lessons " + chapterIds.join(","), async (t) => {
         if (!open[idx]) await page.$$eval(".chapter-head", (n, i) => n[i].click(), idx);
         await page.click(`.node:has(.node-name:text-is("${lesson.title.replace(/"/g, '\\"')}"))`);
         await t.tap(page, "#startGo");
-        await page.waitForSelector("#lessonBoard .sq, #lessonPrompt", { state: "attached", timeout: 10000 });
+        await page.waitForSelector("#lessonBoard .sq, #lessonSay", { state: "attached", timeout: 10000 });
         await playLesson(lesson);
         await page.waitForSelector("#lessonDone:not(.hidden)", { timeout: 5000 });
         const stars = await page.$$eval("#doneStars .star.on", (n) => n.length);

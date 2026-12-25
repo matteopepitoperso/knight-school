@@ -13,13 +13,14 @@ const args = process.argv.slice(2);
 const file = args.find((arg) => !arg.startsWith("--"));
 const FAST = args.includes("--fast");
 const QUIET = args.includes("--quiet");
+const ONLY = (args.find((arg) => arg.startsWith("--only=")) || "").slice(7); // check just one section (keeps its real position)
 if (!file) {
   console.error("usage: node tools/academy-validate.mjs <chapter-file.js> [--fast]");
   process.exit(2);
 }
 
 const THEMES = new Set(["mateIn1", "mateIn2", "mateIn3", "sacrifice", "discoveredAttack", "fork", "pin", "deflection", "discoveredCheck", "attraction", "skewer", "hangingPiece", "trappedPiece", "doubleCheck", "backRankMate", "smotheredMate", "quietMove", "intermezzo", "xRayAttack", "clearance", "interference", "capturingDefender", "advancedPawn", "promotion", "exposedKing", "kingsideAttack", "queensideAttack", "defensiveMove", "zugzwang", "endgame", "opening", "middlegame"]);
-const STEP_TYPES = new Set(["learn", "move", "choose", "squares", "puzzles", "play"]);
+const STEP_TYPES = new Set(["move", "squares", "puzzles", "play"]); // gameplay only: no text cards, no multiple choice
 const COLORS = new Set(["gold", "green", "red", "blue"]);
 const ICONS = new Set(["board", "crown", "bolt", "flag", "book", "compass"]);
 const errors = [];
@@ -226,6 +227,7 @@ if (!Array.isArray(chapter.sections) || !chapter.sections.length) err("chapter",
 if ((chapter.sections || []).length < 5) warn("chapter", `only ${(chapter.sections || []).length} sections (target 5 to 6)`);
 
 for (const [si, section] of (chapter.sections || []).entries()) {
+  if (ONLY && section.id !== ONLY) continue;
   const sWhere = `${section.id || `section ${si + 1}`}`;
   stats.sections++;
   if (section.id !== `${chapter.id}s${si + 1}`) err(sWhere, `id should be ${chapter.id}s${si + 1}`);
@@ -243,18 +245,9 @@ for (const [si, section] of (chapter.sections || []).entries()) {
     const steps = lesson.steps || [];
     if (steps.length < 6) warn(lWhere, `only ${steps.length} steps (target 6 to 10)`);
     if (steps.length > 12) warn(lWhere, `${steps.length} steps is long (target 6 to 10)`);
-    const interactive = steps.filter((step) => step.type !== "learn").length;
-    if (interactive < steps.length * 0.8) warn(lWhere, `only ${interactive}/${steps.length} steps are interactive (learning by doing: at least 80%)`);
-    const learns = steps.filter((step) => step.type === "learn").length;
-    if (learns > 1) warn(lWhere, `${learns} learn cards (at most 1 per lesson; put teaching text on the step you ask them to do, in "text")`);
-    const chooses = steps.filter((step) => step.type === "choose").length;
-    if (chooses > 1) warn(lWhere, `${chooses} choose steps (at most 1 per lesson; prefer move, squares or play)`);
-    const moveish = steps.filter((step) => ["move", "play", "squares", "puzzles"].includes(step.type)).length;
-    if (moveish < steps.length * 0.6) warn(lWhere, `only ${moveish}/${steps.length} steps are move, squares, play or puzzles steps (at least 60%)`);
     if (lesson.themes !== undefined) {
       if (!Array.isArray(lesson.themes) || !lesson.themes.every((theme) => THEMES.has(theme))) err(lWhere, "themes must be a list of puzzle themes");
     }
-    let learnRun = 0;
     for (const [i, step] of steps.entries()) {
       const where = `${lWhere} step ${i + 1} (${step.type})`;
       stats.steps++;
@@ -263,27 +256,18 @@ for (const [si, section] of (chapter.sections || []).entries()) {
         err(where, "unknown type");
         continue;
       }
-      learnRun = step.type === "learn" ? learnRun + 1 : 0;
-      if (learnRun > 2) warn(where, "more than two learn steps in a row");
       checkMarks(where, step.marks);
-      if (step.text !== undefined && step.type !== "learn") checkText(where, "text", step.text, 260);
+      if (step.text !== undefined) checkText(where, "text", step.text, 260);
+      if (step.type !== "puzzles") {
+        // The master's lines. say: the short instruction at the top. done: his reaction after a correct answer.
+        checkText(where, "say", step.say, 64);
+        checkText(where, "done", step.done, 90);
+        if (typeof step.say === "string" && step.say.length > 90) err(where, `say is ${step.say.length} chars, the speech bubble holds about 90`);
+        if (typeof step.done === "string" && step.done.length > 130) err(where, `done is ${step.done.length} chars, the speech bubble holds about 130`);
+      }
       if (step.orientation && !["w", "b"].includes(step.orientation)) err(where, "orientation must be w or b");
 
-      if (step.type === "learn") {
-        checkText(where, "title", step.title, 60);
-        checkText(where, "text", step.text, 320);
-        if (step.fen) loadFen(where, step.fen);
-      } else if (step.type === "choose") {
-        checkText(where, "prompt", step.prompt, 100);
-        checkText(where, "explain", step.explain, 320);
-        if (!Array.isArray(step.options) || step.options.length < 2 || step.options.length > 4) err(where, "needs 2 to 4 options");
-        else {
-          step.options.forEach((option, k) => checkText(where, `option ${k + 1}`, option, 60));
-          if (new Set(step.options).size !== step.options.length) err(where, "duplicate options");
-          if (!Number.isInteger(step.answer) || step.answer < 0 || step.answer >= step.options.length) err(where, "answer out of range");
-        }
-        if (step.fen) loadFen(where, step.fen);
-      } else if (step.type === "squares") {
+      if (step.type === "squares") {
         checkText(where, "prompt", step.prompt, 100);
         checkText(where, "explain", step.explain, 320);
         const game = step.fen ? loadFen(where, step.fen) : null;
