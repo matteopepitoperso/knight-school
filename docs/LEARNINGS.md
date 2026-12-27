@@ -606,3 +606,5 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - Run on a real iPhone: the Apple sheet and iCloud sync are not tested on a device yet.
 - Before the App Store: App Privacy answers, real support email, screen recording and review notes
   (see `appstore/PLAYBOOK.md`).
+
+- **The store capture script must follow UI changes.** Focus mode hides the tab bar, so a capture that resigned and then tapped the League tab timed out. Leave a game with the cross (`#playLeave`), which brings the tab bar back.

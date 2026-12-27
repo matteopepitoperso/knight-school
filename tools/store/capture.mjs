@@ -110,8 +110,8 @@ await wait(600);
 await page.evaluate(() => window.scrollTo(0, 0));
 await wait(400);
 await shot("6-game");
-await page.$eval("#playResign", (e) => e.click());
-await wait(400);
+await page.$eval("#playLeave", (e) => e.click()); // leave the game (it is saved): the tab bar comes back
+await wait(600);
 
 // 7. league
 await page.click('[data-view="league"]');
