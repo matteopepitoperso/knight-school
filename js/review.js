@@ -324,7 +324,7 @@ export function createReview(hooks = {}) {
   function fitBoard() {
     const stage = $("reviewStage");
     const wrap = $("reviewBoardWrap");
-    const barWidth = 30; // the evaluation bar and its gap
+    const barWidth = 0; // the evaluation bar sits in the screen margin
     const width = stage.clientWidth - 32 - barWidth; // minus the stage padding
     const room = stage.clientHeight - 8;
     const size = Math.max(160, Math.min(width, room));
@@ -372,8 +372,8 @@ export function createReview(hooks = {}) {
     const [betterSan, ...betterRest] = exp.better.split(": ");
     const reason = betterRest.join(": ");
     const better = `<p class="rc-better"><b>Better: ${esc(betterSan)}.</b> ${esc(reason.charAt(0).toUpperCase() + reason.slice(1))}</p>`;
-    const actions = `${button("playline", "Play this line", "primary")}${button("try", "Try it yourself")}`;
-    return setCard(`<div class="rc-head">${chip(entry.grade)}<b>${moveLabel(entry)}</b></div><p class="rc-text">${text}</p>${better}<p class="rc-hint-soft">Or move a piece on the board to try your own idea.</p>`, actions);
+    const actions = `${button("playline", "Play this line", "primary")}${button("try", "Try your own move")}`;
+    return setCard(`<div class="rc-head">${chip(entry.grade)}<b>${moveLabel(entry)}</b></div><p class="rc-text">${text}</p>${better}`, actions);
   }
 
   function renderTryCard() {

@@ -213,7 +213,7 @@ function fitBoards() {
     if (wrap.id === "lessonWrap") continue; // the lesson sizes its own board (it must leave room for the footer)
     const board = wrap.querySelector(".board");
     const style = getComputedStyle(wrap);
-    const bar = wrap.querySelector(".eval-bar:not(.hidden)") ? 30 : 0; // the evaluation bar and its gap
+    const bar = 0; // the evaluation bar sits in the screen margin, so the board keeps the full width
     const inner = wrap.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - bar;
     let size = inner;
     if (board.id === "playBoard" && document.body.classList.contains("in-game")) {

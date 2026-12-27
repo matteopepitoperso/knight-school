@@ -1292,9 +1292,6 @@ body.in-game .tabbar { display: none; }
 
 .rc-hint-soft { margin: 6px 0 0; color: var(--muted); font-size: calc(12.5px * var(--ts, 1)); }
 
-@media (min-height: 780px) {
-  .review-card { height: calc(228px * var(--ts, 1)); }
-}
 
 /* Focus mode hides the tab bar, so the page must not keep room for it (the board would shrink for nothing). */
 body.in-game { padding-bottom: calc(var(--safe-bottom) + 12px); }
@@ -1302,3 +1299,19 @@ body.in-game { padding-bottom: calc(var(--safe-bottom) + 12px); }
 /* Practising mistakes has no slips row and no timeline: the board takes that room. */
 .review-screen.practicing .review-slot, .review-screen.practicing .review-graph { display: none; }
 .rc-yes { color: var(--teal); }
+
+
+/* The evaluation bar is a slim strip in the left margin, so the board can use the whole width. */
+.board-row { position: relative; }
+.board-row .eval-bar { position: absolute; left: -13px; top: 0; bottom: 0; width: 8px; flex: none; border-radius: 4px; }
+
+/* Review: slimmer rows above and below the board, so the board is as big as the width allows. */
+.review-top { padding-top: calc(var(--safe-top) + 4px); padding-bottom: 4px; }
+.review-slot { height: calc(36px * var(--ts, 1)); }
+.review-graph { height: calc(30px * var(--ts, 1)); margin-bottom: 6px; }
+.review-card { height: calc(204px * var(--ts, 1)); }
+.review-nav { padding: 8px 16px calc(var(--safe-bottom) + 8px); }
+@media (max-height: 700px) {
+  .review-card { height: calc(172px * var(--ts, 1)); }
+  .review-graph { height: calc(26px * var(--ts, 1)); }
+}
