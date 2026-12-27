@@ -11,6 +11,7 @@ import { toast } from "./fx.js";
 import { faceImg, myFaceImg } from "./faces.js";
 import { moveSound, sound, haptic } from "./sound.js";
 import { confetti } from "./fx.js";
+import { hintFor } from "./review-explain.js";
 import { analyzeFen, describeEval, evalNumber, whiteShare } from "./analysis.js";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -961,7 +962,9 @@ export function createPlayView(ui) {
     const move = analysis && analysis.best ? analysis.best : chooseMove(game.fen(), { level: LEVELS[1], budget: 250, noise: 0, blunder: 0 });
     if (!move) return;
     meta.hint = { from: move.from, to: move.to };
-    ui.status.textContent = "Hint: the highlighted piece has a good move.";
+    const idea = hintFor({ fen: game.fen(), best: move, pv: analysis && analysis.pv });
+    ui.status.textContent = `Hint: ${idea}`;
+    toast(`${idea} The glowing piece has the move.`, { duration: 5000 }); // the status line is hidden in focus mode
     render();
     setTimeout(() => {
       if (!meta) return;

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { Chess } from "../vendor/chess.js";
 import { analyze } from "../js/engine.js";
-import { explainMove, describeGood, threatsAgainst } from "../js/review-explain.js";
+import { explainMove, describeGood, describeTheirs, hintFor, threatsAgainst } from "../js/review-explain.js";
 
 function run(fen, san, color) {
   const game = new Chess(fen);
@@ -41,5 +41,27 @@ assert.match(good, /queen/i, good);
 // 6. A fork: Nxe6+ checks the king and attacks the queen at the same time.
 const fork = describeGood({ fen: "r1b3r1/1pq1npkp/4p3/PBnp2N1/4P1Q1/2N5/PP1B1PPP/2R2RK1 w - - 0 1", move: { san: "Nxe6+" }, analysis: null, color: "w", ply: 30 });
 assert.match(fork, /check and attacks the queen/i, fork);
+
+// 7. A mistake that is a missed tactic says so: Be3 walked past Nxe6+ (check, queen attacked).
+{
+  const fen7 = "r1b3r1/1pq1npkp/4p3/PBnp2N1/4P1Q1/2N5/PP1B1PPP/2R2RK1 w - - 0 1";
+  const g = new Chess(fen7);
+  const played = g.move("Be3");
+  const out = explainMove({
+    fen: fen7, move: played, color: "w", ply: 40,
+    before: { score: 1734, mate: null, best: { san: "Nxe6+", from: "g5", to: "e6" }, pv: ["g5e6", "g7h8", "g4g8", "h8g8", "e6c7"] },
+    after: { score: 80, mate: null, best: { san: "Nxe6", from: "f6", to: "e6" }, pv: [] },
+  });
+  assert.match(out.why[0], /missed a winning tactic: Nxe6\+ gives check and attacks the queen/i, out.why[0]);
+}
+
+// 8. Hints name the idea without giving the move; the opponent's moves say what they do to you.
+assert.match(hintFor({ fen: "r1b3r1/1pq1npkp/4p3/PBnp2N1/4P1Q1/2N5/PP1B1PPP/2R2RK1 w - - 0 1", best: { san: "Nxe6+", from: "g5", to: "e6" } }), /fork/i);
+assert.match(hintFor({ fen: "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", best: { san: "Ra8#", from: "a1", to: "a8" } }), /checkmate/i);
+assert.match(describeTheirs({ fen: "r1b3r1/1pq1npkp/4p3/PBnp2N1/4P1Q1/2N5/PP1B1PPP/2R2RK1 w - - 0 1", move: { san: "Nxe6+" }, color: "b" }), /gives check and attacks your queen/i);
+
+// 9. A pin and a skewer are named: Bb5 pins the c6 knight to the king, Ra8+ skewers king and rook.
+assert.match(describeGood({ fen: "4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1", move: { san: "Bb5" }, analysis: null, color: "w", ply: 40 }), /pins the knight on c6 to the king/i);
+assert.match(describeGood({ fen: "4k2r/8/8/8/8/8/8/R3K3 w - - 0 1", move: { san: "Ra8+" }, analysis: null, color: "w", ply: 40 }), /skewers the king on e8/i);
 
 console.log("PASS explain");

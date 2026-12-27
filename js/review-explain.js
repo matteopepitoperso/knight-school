@@ -94,8 +94,13 @@ function phraseForValue(value) {
   return "a pawn";
 }
 
-// Enemy pieces (not kings) that the piece on `square` attacks, ignoring whose turn it is.
-function attackedFrom(game, square) {
+const RAYS = { b: [[1, 1], [1, -1], [-1, 1], [-1, -1]], r: [[1, 0], [-1, 0], [0, 1], [0, -1]] };
+RAYS.q = [...RAYS.b, ...RAYS.r];
+const KNIGHT = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
+const sqName = (f, r) => "abcdefgh"[f] + (r + 1);
+
+// Every piece (any colour, kings included) that the piece on `square` attacks, ignoring whose turn it is.
+function attackSet(game, square) {
   const piece = game.get(square);
   if (!piece) return [];
   const file = "abcdefgh".indexOf(square[0]);
@@ -103,13 +108,19 @@ function attackedFrom(game, square) {
   const out = [];
   const look = (f, r) => {
     if (f < 0 || f > 7 || r < 0 || r > 7) return true;
-    const sq = "abcdefgh"[f] + (r + 1);
+    const sq = sqName(f, r);
     const there = game.get(sq);
-    if (there && there.color !== piece.color && there.type !== "k") out.push({ piece: there.type, square: sq });
-    return !!there; // a piece stops a slide
+    if (there) out.push({ piece: there.type, color: there.color, square: sq });
+    return !!there;
   };
-  const slide = (dirs) => {
-    for (const [df, dr] of dirs) {
+  if (piece.type === "n") for (const [df, dr] of KNIGHT) look(file + df, rank + dr);
+  else if (piece.type === "k") for (const [df, dr] of RAYS.q) look(file + df, rank + dr);
+  else if (piece.type === "p") {
+    const dr = piece.color === "w" ? 1 : -1;
+    look(file - 1, rank + dr);
+    look(file + 1, rank + dr);
+  } else {
+    for (const [df, dr] of RAYS[piece.type]) {
       let f = file + df;
       let r = rank + dr;
       while (!look(f, r)) {
@@ -117,19 +128,58 @@ function attackedFrom(game, square) {
         r += dr;
       }
     }
-  };
-  const diag = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
-  const orth = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  if (piece.type === "n") for (const [df, dr] of [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]]) look(file + df, rank + dr);
-  else if (piece.type === "b") slide(diag);
-  else if (piece.type === "r") slide(orth);
-  else if (piece.type === "q") slide([...diag, ...orth]);
-  else if (piece.type === "p") {
-    const dr = piece.color === "w" ? 1 : -1;
-    look(file - 1, rank + dr);
-    look(file + 1, rank + dr);
   }
   return out;
+}
+
+// Enemy pieces (not kings) that the piece on `square` attacks.
+function attackedFrom(game, square) {
+  const piece = game.get(square);
+  return attackSet(game, square).filter((t) => piece && t.color !== piece.color && t.piece !== "k");
+}
+
+// A slider on `square` along a line: the first enemy piece and the one right behind it, as a pin or a skewer.
+function lineThrough(game, square) {
+  const piece = game.get(square);
+  if (!piece || !RAYS[piece.type] || piece.type === "n") return null;
+  const file = "abcdefgh".indexOf(square[0]);
+  const rank = Number(square[1]) - 1;
+  for (const [df, dr] of RAYS[piece.type]) {
+    let f = file + df;
+    let r = rank + dr;
+    let front = null;
+    while (f >= 0 && f < 8 && r >= 0 && r < 8) {
+      const there = game.get(sqName(f, r));
+      if (there) {
+        if (there.color === piece.color) break;
+        if (!front) front = { piece: there.type, square: sqName(f, r) };
+        else {
+          const value = (t) => (t === "k" ? 100 : VALUE[t]);
+          if (front.piece !== "k" && value(there.type) > value(front.piece)) return { kind: "pin", front, back: { piece: there.type, square: sqName(f, r) } };
+          if (value(front.piece) > value(there.type) && value(there.type) >= 1) return { kind: "skewer", front, back: { piece: there.type, square: sqName(f, r) } };
+          break;
+        }
+      }
+      f += df;
+      r += dr;
+    }
+  }
+  return null;
+}
+
+// What the engine's line looks like in words: "Nxe6+ Kh8 Qxg8+".
+function lineSan(fen, ucis, n = 3) {
+  const game = load(fen);
+  if (!game) return "";
+  const out = [];
+  for (const u of (ucis || []).slice(0, n)) {
+    try {
+      out.push(game.move(uci(u)).san);
+    } catch {
+      break;
+    }
+  }
+  return out.join(" ");
 }
 
 function piecesAfter(fen, san) {
@@ -143,49 +193,127 @@ function piecesAfter(fen, san) {
   return game;
 }
 
-// Why a move is good, in one clause (used for the move you should have played and for moves you got right).
+// Why a move is good, in one sentence that names the real idea (mate, fork, pin, skewer, discovered attack,
+// free piece, promotion, a threat, a sacrifice that pays) and, when the engine's line is known, what it wins.
 export function whyGood({ fen, move, analysis, sign, ply = 30 }) {
   if (!move) return "";
-  const mateFor = analysis && analysis.mate && analysis.mate * sign > 0 ? Math.abs(analysis.mate) : 0;
-  if (move.san.includes("#")) return "it is checkmate.";
-  if (mateFor) return `it leads to checkmate in ${mateFor}.`;
-  const game = load(fen);
-  let detail = null;
-  if (game) {
+  const pv = (analysis && analysis.pv) || [];
+  let mateFor = analysis && analysis.mate && analysis.mate * sign > 0 ? Math.abs(analysis.mate) : 0;
+  if (!mateFor && pv.length) {
+    // The line itself may end in checkmate (the engine reports it for mates, a puzzle line does not).
+    const probe = load(fen);
     try {
-      detail = game.move(move.san);
+      for (const u of pv) probe.move(uci(u));
+      if (probe.isCheckmate() && probe.turn() !== (load(fen).turn())) mateFor = Math.ceil(pv.length / 2);
     } catch {
-      detail = null;
+      /* a line that does not fit the position is ignored */
     }
   }
-  const mine = game && detail ? detail.color : null;
-  const threats = mine ? threatsAgainst(fen, mine) : [];
-  // A fork: the moved piece gives check or attacks two valuable pieces at once.
-  if (game && detail) {
-    const targets = attackedFrom(game, detail.to).filter((t) => VALUE[t.piece] >= 3 && t.square !== detail.to);
-    const big = targets.sort((a, b) => VALUE[b.piece] - VALUE[a.piece]);
-    if (game.inCheck() && big.length) return `it gives check and attacks the ${nameOf(big[0].piece)} on ${big[0].square} at the same time, so you win it next.`;
-    if (big.length >= 2) return `it attacks the ${nameOf(big[0].piece)} on ${big[0].square} and the ${nameOf(big[1].piece)} on ${big[1].square} at once, so one of them falls.`;
+  const before = load(fen);
+  const after = load(fen);
+  let detail = null;
+  try {
+    detail = after && after.move(move.san);
+  } catch {
+    detail = null;
   }
-  if (detail && detail.captured) {
-    const probe = piecesAfter(fen, move.san);
-    const recapture = probe ? probe.moves({ verbose: true }).some((reply) => reply.to === detail.to && reply.captured) : false;
-    return recapture
-      ? `it wins ${aOrAn(nameOf(detail.captured))} ${nameOf(detail.captured)} and the trade comes out in your favour.`
-      : `it wins ${aOrAn(nameOf(detail.captured))} ${nameOf(detail.captured)} for free, because nothing protects it.`;
+  if (!before || !detail) return "it keeps your pieces safe and your position solid.";
+  const mine = detail.color;
+  const enemy = mine === "w" ? "b" : "w";
+  const afterFen = after.fen();
+  const swing = pv.length ? materialSwing(fen, pv, mine) : 0;
+  const line = pv.length > 1 ? lineSan(fen, pv, 3) : "";
+  const idea = line && line.includes(" ") ? ` (${line})` : "";
+
+  // 1. Checkmate, with the pattern named when it is one.
+  if (after.isCheckmate()) {
+    const king = after.board().flat().find((p) => p && p.type === "k" && p.color === enemy);
+    // Back-rank mate: a rook or queen checks along the king's own back rank and its own pieces box it in.
+    const backRank = king && king.square[1] === (enemy === "w" ? "1" : "8") && "rq".includes(detail.piece) && detail.to[1] === king.square[1];
+    const smothered = detail.piece === "n" && attackSet(after, king.square).length >= 3;
+    if (detail.san.includes("#") && after.history().length && smothered) return "it is smothered mate: the king is boxed in by its own pieces and the knight gives the final check.";
+    if (backRank) return "it is back-rank mate: the king cannot escape because its own pawns block the way.";
+    return "it is checkmate: the king is attacked and has no escape.";
   }
-  if (detail && (detail.flags.includes("k") || detail.flags.includes("q"))) return "it tucks your king away safely and brings a rook into play.";
-  const saved = threats.find((threat) => threat.square === detail?.from);
+  if (mateFor) return `it starts a forced checkmate in ${mateFor}${idea}.`;
+
+  // 2. Promotion.
+  if (detail.promotion) return `it promotes the pawn to ${aOrAn(nameOf(detail.promotion))} ${nameOf(detail.promotion)}.`;
+
+  // 3. A fork or double attack by the moved piece.
+  const targets = attackedFrom(after, detail.to).filter((t) => VALUE[t.piece] >= 3);
+  targets.sort((a, b2) => VALUE[b2.piece] - VALUE[a.piece]);
+  const forkerSafe = !after.moves({ verbose: true }).some((m) => m.to === detail.to && m.captured) && !threatsAgainst(afterFen, mine).some((t) => t.square === detail.to);
+  if (forkerSafe && after.inCheck() && targets.length) return `it gives check and attacks the ${nameOf(targets[0].piece)} on ${targets[0].square} at the same time, so you win it next.`;
+  if (forkerSafe && targets.length >= 2) return `it attacks the ${nameOf(targets[0].piece)} on ${targets[0].square} and the ${nameOf(targets[1].piece)} on ${targets[1].square} at once, so one of them falls.`;
+
+  // A clean win of material is the headline, whatever else the move does.
+  if (detail.captured) {
+    const recaptured = after.moves({ verbose: true }).some((reply) => reply.to === detail.to && reply.captured);
+    if (!recaptured) return `it wins ${aOrAn(nameOf(detail.captured))} ${nameOf(detail.captured)} for free, because nothing protects it.`;
+    if (VALUE[detail.captured] > VALUE[detail.piece]) return `it takes ${aOrAn(nameOf(detail.captured))} ${nameOf(detail.captured)} with a cheaper piece, so even after the recapture you are ahead.`;
+  }
+
+  // 4. A pin or a skewer on the line the moved piece now controls.
+  const lined = lineThrough(after, detail.to);
+  if (lined && lined.kind === "pin") return `it pins the ${nameOf(lined.front.piece)} on ${lined.front.square} to the ${nameOf(lined.back.piece)} behind it: that piece cannot move without losing the ${nameOf(lined.back.piece)}.`;
+  if (lined && lined.kind === "skewer") return `it skewers the ${nameOf(lined.front.piece)} on ${lined.front.square}: when it moves away, the ${nameOf(lined.back.piece)} behind it is taken.`;
+
+  // 5. A discovered attack: moving this piece uncovers a line of another piece of yours.
+  const uncovered = [];
+  for (const row of after.board()) {
+    for (const piece of row) {
+      if (!piece || piece.color !== mine || piece.square === detail.to || !"brq".includes(piece.type)) continue;
+      const now = attackSet(after, piece.square).filter((t) => t.color === enemy && (t.piece === "k" || VALUE[t.piece] >= 3));
+      const was = new Set(attackSet(before, piece.square).filter((t) => t.color === enemy).map((t) => t.square));
+      for (const t of now) if (!was.has(t.square)) uncovered.push({ by: piece, target: t });
+    }
+  }
+  if (uncovered.length) {
+    const u = uncovered.sort((a, b2) => (b2.target.piece === "k") - (a.target.piece === "k") || VALUE[b2.target.piece] - VALUE[a.target.piece])[0];
+    return u.target.piece === "k"
+      ? `it uncovers a check from your ${nameOf(u.by.type)}: a discovered check, so your opponent must answer it while the moved piece does more.`
+      : `it uncovers an attack from your ${nameOf(u.by.type)} on the ${nameOf(u.target.piece)} on ${u.target.square}.`;
+  }
+
+  // 6. Winning material by capture.
+  if (detail.captured) {
+    const recapture = after.moves({ verbose: true }).some((reply) => reply.to === detail.to && reply.captured);
+    if (swing >= 2) return `it starts a sequence that wins ${phraseForValue(swing)}${idea}.`;
+    return `it takes ${aOrAn(nameOf(detail.captured))} ${nameOf(detail.captured)} and the trade comes out in your favour.`;
+  }
+
+  // 7. The engine's line wins material by force (a quiet move, a deflection, a sacrifice that pays).
+  if (swing >= 2) {
+    const gaveUp = materialSwing(fen, pv.slice(0, 2), mine) < 0;
+    return gaveUp ? `it is a sacrifice: you give up material first, then win ${phraseForValue(swing)}${idea}.` : `it wins ${phraseForValue(swing)} by force${idea}.`;
+  }
+
+  // 8. Castling, saving a piece, a threat, check, development.
+  if (after.inCheck() && pv.length >= 3 && (swing >= 1 || mateFor)) return `it gives check to start a forcing line${idea}.`;
+  if (detail.flags.includes("k") || detail.flags.includes("q")) return "it tucks your king away safely and brings a rook into play.";
+  const threats = threatsAgainst(fen, mine);
+  const saved = threats.find((threat) => threat.square === detail.from);
   if (saved) return `it moves your ${nameOf(saved.piece)} out of danger.`;
   if (threats.length) {
-    // Did the move remove the danger (the attacked piece is no longer winnable)?
-    const after = piecesAfter(fen, move.san);
-    const now = after ? threatsAgainst(after.fen(), mine) : threats;
+    const now = threatsAgainst(afterFen, mine);
     if (now.length < threats.length) return `it deals with the threat to your ${nameOf(threats[0].piece)} on ${threats[0].square}.`;
   }
-  if (move.san.includes("+")) return "it gives check, so your opponent has to answer it.";
-  if (detail && ply < 24 && "nb".includes(detail.piece) && (detail.from[1] === "1" || detail.from[1] === "8")) return `it brings your ${nameOf(detail.piece)} into the game.`;
-  if (detail && ply < 24 && detail.piece === "p" && "de".includes(detail.from[0])) return "it takes space in the centre.";
+  const created = threatsAgainst(afterFen, enemy).filter((t) => t.gain >= 3);
+  if (created.length) return `it threatens to win the ${nameOf(created[0].piece)} on ${created[0].square}.`;
+  // A promotion later in the line: this move is the first step.
+  const promoAt = pv.findIndex((u, i) => i % 2 === 0 && u.length === 5);
+  if (promoAt > 0) return `it is the first step of a promotion: a pawn becomes a queen within ${Math.floor(promoAt / 2) + 1} moves${idea}.`;
+  if (detail.piece === "p" && pv.length > 2 && ["6", "7", "3", "2"].includes(detail.to[1]) && Math.abs(Number(detail.to[1]) - (mine === "w" ? 8 : 1)) <= 2) return "it pushes the passed pawn closer to promotion.";
+  if (after.inCheck()) return "it gives check, so your opponent has to answer it.";
+  if (ply < 24 && "nb".includes(detail.piece) && (detail.from[1] === "1" || detail.from[1] === "8")) return `it brings your ${nameOf(detail.piece)} into the game.`;
+  if (ply < 24 && detail.piece === "p" && "de".includes(detail.from[0])) return "it takes space in the centre.";
+  // A quiet move: say what it prepares (our next move in the line).
+  if (pv.length >= 3) {
+    const next = lineSan(fen, pv, 3).split(" ")[2];
+    if (next) return `it is a quiet move that sets up ${next}: the point comes one move later${idea}.`;
+  }
+  if (line && line.includes(" ")) return `it keeps everything protected and keeps your edge (the engine's line: ${line}).`;
   return "it keeps your pieces safe and your position solid.";
 }
 
@@ -226,7 +354,15 @@ export function explainMove({ fen, move, before, after, color, ply = 30 }) {
   let swing = 0;
   if (afterFen && after) swing = materialSwing(afterFen, after.pv && after.pv.length ? after.pv : reply ? [reply.from + reply.to + (reply.promotion || "")] : [], color);
 
-  if (mateAgainst) {
+  // The biggest lesson: a winning tactic was on the board and this move walked past it.
+  const bestLine = before && before.pv && before.pv.length ? before.pv : best ? [best.from + best.to + (best.promotion || "")] : [];
+  const bestSwing = best ? materialSwing(fen, bestLine, color) : 0;
+  const playedSwing = afterFen && after ? materialSwing(afterFen, after.pv && after.pv.length ? after.pv : [], color) : 0;
+  const missed = best && best.san !== move.san && !mateAgainst && (mateMissed || bestSwing >= 3) && bestSwing - playedSwing >= 3;
+  if (missed) {
+    const reason = whyGood({ fen, move: best, analysis: before, sign, ply });
+    why.push(`You missed a winning tactic: ${best.san} ${reason.replace(/^it /, "")}`.replace(/\.$/, ".") );
+  } else if (mateAgainst) {
     why.push(mateAgainst === 1 ? `After ${move.san}, ${reply ? reply.san : "the reply"} is checkmate.` : `After ${move.san}, ${opponent} can force checkmate in ${mateAgainst}, starting with ${reply ? reply.san : "a check"}.`);
   } else if (replyMove && replyMove.captured && threatsBefore.some((t) => t.square === replyMove.to)) {
     const t = threatsBefore.find((x) => x.square === replyMove.to);
@@ -243,7 +379,7 @@ export function explainMove({ fen, move, before, after, color, ply = 30 }) {
     why.push(`After ${move.san}, the next few moves cost you ${phraseForValue(-swing)}${reply ? `, starting with ${reply.san}` : ""}.`);
   }
 
-  if (mateMissed) why.push(`You had checkmate in ${mateMissed}. Look at every check first.`);
+  if (mateMissed && !missed) why.push(`You had checkmate in ${mateMissed}. Look at every check first.`);
   else if (best && best.san.includes("x") && !why.length) {
     why.push(`You could have captured with ${best.san} and won material.`);
   }
@@ -292,9 +428,49 @@ export function describeTheirs({ fen, move, color }) {
   }
   if (!played) return "";
   if (game.isCheckmate()) return "That is checkmate.";
-  if (played.captured) return `They took your ${nameOf(played.captured)} on ${played.to}.`;
+  const targets = attackedFrom(game, played.to).filter((t) => VALUE[t.piece] >= 3).sort((x, y) => VALUE[y.piece] - VALUE[x.piece]);
+  const lead = played.captured ? `They took your ${nameOf(played.captured)} on ${played.to}. ` : "";
+  if (game.inCheck() && targets.length) return `${lead}It gives check and attacks your ${nameOf(targets[0].piece)} on ${targets[0].square} at the same time.`;
+  if (targets.length >= 2) return `${lead}It attacks your ${nameOf(targets[0].piece)} and your ${nameOf(targets[1].piece)} at once.`;
+  const lined = lineThrough(game, played.to);
+  if (lined && lined.kind === "pin") return `${lead}It pins your ${nameOf(lined.front.piece)} on ${lined.front.square} to the ${nameOf(lined.back.piece)} behind it.`;
+  if (lined && lined.kind === "skewer") return `${lead}It skewers your ${nameOf(lined.front.piece)} on ${lined.front.square}: the ${nameOf(lined.back.piece)} behind it is next.`;
+  if (played.captured) return lead.trim();
   if (game.inCheck()) return "That gives check.";
   const threats = threatsAgainst(game.fen(), color);
   if (threats.length) return `It threatens your ${nameOf(threats[0].piece)} on ${threats[0].square}.`;
   return "";
+}
+
+/** Why the solution of a puzzle works: { san, text }. `puzzle` is { fen, moves } as in the puzzle files. */
+export function puzzleWhy(puzzle) {
+  const moves = puzzle.moves.split(" ");
+  const game = load(puzzle.fen);
+  if (!game) return null;
+  try {
+    game.move(uci(moves[0]));
+    const fen = game.fen();
+    const first = game.move(uci(moves[1]));
+    const mate = (puzzle.themes.find((t) => /^mateIn\d$/.test(t)) || "").slice(6);
+    const text = whyGood({ fen, move: { san: first.san, from: first.from, to: first.to }, analysis: { mate: mate ? Number(mate) : null, score: 0, pv: moves.slice(1) }, sign: first.color === "w" ? 1 : -1, ply: 30 });
+    return { san: first.san, text: text.replace(/^it /, "It ") };
+  } catch {
+    return null;
+  }
+}
+
+/** A hint that names the kind of idea without giving the move away. */
+export function hintFor({ fen, best, pv }) {
+  const sign = (load(fen) || { turn: () => "w" }).turn() === "w" ? 1 : -1;
+  const text = whyGood({ fen, move: best, analysis: { mate: null, score: 0, pv: pv || [] }, sign, ply: 30 });
+  if (/mate\b|checkmate|mate in/i.test(text)) return "There is a checkmate. Look at every check.";
+  if (/fork|at once|at the same time/i.test(text)) return "There is a fork: one move that attacks two things.";
+  if (/pins/i.test(text)) return "There is a pin to use.";
+  if (/skewer/i.test(text)) return "There is a skewer to find.";
+  if (/uncovers/i.test(text)) return "A discovered attack is available.";
+  if (/promot/i.test(text)) return "A pawn can promote. Look at the far end of the board.";
+  if (/for free|cheaper piece|wins/i.test(text)) return "You can win material. Is anything of theirs unprotected?";
+  if (/out of danger|deals with the threat/i.test(text)) return "One of your pieces is in danger. Save it.";
+  if (/threatens/i.test(text)) return "A move that makes a strong threat is available.";
+  return "Look at the highlighted piece. A calm, useful move is there.";
 }

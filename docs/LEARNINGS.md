@@ -586,6 +586,12 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   into a full-screen overlay that swallowed every tap. The view is now `.review-screen`.
 - **Finding the better move goes straight into the playable game** (no "Play on" button); the reason shows on top of the
   card until your first move. On your own moves the review board is live: a move is a try (or a "what if" on a good move).
+- **Test explanations on a labelled corpus, not on a few examples.** `tools/eval-explainer.mjs` runs the explainer over
+  800 real puzzles (40 per theme: fork, pin, skewer, discovered attack, back-rank mate, ...) and counts how many get a
+  generic non-explanation: 12% at first (and no concept of pin, skewer or discovery at all), 3% now. An explanation can
+  be true and still empty ("wins a pawn for free" for a knight fork on the king and queen): name the mechanism, use the
+  engine's line, and when a mistake walks past a winning tactic say "You missed ...". Only claim "you win it next" when the
+  forking piece cannot be taken. `tools/test-explain.mjs` holds the known positions.
 - **Mistakes feed practice.** The worst blunders of each reviewed game are kept (`state.gameMistakes`, synced) and
   become a short lesson ("Practise N mistakes from your games" in Learn). A fixed mistake gives 5 XP.
 - **Game over is one clear choice**: a bottom sheet with Review and Back to play (and Rematch). The last game stays

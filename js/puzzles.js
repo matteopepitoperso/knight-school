@@ -4,6 +4,7 @@ import { Chess } from "../vendor/chess.js";
 import { bindBoard, drawBoard, legalTargets, askPromotion, colorName, findKing } from "./board.js";
 import { addHistory, defaultState, getState, saveState, todayKey } from "./store.js";
 import { awardXp } from "./academy/levels.js";
+import { puzzleWhy } from "./review-explain.js";
 import { moveSound, sound, haptic } from "./sound.js";
 import { confetti } from "./fx.js";
 import { analyzeFen } from "./analysis.js";
@@ -392,7 +393,9 @@ export function createPuzzlesView(ui) {
     });
 
     const info = themeInfo(puzzle);
-    const idea = info ? `<strong>${info.title}.</strong> ${info.text}` : "";
+    // Why the solution works (the real mechanism), then the general idea of the theme.
+    const why = puzzleWhy(puzzle);
+    const idea = `${why ? `<strong>${why.san}:</strong> ${why.text} ` : ""}${info ? `<strong>${info.title}.</strong> ${info.text}` : ""}`.trim();
     if (clean) {
       feedback(`<strong>Solved.</strong>${dailyNote} ${idea}`, "good");
     } else if (revealed) {
