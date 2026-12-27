@@ -341,21 +341,30 @@ export function createProfileView(ui) {
     $("profLevelBadge").innerHTML = `<img src="${pieceSrc(info.level)}" alt="" draggable="false">`;
     $("profLevelBadge").classList.toggle("gold", !!info.level.gold);
     $("profLevelName").textContent = info.level.name;
-    $("profLevelXp").textContent = `${xp} XP`;
     $("profLevelMeter").style.width = `${info.next ? Math.round((info.into / info.span) * 100) : 100}%`;
     $("profLevelNext").innerHTML = info.next
-      ? `<b>${info.toNext} XP</b> to become a <b>${info.next.name}</b>${unlockText(info.index + 1) ? `, which unlocks the ${unlockText(info.index + 1)}` : ""}.`
+      ? `Keep going to become a <b>${info.next.name}</b>${unlockText(info.index + 1) ? ` and unlock the ${unlockText(info.index + 1)}` : ""}.`
       : "You reached the top. Every board is yours.";
     $("levelLadder").innerHTML = LEVELS.map((level, i) => {
       const state = i < info.index ? "reached" : i === info.index ? "current" : "ahead";
       const reward = unlockText(i);
       return `<li class="rung ${state}${level.gold ? " gold" : ""}">
         <span class="rung-piece"><img src="${pieceSrc(level)}" alt="" draggable="false"></span>
-        <span class="rung-text"><b>${level.name}</b><small>${level.xp} XP${reward ? ` - unlocks ${reward}` : ""}</small></span>
+        <span class="rung-text"><b>${level.name}</b><small>${reward ? `Unlocks ${reward}` : level.tagline}</small></span>
         <span class="rung-state">${state === "reached" ? "Done" : state === "current" ? "You" : ""}</span>
       </li>`;
     }).join("");
   }
+
+  // Stats, History and Settings: one segment at a time, so no page is a long scroll.
+  const profileView = document.getElementById("view-profile");
+  document.getElementById("profileSeg").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-seg-btn]");
+    if (!button) return;
+    profileView.dataset.seg = button.dataset.segBtn;
+    for (const other of document.querySelectorAll("#profileSeg [data-seg-btn]")) other.setAttribute("aria-selected", String(other === button));
+    window.scrollTo(0, 0);
+  });
 
   $("profOpenAcademy").addEventListener("click", () => ui.onOpenAcademy && ui.onOpenAcademy());
 
@@ -474,9 +483,6 @@ export function createProfileView(ui) {
     $("sfxToggle").checked = state.profile.sfx !== false;
     $("musicToggle").checked = state.profile.music !== false;
     $("hapticsToggle").checked = state.profile.haptics !== false;
-    for (const button of document.querySelectorAll("#goalSeg [data-goal]")) {
-      button.setAttribute("aria-checked", String(Number(button.dataset.goal) === (state.profile.dailyGoal || 50)));
-    }
 
     renderGameStats(state);
 

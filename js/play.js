@@ -136,8 +136,25 @@ export function createPlayView(ui) {
   });
   ui.hint.addEventListener("click", giveHint);
   ui.undo.addEventListener("click", takeBack);
+  const showMenu = (on) => ui.menu.classList.toggle("hidden", !on);
+  ui.menuBtn.addEventListener("click", () => showMenu(true));
+  document.getElementById("gameMenuClose").addEventListener("click", () => showMenu(false));
+  document.getElementById("gameMenuBackdrop").addEventListener("click", () => showMenu(false));
   ui.resign.addEventListener("click", () => {
-    if (meta && !meta.result) finish("loss", "You resigned");
+    showMenu(false);
+    if (!meta || meta.result) return;
+    if (!window.confirm("Resign this game? It counts as a loss.")) return;
+    finish("loss", "You resigned");
+  });
+  // Leave: the game is saved after every move, so it waits for you in Play (a game with no move yet is dropped).
+  ui.leave.addEventListener("click", () => {
+    if (!meta) return;
+    if (!meta.result && game.history().length) {
+      saveOngoing();
+      toast("Game saved. Resume it from Play.");
+    }
+    if (meta.mode === "league" && meta.onExit) meta.onExit();
+    else showSetup();
   });
   // Rematch: same opponent and rules, colours swapped.
   ui.again.addEventListener("click", () => {
@@ -339,6 +356,7 @@ export function createPlayView(ui) {
   }
 
   function showSetup() {
+    document.body.classList.remove("in-game");
     ui.sheet.classList.add("hidden");
     meta = null;
     game = null;
@@ -421,6 +439,7 @@ export function createPlayView(ui) {
       startedAt: resume ? resume.startedAt : Date.now(),
     };
     selected = null;
+    document.body.classList.add("in-game");
     ui.sheet.classList.add("hidden");
     window.scrollTo(0, 0);
     ui.setup.classList.add("hidden");
@@ -567,7 +586,6 @@ export function createPlayView(ui) {
   // m:ss, and tenths of a second in the last ten seconds of a countdown.
   function formatTime(ms, countdown) {
     if (countdown && ms < 10000) return (Math.max(0, ms) / 1000).toFixed(1);
-    if (!countdown && ms < 10000) return `${(ms / 1000).toFixed(1)} s`; // time used, in tenths while it is short
     const seconds = countdown ? Math.ceil(ms / 1000) : Math.floor(ms / 1000);
     return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   }
@@ -597,6 +615,18 @@ export function createPlayView(ui) {
     return meta.flip ? (meta.playerColor === "w" ? "b" : "w") : meta.playerColor;
   }
 
+  // The pieces of `color` that are no longer on the board, as small icons (queens first).
+  function capturedHtml(color) {
+    const start = { q: 1, r: 2, b: 2, n: 2, p: 8 };
+    const left = { q: 0, r: 0, b: 0, n: 0, p: 0 };
+    for (const row of game.board()) for (const piece of row) if (piece && piece.color === color && piece.type !== "k") left[piece.type] += 1;
+    let html = "";
+    for (const type of ["q", "r", "b", "n", "p"]) {
+      for (let i = 0; i < Math.max(0, start[type] - left[type]); i += 1) html += `<img src="assets/pieces/${color}${type.toUpperCase()}.svg" alt="" draggable="false">`;
+    }
+    return html;
+  }
+
   function render() {
     if (!game || !meta) return;
     const total = game.history().length;
@@ -608,6 +638,13 @@ export function createPlayView(ui) {
     // An arrow shows the move that was just played, so you never lose track of what the opponent did.
     const arrow = lastMove && (!live || isPlayerTurn() || meta.result) ? lastMove : null;
     const targets = live && selected ? legalTargets(game, selected) : new Map();
+    const givesCheck = live && shown.inCheck() && game.history().length !== meta.flashedAt;
+    if (givesCheck) {
+      meta.flashedAt = game.history().length;
+      ui.board.classList.remove("flash-check");
+      void ui.board.offsetWidth;
+      ui.board.classList.add("flash-check");
+    }
     drawBoard(ui.board, {
       game: shown,
       orientation: orientation(),
@@ -634,8 +671,11 @@ export function createPlayView(ui) {
 
     const balance = materialBalance(game);
     const mine = meta.playerColor === "w" ? balance : -balance;
-    ui.botMaterial.textContent = mine < 0 ? `+${-mine}` : "";
-    ui.meMaterial.textContent = mine > 0 ? `+${mine}` : "";
+    // What each side has captured, as small pieces, with the lead as a number.
+    ui.botMaterial.innerHTML = capturedHtml(meta.playerColor) + (mine < 0 ? `<b>+${-mine}</b>` : "");
+    ui.meMaterial.innerHTML = capturedHtml(opponentColor) + (mine > 0 ? `<b>+${mine}</b>` : "");
+    ui.botAvatar.closest(".player-strip").classList.toggle("turn", !meta.result && game.turn() === opponentColor);
+    ui.meAvatar.closest(".player-strip").classList.toggle("turn", !meta.result && game.turn() === meta.playerColor);
 
     ui.turn.textContent = meta.result
       ? "Game over"
@@ -860,7 +900,7 @@ export function createPlayView(ui) {
     ui.result.className = `result ${result}`;
     ui.result.innerHTML = `
       <b>${verb}</b>
-      <span>${reason} · ${meta.botName} ${meta.botRating ? `(${meta.botRating})` : ""} · ${meta.casual ? "casual, rating unchanged" : `rating ${delta >= 0 ? "+" : ""}${delta}`} · +${xp} XP</span>
+      <span>${reason} · ${meta.botName} ${meta.botRating ? `(${meta.botRating})` : ""} · ${meta.casual ? "casual, rating unchanged" : `rating ${delta >= 0 ? "+" : ""}${delta}`}</span>
     `;
     ui.status.textContent = `${verb} - ${reason}`;
 

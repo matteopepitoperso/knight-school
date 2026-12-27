@@ -48,11 +48,9 @@ main(suite("xp-and-daily", async (t) => {
   await t.tap(page, "#playAgain");
   await page.waitForFunction((c) => document.getElementById("meSub").textContent.split("·")[0].trim() !== c, before, { timeout: 10000 });
 
-  // Daily goal and haptics settings persist
+  // Haptics setting persists; XP numbers are not shown anywhere in the header
   await t.tap(page, '[data-view="profile"]');
-  await t.tap(page, '#goalSeg [data-goal="20"]');
-  await page.waitForFunction(() => document.getElementById("todayValue").textContent.trim().endsWith("/ 20"), null, { timeout: 5000 });
-  assert.equal(await page.$eval('#goalSeg [data-goal="20"]', (b) => b.getAttribute("aria-checked")), "true", "goal option checked");
   await t.tap(page, "#hapticsToggle");
   await page.waitForFunction(() => JSON.parse(localStorage.getItem("knight-school-v2")).profile.haptics === false, null, { timeout: 5000 });
+  assert.doesNotMatch(await page.textContent(".rank-text"), /\d+\s*XP/, "the header shows no XP numbers");
 }));

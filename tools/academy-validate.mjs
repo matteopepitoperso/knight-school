@@ -212,7 +212,7 @@ if (!chapter) {
   console.error("no default export");
   process.exit(2);
 }
-const defaultCheck = ["c2", "c3", "c4", "c6"].includes(chapter.id) ? "best" : "legal";
+const defaultCheck = ["c2", "c3", "c4", "c6", "c7"].includes(chapter.id) ? "best" : "legal";
 
 const ids = new Set();
 const stats = { sections: 0, lessons: 0, steps: 0, types: {} };

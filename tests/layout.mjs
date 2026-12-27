@@ -54,11 +54,9 @@ main(suite("layout", async (t) => {
   assert.equal(g.footHeight, before.footHeight, "footer keeps its height when a banner shows");
   await t.tap(page, "#lessonClose");
 
-  // The "my lesson" jump button does not follow you to other tabs
-  await page.evaluate(() => window.scrollTo(0, 1200));
+  await page.evaluate(() => window.scrollTo(0, 0));
   await t.tap(page, '[data-view="puzzles"]');
   await page.waitForFunction(() => document.querySelectorAll("#board .sq").length === 64);
-  assert.equal(await page.isVisible("#jumpNext"), false, "jump button hidden on Puzzles");
 
   // Tap targets of the header controls are at least 44 points
   const small = await page.evaluate(() => [".rank", ".stat-chip.flame", ".ring"].map((s) => {
