@@ -1319,3 +1319,10 @@ body.in-game { padding-bottom: calc(var(--safe-bottom) + 12px); }
 .rc-actions:empty { display: none; }
 .review-card { height: calc(184px * var(--ts, 1)); }
 @media (max-height: 700px) { .review-card { height: calc(164px * var(--ts, 1)); } }
+
+/* Review: a taller timeline, slimmer pills and a shorter card */
+.review-chips .grade-chip.big { padding: 5px 4px; font-size: calc(12px * var(--ts, 1)); }
+.review-chips .grade-chip.big b { font-size: calc(15px * var(--ts, 1)); }
+.review-graph { height: calc(56px * var(--ts, 1)); margin-bottom: 4px; }
+.review-card { height: calc(158px * var(--ts, 1)); }
+@media (max-height: 700px) { .review-card { height: calc(142px * var(--ts, 1)); } .review-graph { height: calc(44px * var(--ts, 1)); } }

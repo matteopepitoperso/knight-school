@@ -387,8 +387,10 @@ export function createPlayView(ui) {
     if (!game || !meta) return;
     const mine = ++evalToken;
     const session = meta;
-    if (document.hidden || window.__lowPower) return; // battery: no analysis in the background or in Low Power Mode
-    const analysis = await analyzeFen(game.fen(), { sfDepth: 10, sfTime: 110, depth: 3, budget: 160 });
+    if (document.hidden) return; // battery: no analysis in the background
+    // Low Power Mode keeps the bar, with a lighter search.
+    const light = !!window.__lowPower;
+    const analysis = await analyzeFen(game.fen(), light ? { sfDepth: 7, sfTime: 60, depth: 2, budget: 80 } : { sfDepth: 10, sfTime: 110, depth: 3, budget: 160 });
     if (mine !== evalToken || session !== meta || !analysis) return;
     meta.lastEval = analysis;
     paintEval();
@@ -462,10 +464,6 @@ export function createPlayView(ui) {
     // The rules chosen for this game: help buttons and the evaluation bar can be switched off.
     ui.hint.classList.toggle("hidden", !meta.help);
     ui.undo.classList.toggle("hidden", !meta.help);
-    if (window.__lowPower && meta.evalBar) {
-      meta.evalBar = false;
-      toast("Low Power Mode: the evaluation bar is off to save battery");
-    }
     ui.evalBar.classList.toggle("hidden", !meta.evalBar);
     ui.evalText.textContent = "";
     window.dispatchEvent(new Event("resize"));

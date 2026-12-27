@@ -1,4 +1,4 @@
-// Low Power Mode (window.__lowPower, set by the iOS shell): no evaluation bar during a game. Normal mode shows it.
+// Low Power Mode (window.__lowPower, set by the iOS shell): the evaluation bar stays, with a lighter search.
 import assert from "node:assert/strict";
 import { PHONE_SMALL, main, suite } from "./lib.mjs";
 
@@ -14,7 +14,7 @@ main(suite("low-power", async (t) => {
   const low = await t.newPage({ viewport: PHONE_SMALL, init: () => { window.__lowPower = true; } });
   await t.onboard(low, "casual");
   await startGame(low);
-  assert.equal(await low.$eval("#evalBar", (b) => b.classList.contains("hidden")), true, "evaluation bar hidden in Low Power Mode");
+  assert.equal(await low.$eval("#evalBar", (b) => b.classList.contains("hidden")), false, "evaluation bar still shown in Low Power Mode (lighter search)");
 
   const normal = await t.newPage({ viewport: PHONE_SMALL });
   await t.onboard(normal, "casual");

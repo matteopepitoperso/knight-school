@@ -132,7 +132,7 @@ function animateMove(root, game, move, elapsed = 0, slow = false) {
     const dx = a.left - b.left;
     const dy = a.top - b.top;
     const squares = Math.max(Math.abs(dx), Math.abs(dy)) / (b.width || 1);
-    const duration = Math.round((SLIDE_BASE_MS + Math.min(squares, 7) * SLIDE_PER_SQUARE_MS) * (slow ? 2.5 : 1));
+    const duration = Math.round((SLIDE_BASE_MS + Math.min(squares, 7) * SLIDE_PER_SQUARE_MS) * (slow ? 1.6 : 1));
     if (elapsed >= duration) continue;
     image.style.zIndex = "6";
     const slide = image.animate(
