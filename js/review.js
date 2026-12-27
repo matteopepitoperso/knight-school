@@ -106,7 +106,6 @@ export function createReview(hooks = {}) {
     const evals = [];
     data = { pending: true, fens, evals, entries: played.map((move, ply) => ({ ply, move, yours: move.color === color, loss: 0, grade: null })), color, opponent, result };
     cur = 0;
-    revealed.clear();
     paint();
 
     const startedAt = performance.now();
@@ -177,8 +176,6 @@ export function createReview(hooks = {}) {
 
   /* ---------- explanations ---------- */
 
-  const revealed = new Set(); // plies where the better move has been shown
-
   function explain(entry) {
     if (!entry.exp) {
       entry.exp = explainMove({ fen: data.fens[entry.ply], move: entry.move, before: entry.before, after: entry.after, color: data.color, opponent: data.opponent, ply: entry.ply });
@@ -219,7 +216,7 @@ export function createReview(hooks = {}) {
       if (entry) {
         const bad = isSlip(entry);
         arrows.push({ from: entry.move.from, to: entry.move.to, color: bad ? "red" : entry.yours ? "blue" : "gold", dashed: bad });
-        if (bad && revealed.has(entry.ply) && entry.before.best) arrows.push({ from: entry.before.best.from, to: entry.before.best.to, color: "green" });
+        if (bad && entry.before.best) arrows.push({ from: entry.before.best.from, to: entry.before.best.to, color: "green" });
       }
       const analysis = data.evals[cur];
       if (analysis) setBar(analysis.score);
@@ -315,12 +312,13 @@ export function createReview(hooks = {}) {
       const line = describeGood({ fen: data.fens[cur], move: entry.move, analysis: entry.before, color: data.color, ply: cur });
       return setCard(`<div class="rc-head">${chip(entry.grade)}<b>${moveLabel(entry)}</b></div><p class="rc-text">${esc(entry.grade.id === "best" ? "Best move. " : "Good move. ")}${esc(line.replace(/^\S+:\s*/, "").replace(/^./, (c) => c.toUpperCase()))}</p>`);
     }
-    // A slip: what happened, and how to fix it.
+    // A slip: what happened, what to play instead and why, and two ways to go on: play that line, or find it yourself.
     const exp = explain(entry);
-    const shown = revealed.has(entry.ply);
     const text = exp.why.slice(0, 2).map((line) => esc(line)).join(" ");
-    const better = shown ? `<p class="rc-better"><b>Better: ${esc(exp.better)}</b></p>` : "";
-    const actions = `${button("try", "Try a better move", "primary")}${shown ? "" : button("show", "Show it")}`;
+    const [betterSan, ...betterRest] = exp.better.split(": ");
+    const reason = betterRest.join(": ");
+    const better = `<p class="rc-better"><b>Better: ${esc(betterSan)}.</b> ${esc(reason.charAt(0).toUpperCase() + reason.slice(1))}</p>`;
+    const actions = `${button("playline", "Play this line", "primary")}${button("try", "Try it yourself")}`;
     return setCard(`<div class="rc-head">${chip(entry.grade)}<b>${moveLabel(entry)}</b></div><p class="rc-text">${text}</p>${better}`, actions);
   }
 
@@ -339,7 +337,8 @@ export function createReview(hooks = {}) {
 
   function renderPlayCard() {
     const status = playState.over ? playState.status : playState.busy ? "Thinking…" : "Your move. Play it out against the engine.";
-    return setCard(`<div class="rc-head"><b>Playing on from your better move</b></div><p class="rc-text">${esc(status)}</p>`, `${button("takeback", "Take back")}${button("back", "Back to review", "primary")}`);
+    const from = playState.best ? `Playing on with ${esc(playState.best)} instead of ${esc(playState.played)}` : "Playing on from your better move";
+    return setCard(`<div class="rc-head"><b>${from}</b></div><p class="rc-text">${esc(status)}</p>`, `${button("takeback", "Take back")}${button("back", "Back to review", "primary")}`);
   }
 
   /* ---------- try a better move ---------- */
@@ -431,9 +430,8 @@ export function createReview(hooks = {}) {
 
   /* ---------- play on from the better move ---------- */
 
-  async function startPlay() {
-    const game = tryState.game;
-    playState = { game, last: tryState.last, selected: null, busy: false, over: false, status: "", base: 0 };
+  async function startPlay({ game, last, best, played }) {
+    playState = { game, last, selected: null, busy: false, over: false, status: "", base: 0, best, played };
     mode = "play";
     if (game.isGameOver()) return endPlay();
     playState.busy = true;
@@ -626,10 +624,6 @@ export function createReview(hooks = {}) {
     const act = target.dataset.act;
     const entry = data.entries[mode === "try" ? tryState.ply : cur];
     if (act === "close") return close();
-    if (act === "show") {
-      revealed.add(entry.ply);
-      return paint();
-    }
     if (act === "try") return startTry(entry.ply);
     if (act === "hint") {
       tryState.hint = Math.min(2, tryState.hint + 1);
@@ -647,7 +641,19 @@ export function createReview(hooks = {}) {
       cur = ply;
       return paint();
     }
-    if (act === "playon") return startPlay();
+    if (act === "playon") {
+      const e = data.entries[tryState.ply];
+      return startPlay({ game: tryState.game, last: tryState.last, best: e.before.best.san, played: e.move.san });
+    }
+    if (act === "playline") {
+      // Play the better move for you, then carry on from there against the engine.
+      const game = new Chess(data.fens[entry.ply]);
+      const best = entry.before.best;
+      const move = game.move({ from: best.from, to: best.to, promotion: best.promotion });
+      if (!move) return;
+      moveSound(move, game.inCheck());
+      return startPlay({ game, last: { from: move.from, to: move.to }, best: best.san, played: entry.move.san });
+    }
     if (act === "takeback") return takeBack();
     if (act === "practise") {
       close();

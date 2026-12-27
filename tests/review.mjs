@@ -59,6 +59,16 @@ main(suite("review", async (t) => {
     assert.deepEqual(await geo(), base, `layout is the same after step ${i + 1}`);
   }
 
+  // The better move is shown at once, with its reason, and the line can be played on straight away.
+  await page.evaluate(() => document.querySelector('#reviewChips [data-jump="blunder"]').click());
+  assert.match(await page.textContent("#reviewCard"), /Better: g6|Better: Qe7|Better:/, "the better move is named on the slip");
+  assert.ok((await page.$$eval("#reviewBoard .board-arrows line, #reviewBoard .board-arrows path", (n) => n.length)) >= 2, "both arrows are drawn: your move and the better one");
+  await t.tap(page, '#reviewCard [data-act="playline"]');
+  await page.waitForFunction(() => /Playing on with/i.test(document.getElementById("reviewCard").textContent), null, { timeout: 10000 });
+  await page.waitForFunction(() => !document.getElementById("reviewCard").textContent.includes("Thinking"), null, { timeout: 20000 });
+  await t.tap(page, '#reviewCard [data-act="back"]');
+  await page.waitForFunction(() => /Play this line/i.test(document.getElementById("reviewCard").textContent));
+
   // Jump to the blunder, try a better move, then play on from it.
   await page.evaluate(() => document.querySelector('#reviewChips [data-jump="blunder"]').click());
   await t.tap(page, '#reviewCard [data-act="try"]');
@@ -71,7 +81,7 @@ main(suite("review", async (t) => {
   // The engine answered, so it is Black's move again and the board answers a tap.
   await page.waitForFunction(() => document.querySelector("#reviewBoard .sq.last") && !document.getElementById("reviewCard").textContent.includes("Thinking"), null, { timeout: 20000 });
   await t.tap(page, '#reviewCard [data-act="back"]');
-  await page.waitForFunction(() => /Try a better move/i.test(document.getElementById("reviewCard").textContent));
+  await page.waitForFunction(() => /Play this line/i.test(document.getElementById("reviewCard").textContent));
   f = await fits();
   assert.ok(f.noScroll && f.boardAboveCard, "still fits after the try");
 

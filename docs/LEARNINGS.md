@@ -557,9 +557,10 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **Explain with words, not pawns.** `js/review-explain.js` turns the engine's answer into reasons: the threat you
   ignored, the piece you left hanging, the mate you allowed or missed, what the better move wins. Tested on known
   positions in `tools/test-explain.mjs`. Stockfish's whole line (`pv`) is passed through `analyzeFen`.
-- **Do not hand the answer over.** The better move is not drawn until you ask. "Try a better move" lets you play it
-  with two levels of hint; any move that loses under 0.7 pawns counts; then "Play on from here" runs a sandbox
-  against the engine from your improved position.
+- **Show the better move, with the reason, and let the player carry on.** On a slip both arrows are drawn (your
+  move dashed red, the better move green) and the card says why. "Play this line" plays the better move and
+  continues against the engine; "Try it yourself" lets you find it with two levels of hint first (any move that
+  loses under 0.7 pawns counts). Both end in a sandbox game from the improved position with take-back.
 - **Mistakes feed practice.** The worst blunders of each reviewed game are kept (`state.gameMistakes`, synced) and
   become a short lesson ("Practise N mistakes from your games" in Learn). A fixed mistake gives 5 XP.
 - **Game over is one clear choice**: a bottom sheet with Review and Back to play (and Rematch). The last game stays
