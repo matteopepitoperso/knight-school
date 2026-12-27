@@ -1132,7 +1132,7 @@ button.rank { min-height: 44px; }
 
 body.in-review { overflow: hidden; }
 body.in-review .tabbar { display: none; }
-.review { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: var(--bg); }
+.review-screen { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: var(--bg); }
 .review-top { display: flex; align-items: center; gap: 12px; padding: calc(var(--safe-top) + 8px) 16px 6px; }
 .review-title { flex: 1; min-width: 0; display: grid; line-height: 1.2; }
 .review-title b { font-size: calc(17px * var(--ts, 1)); }
@@ -1281,3 +1281,17 @@ body.in-game .tabbar { display: none; }
 #playPanel #mvNext { order: 3; width: 40px; height: 40px; flex: 0 0 auto; }
 #playPanel #mvLive { order: 4; flex: 0 0 auto; width: auto; margin: 0; padding: 8px 12px; }
 #playPanel { padding: 0 0 4px; }
+
+
+/* Learn: the two kinds of practice sit side by side in one quiet row. */
+.learn-quiet { display: flex; gap: 8px; margin-top: 8px; }
+.learn-quiet .learn-practice { flex: 1; display: grid; gap: 1px; padding: 8px 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); text-align: center; }
+.learn-quiet .learn-practice small { color: var(--muted); font-size: calc(10.5px * var(--ts, 1)); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.learn-quiet .learn-practice b { color: var(--gold-light); font-size: calc(14px * var(--ts, 1)); }
+.learn-quiet:not(:has(.learn-practice:not(.hidden))) { display: none; }
+
+.rc-hint-soft { margin: 6px 0 0; color: var(--muted); font-size: calc(12.5px * var(--ts, 1)); }
+
+@media (min-height: 780px) {
+  .review-card { height: calc(228px * var(--ts, 1)); }
+}

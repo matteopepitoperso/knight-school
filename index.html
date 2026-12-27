@@ -85,8 +85,10 @@
   <section id="learnHome" class="hidden">
     <div class="learn-actions">
       <button id="learnContinue" class="primary big" type="button">Continue learning</button>
-      <button id="learnPractice" class="learn-practice hidden" type="button">Practise your weak spots</button>
-      <button id="learnMistakes" class="learn-practice hidden" type="button">Practise your game mistakes</button>
+      <div class="learn-quiet">
+        <button id="learnPractice" class="learn-practice hidden" type="button">Practise your weak spots</button>
+        <button id="learnMistakes" class="learn-practice hidden" type="button">Practise your game mistakes</button>
+      </div>
     </div>
     <div id="learnPath" class="chapter-list"></div>
     <button id="learnLevelBtn" class="link center-link learn-level-link" type="button">Change my starting level</button>
@@ -403,7 +405,7 @@
 </div>
 
 <!-- Game review: full screen, nothing scrolls. Top: close, accuracy and the slips. Then the board, one explanation, one row of buttons. -->
-<div id="reviewView" class="review hidden" role="dialog" aria-label="Game review">
+<div id="reviewView" class="review-screen hidden" role="dialog" aria-label="Game review">
   <header class="review-top">
     <button id="reviewClose" class="round" type="button" aria-label="Close the review">&times;</button>
     <div class="review-title"><b id="reviewTitleText">Game review</b><small id="reviewSub">Getting ready</small></div>

@@ -53,6 +53,7 @@ export function createReview(hooks = {}) {
   let marks = null;
   let fixed = 0;
   let practiceState = null; // { items, index } while practising saved mistakes
+  let browseSel = null; // { ply, square }: a piece picked on the board while looking at your own move
 
   bindBoard(board, (square) => onSquare(square));
 
@@ -184,12 +185,12 @@ export function createReview(hooks = {}) {
 
   function explain(entry) {
     if (!entry.exp) {
-      entry.exp = explainMove({ fen: data.fens[entry.ply], move: entry.move, before: entry.before, after: entry.after, color: data.color, opponent: data.opponent, ply: entry.ply });
+      entry.exp = explainMove({ fen: data.fens[entry.ply], move: entry.move, before: entry.before, after: entry.after, color: data.color, ply: entry.ply });
     }
     return entry.exp;
   }
 
-  const moveLabel = (entry) => `Move ${Math.floor(entry.ply / 2) + 1}${entry.move.color === "b" ? "..." : "."} ${entry.yours ? "You played" : `${esc(data.opponent)} played`} ${esc(entry.move.san)}`;
+  const moveLabel = (entry) => `Move ${Math.floor(entry.ply / 2) + 1}${entry.move.color === "b" ? "..." : "."} ${entry.yours ? "You played" : "Your opponent played"} ${esc(entry.move.san)}`;
   const chip = (grade) => `<span class="grade-chip ${grade.id}">${grade.label}</span>`;
 
   /* ---------- painting ---------- */
@@ -227,6 +228,12 @@ export function createReview(hooks = {}) {
       const analysis = data.evals[cur];
       if (analysis) setBar(analysis.score);
       $("reviewEvalNum").textContent = analysis ? evalNumber(analysis, data.color) : "…";
+      // On your own moves the board is live: move a piece to try your own idea instead of pressing a button.
+      if (canPlayHere()) {
+        locked = false;
+        selected = browseSel && browseSel.ply === cur ? browseSel.square : null;
+        targets = selected ? legalTargets(game, selected) : new Map();
+      }
     } else if (mode === "try") {
       const before = data.evals[tryState.ply];
       if (before) {
@@ -270,6 +277,41 @@ export function createReview(hooks = {}) {
     $("reviewNextSlip").disabled = !browsing || data.pending || !slips.some((entry) => entry.ply > cur);
     const entry = data.entries[cur];
     $("reviewCursor").textContent = practiceState ? `Mistake ${practiceState.index + 1} of ${practiceState.items.length}` : mode === "try" ? "Your try" : mode === "play" ? "Playing on" : cur === 0 ? "Start" : cur >= n ? "End of the game" : `Move ${Math.floor(cur / 2) + 1}${entry.move.color === "b" ? "..." : "."} ${entry.move.san}`;
+  }
+
+  // You can play on the board where it is your move in the game: a mistake becomes a try, a good move a "what if".
+  function canPlayHere() {
+    const entry = data && !data.pending && data.entries[cur];
+    return !!entry && entry.yours && !!entry.before && !!entry.before.best;
+  }
+
+  async function browseTap(square) {
+    if (!canPlayHere()) return;
+    const entry = data.entries[cur];
+    const game = new Chess(data.fens[cur]);
+    const piece = game.get(square);
+    const picked = browseSel && browseSel.ply === cur ? browseSel.square : null;
+    if (picked && legalTargets(game, picked).has(square)) {
+      browseSel = null;
+      if (isSlip(entry)) {
+        startTry(entry.ply);
+        return attemptTry(picked, square);
+      }
+      return whatIf(entry, picked, square);
+    }
+    browseSel = piece && piece.color === game.turn() && picked !== square ? { ply: cur, square } : null;
+    paint();
+  }
+
+  // A move that was fine: try another one from here and play on against the engine.
+  async function whatIf(entry, from, to) {
+    const game = new Chess(data.fens[entry.ply]);
+    const promotion = await promotionFor(game, from, to);
+    if (promotion === "" || promotion === null) return paint();
+    const move = game.move({ from, to, promotion });
+    if (!move) return paint();
+    moveSound(move, game.inCheck());
+    return startPlay({ game, last: { from, to }, best: null, played: entry.move.san });
   }
 
   function setNavDisabled(off) {
@@ -321,7 +363,7 @@ export function createReview(hooks = {}) {
     }
     if (!isSlip(entry)) {
       const line = describeGood({ fen: data.fens[cur], move: entry.move, analysis: entry.before, color: data.color, ply: cur });
-      return setCard(`<div class="rc-head">${chip(entry.grade)}<b>${moveLabel(entry)}</b></div><p class="rc-text">${esc(entry.grade.id === "best" ? "Best move. " : "Good move. ")}${esc(line.replace(/^\S+:\s*/, "").replace(/^./, (c) => c.toUpperCase()))}</p>`);
+      return setCard(`<div class="rc-head">${chip(entry.grade)}<b>${moveLabel(entry)}</b></div><p class="rc-text">${esc(entry.grade.id === "best" ? "Best move. " : "Good move. ")}${esc(line.replace(/^\S+:\s*/, "").replace(/^./, (c) => c.toUpperCase()))}</p><p class="rc-hint-soft">Want to see what else could happen? Move a piece on the board.</p>`);
     }
     // A slip: what happened, what to play instead and why, and two ways to go on: play that line, or find it yourself.
     const exp = explain(entry);
@@ -330,7 +372,7 @@ export function createReview(hooks = {}) {
     const reason = betterRest.join(": ");
     const better = `<p class="rc-better"><b>Better: ${esc(betterSan)}.</b> ${esc(reason.charAt(0).toUpperCase() + reason.slice(1))}</p>`;
     const actions = `${button("playline", "Play this line", "primary")}${button("try", "Try it yourself")}`;
-    return setCard(`<div class="rc-head">${chip(entry.grade)}<b>${moveLabel(entry)}</b></div><p class="rc-text">${text}</p>${better}`, actions);
+    return setCard(`<div class="rc-head">${chip(entry.grade)}<b>${moveLabel(entry)}</b></div><p class="rc-text">${text}</p>${better}<p class="rc-hint-soft">Or move a piece on the board to try your own idea.</p>`, actions);
   }
 
   function renderTryCard() {
@@ -347,8 +389,9 @@ export function createReview(hooks = {}) {
   }
 
   function renderPlayCard() {
-    const status = playState.over ? playState.status : playState.busy ? "Thinking…" : "Your move. Play it out against the engine.";
-    const from = playState.best ? `Playing on with ${esc(playState.best)} instead of ${esc(playState.played)}` : "Playing on from your better move";
+    const side = data.color === "w" ? "White" : "Black";
+    const status = playState.over ? playState.status : playState.busy ? "Thinking…" : `Your move (${side}). Tap a piece, then where it goes. The engine plays the other side.`;
+    const from = playState.best ? `Playing on with ${esc(playState.best)} instead of ${esc(playState.played)}` : "Playing on from here";
     return setCard(`<div class="rc-head"><b>${from}</b></div><p class="rc-text">${esc(status)}</p>`, `${button("takeback", "Take back")}${button("back", practiceState ? practiceLabel() : "Back to review", "primary")}`);
   }
 
@@ -417,6 +460,7 @@ export function createReview(hooks = {}) {
 
   async function onSquare(square) {
     if (!data) return;
+    if (mode === "browse") return browseTap(square);
     if (mode === "try" && !tryState.busy && !tryState.solved) return pick(tryState, square, (from, to) => attemptTry(from, to));
     if (mode === "play" && !playState.busy && !playState.over) return pick(playState, square, (from, to) => playerMove(from, to));
   }
@@ -463,7 +507,7 @@ export function createReview(hooks = {}) {
     if (loss <= 70) return solved(entry, "also");
 
     // Not good enough: say why, then put the pieces back.
-    const why = explainMove({ fen: data.fens[entry.ply], move, before: entry.before, after: result, color: data.color, opponent: data.opponent, ply: entry.ply }).why[0];
+    const why = explainMove({ fen: data.fens[entry.ply], move, before: entry.before, after: result, color: data.color, ply: entry.ply }).why[0];
     sound.wrong?.();
     haptic("error");
     tryState.msg = `${move.san} is not it. ${why}`;

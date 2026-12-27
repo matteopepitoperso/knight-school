@@ -408,7 +408,7 @@ export function createProfileView(ui) {
       tile(black.length ? rate(black) : "-", "As Black"),
       tile(peak, "Peak rating"),
       tile(best, "Best win streak"),
-      tile(average ? `${average} moves` : "-", "Average game"),
+      tile(average || "-", "Avg moves"),
       tile(top ? top.opponentRating : "-", "Best win beat"),
       waiting ? `<button id="gsPractise" class="gstat wide" type="button"><small>Mistakes from your games</small><b>Practise ${waiting}</b></button>` : "",
     ].join("");

@@ -150,7 +150,10 @@ export function whyGood({ fen, move, analysis, sign, ply = 30 }) {
  *   after it; color: your colour ("w" or "b"); opponent: their name; ply: how many half-moves had been played.
  * Returns { why: [..sentences], better: string, idea: string (a hint without the move), square: where to look }.
  */
-export function explainMove({ fen, move, before, after, color, opponent = "Your opponent", ply = 30 }) {
+export function explainMove({ fen, move, before, after, color, ply = 30 }) {
+  // The bots are called Knight, Rook, Bishop and so on, which reads like a piece. Always say "your opponent".
+  const opponent = "your opponent";
+  const Opponent = "Your opponent";
   const sign = color === "w" ? 1 : -1;
   const best = before && before.best;
   const reply = after && after.best;
@@ -182,7 +185,7 @@ export function explainMove({ fen, move, before, after, color, opponent = "Your 
     why.push(mateAgainst === 1 ? `After ${move.san}, ${reply ? reply.san : "the reply"} is checkmate.` : `After ${move.san}, ${opponent} can force checkmate in ${mateAgainst}, starting with ${reply ? reply.san : "a check"}.`);
   } else if (replyMove && replyMove.captured && threatsBefore.some((t) => t.square === replyMove.to)) {
     const t = threatsBefore.find((x) => x.square === replyMove.to);
-    why.push(`${opponent} was threatening to take your ${nameOf(t.piece)} on ${t.square}. ${move.san} did not deal with that, so ${replyMove.san} wins it.`);
+    why.push(`${Opponent} was threatening to take your ${nameOf(t.piece)} on ${t.square}. ${move.san} did not deal with that, so ${replyMove.san} wins it.`);
   } else if (replyMove && replyMove.captured && replyMove.to === move.to) {
     why.push(
       recapture && VALUE[replyMove.captured] > VALUE[replyMove.piece]
@@ -201,10 +204,10 @@ export function explainMove({ fen, move, before, after, color, opponent = "Your 
   }
 
   // How the game changed, in words (not needed when a mate already says it all).
-  if (before && after && !mateAgainst) {
-    const soft = (text) => text.replace(/\.$/, "").replace(/^(Even|You)/, (word) => word.toLowerCase());
-    const was = soft(describeEval(before, color, opponent));
-    const now = soft(describeEval(after, color, opponent));
+  if (before && after && !mateAgainst && !why.length) {
+    const soft = (text) => text.replace(/\.$/, "").replace(/^(Even|Your|You)/, (word) => word.toLowerCase());
+    const was = soft(describeEval(before, color, Opponent));
+    const now = soft(describeEval(after, color, Opponent));
     if (was && now && was !== now) why.push(`Before your move: ${was}. After it: ${now}.`);
   }
   if (!why.length) why.push(`${best ? best.san : "Another move"} was clearly stronger here.`);

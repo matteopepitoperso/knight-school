@@ -20,6 +20,15 @@ main(suite("screens", async (t) => {
   await t.tap(page, "#chapterClose");
   assert.equal(await page.evaluate(() => document.body.classList.contains("in-chapter")), false, "the chapter view releases the page");
 
+  // Puzzles: one screen, no leftover scroll, also with the Review tag showing.
+  await t.tap(page, '[data-view="puzzles"]');
+  await page.waitForFunction(() => document.querySelectorAll("#board .sq").length === 64);
+  await page.evaluate(() => document.getElementById("reviewBadge").classList.remove("hidden"));
+  await page.evaluate(() => window.dispatchEvent(new Event("resize")));
+  await page.waitForTimeout(300);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1), "the puzzle screen does not scroll");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById("reviewBadge")).position), "static", "the Review tag is a small chip, not a screen");
+
   // Profile: three segments, one at a time.
   await t.tap(page, '[data-view="profile"]');
   assert.equal(await shown("#levelCard"), true, "Stats is the default segment");

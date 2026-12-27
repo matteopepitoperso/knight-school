@@ -21,7 +21,7 @@ main(suite("game-mistakes", async (t) => {
   await page.waitForSelector("#gsPractise", { timeout: 10000 });
   await t.tap(page, '[data-view="learn"]');
   await page.waitForSelector("#learnMistakes:not(.hidden)", { timeout: 10000 });
-  assert.match(await page.textContent("#learnMistakes"), /1 mistake from your games/);
+  assert.match(await page.textContent("#learnMistakes"), /1 game mistake/);
 
   await t.tap(page, "#learnMistakes");
   await page.waitForSelector("#reviewView:not(.hidden)", { timeout: 10000 });

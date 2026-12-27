@@ -90,7 +90,7 @@ export function createAcademyView(hooks = {}) {
     const weak = weakLessons();
     const practise = $("learnPractice");
     practise.classList.toggle("hidden", weak.length === 0);
-    practise.textContent = `Practise ${weak.length} weak spot${weak.length === 1 ? "" : "s"}`;
+    practise.innerHTML = `<small>Practise</small><b>${weak.length} weak spot${weak.length === 1 ? "" : "s"}</b>`;
     practise.onclick = () => {
       const target = weakLessons()[0];
       if (target) runner.open(target.lesson, target.chapter);
@@ -98,7 +98,7 @@ export function createAcademyView(hooks = {}) {
     const mistakes = getState().gameMistakes.length;
     const fromGames = $("learnMistakes");
     fromGames.classList.toggle("hidden", mistakes === 0);
-    fromGames.textContent = `Practise ${mistakes} mistake${mistakes === 1 ? "" : "s"} from your games`;
+    fromGames.innerHTML = `<small>Practise</small><b>${mistakes} game mistake${mistakes === 1 ? "" : "s"}</b>`;
     fromGames.onclick = () => hooks.onPracticeMistakes?.();
 
     // The course is a short list of chapters; a chapter opens as its own full-screen list of lessons.

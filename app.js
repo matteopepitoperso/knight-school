@@ -231,6 +231,11 @@ function fitBoards() {
       size = Math.min(inner, window.innerHeight - (document.querySelector(".tabbar")?.offsetHeight || 0) - top - below);
     }
     if (inner > 0) board.style.width = `${Math.floor(Math.max(160, size) / 8) * 8}px`;
+    // These two screens are one screen: if the page still scrolls, give the overflow back to the board.
+    if (inner > 0 && (board.id === "playBoard" ? document.body.classList.contains("in-game") : board.id === "board" && !$("view-puzzles").classList.contains("hidden"))) {
+      const over = document.documentElement.scrollHeight - window.innerHeight;
+      if (over > 0) board.style.width = `${Math.floor(Math.max(160, board.offsetWidth - over) / 8) * 8}px`;
+    }
   }
 }
 

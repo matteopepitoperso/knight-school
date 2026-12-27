@@ -69,6 +69,14 @@ main(suite("review", async (t) => {
   await t.tap(page, '#reviewCard [data-act="back"]');
   await page.waitForFunction(() => /Play this line/i.test(document.getElementById("reviewCard").textContent));
 
+  // The board is live on your own moves: just move a piece (no button) and the try starts.
+  await page.evaluate(() => document.querySelector('#reviewChips [data-jump="blunder"]').click());
+  const tapSq = (q) => t.tap(page, `#reviewBoard [data-square="${q}"]`);
+  await tapSq("g7"); await tapSq("g6");
+  await page.waitForFunction(() => /Yes!/.test(document.getElementById("reviewCard").textContent), null, { timeout: 20000 });
+  await t.tap(page, '#reviewCard [data-act="back"]');
+  await page.waitForFunction(() => /Play this line/i.test(document.getElementById("reviewCard").textContent));
+
   // Jump to the blunder, try a better move, then play on from it.
   await page.evaluate(() => document.querySelector('#reviewChips [data-jump="blunder"]').click());
   await t.tap(page, '#reviewCard [data-act="try"]');
