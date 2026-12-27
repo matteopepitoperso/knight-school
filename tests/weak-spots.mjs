@@ -15,6 +15,8 @@ main(suite("weak-spots", async (t) => {
     s.academy.xp = 80;
   });
   await page.waitForFunction(() => document.getElementById("learnPractice") && !document.getElementById("learnPractice").classList.contains("hidden"), null, { timeout: 15000 });
-  const weak = await page.$$eval(".node.weak", (n) => n.length);
+  await page.$$eval(".chapter-row2", (n) => n[1].click()); // chapter 2 holds those lessons
+  await page.waitForSelector("#chapterBody .node", { timeout: 5000 });
+  const weak = await page.$$eval("#chapterBody .node.weak", (n) => n.length);
   assert.equal(weak, 2, "the 1-star and 2-star lessons are marked weak, the 3-star one is not");
 }));

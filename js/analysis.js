@@ -54,7 +54,7 @@ export async function analyzeFen(fen, options = {}) {
     try {
       const found = await searchStockfish(fen, { movetime: options.sfTime ?? 250, depth: options.sfDepth ?? 14 });
       const best = toBest(fen, found.uci);
-      if (best) return { score: found.score, best, mate: found.mate || null, over: false, engine: "stockfish" };
+      if (best) return { score: found.score, best, mate: found.mate || null, over: false, engine: "stockfish", pv: found.pv || [] };
     } catch {
       /* fall through to the built-in engine */
     }

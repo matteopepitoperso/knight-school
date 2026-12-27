@@ -548,6 +548,58 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   What's new, review notes) merged, `scripts/release.sh 20`, `scripts/submit.sh 20 1.3` (2026-12-25, WAITING_FOR_REVIEW).
   Same recipe as 1.2: ask ASC for the version states first; a live version cannot take a new build.
 
+## Game review that teaches (twenty-third round)
+
+- **Full screen, nothing scrolls.** The review is an overlay like the lesson: close and accuracy, the slips (blunders,
+  mistakes, small slips) and a thin timeline at the top, the board, one fixed-height explanation card, and a nav row
+  with fixed columns anchored to the bottom, so the buttons never move with the text. `tests/review.mjs` steps through
+  the whole game and fails if any of them moves, or if the view needs scrolling.
+- **Explain with words, not pawns.** `js/review-explain.js` turns the engine's answer into reasons: the threat you
+  ignored, the piece you left hanging, the mate you allowed or missed, what the better move wins. Tested on known
+  positions in `tools/test-explain.mjs`. Stockfish's whole line (`pv`) is passed through `analyzeFen`.
+- **Show the better move, with the reason, and let the player carry on.** On a slip both arrows are drawn (your
+  move dashed red, the better move green) and the card says why. "Play this line" plays the better move and
+  continues against the engine; "Try it yourself" lets you find it with two levels of hint first (any move that
+  loses under 0.7 pawns counts). Both end in a sandbox game from the improved position with take-back.
+- **One screen each for Puzzles and Play.** Puzzles keep the board, the feedback and the buttons; the daily puzzle,
+  homework, themes and stats moved into a "Train" sheet, and the board is sized to the height as well as the width.
+  Play opens on a single "Coach Ada" choice with the other opponents behind "Choose another opponent"; the record
+  moved to Profile ("Your games": win rate by colour, peak rating, streak, average length, best win).
+- **Practice is the review screen again.** "Practise N mistakes from your games" (Learn, Play, Profile) opens each saved
+  mistake as a puzzle that continues: find the move, then "Play on from here", then the next one.
+- **Focus mode in a game.** While a game is on (`body.in-game`) the tab bar is hidden, so the board, strips, buttons and a
+  one-row move list fit one screen (the board is sized to the height). The leave button saves the game ("Resume it
+  from Play"); Resign sits behind a "More" menu with a confirm; clocks read 0:12; captured pieces show as small icons; the
+  mover's avatar pulses; the board flashes on check. Leaving the Play tab by any other route clears the class in `setView`.
+- **Learn is one button and a list of chapters.** A chapter opens as a full-screen list of its sections and lessons
+  (`#chapterView`). The rank card, the progress card and the "My lesson" arrow are gone.
+- **Profile has three segments** (Stats, History, Settings) done with `data-seg` attributes and one CSS rule per segment.
+- **XP numbers are hidden, levels are not.** The header shows "Next: Rook"; the daily XP goal setting is gone; the header ring is Elo.
+- **Chapter 7, The middlegame** (plans, attacking the king, defending, trading and converting, coordinating pieces) was
+  written as five JSON files by agents and checked with `tools/academy-check-section.mjs` (the validator in its real
+  position, with Stockfish under `--full`). "Positions from your own games" is the practice of your saved mistakes, shown
+  at the top of chapter 7.
+- **Never let a "fit the screen" safeguard read padding that is not real.** `body` reserves room for the tab bar; in focus
+  mode the bar is hidden, so a "give the overflow back to the board" loop shrank the in-game board to 245 px. The page
+  padding is now zero-ish in focus mode (`body.in-game`), and the loop only runs for the two one-screen layouts.
+- **Class names are global.** A new full-screen view called `.review` turned the old puzzle "Review" badge (`.badge.review`)
+  into a full-screen overlay that swallowed every tap. The view is now `.review-screen`.
+- **Finding the better move goes straight into the playable game** (no "Play on" button); the reason shows on top of the
+  card until your first move. On your own moves the review board is live: a move is a try (or a "what if" on a good move).
+- **Test explanations on a labelled corpus, not on a few examples.** `tools/eval-explainer.mjs` runs the explainer over
+  800 real puzzles (40 per theme: fork, pin, skewer, discovered attack, back-rank mate, ...) and counts how many get a
+  generic non-explanation: 12% at first (and no concept of pin, skewer or discovery at all), 3% now. An explanation can
+  be true and still empty ("wins a pawn for free" for a knight fork on the king and queen): name the mechanism, use the
+  engine's line, and when a mistake walks past a winning tactic say "You missed ...". Only claim "you win it next" when the
+  forking piece cannot be taken. `tools/test-explain.mjs` holds the known positions.
+- **Mistakes feed practice.** The worst blunders of each reviewed game are kept (`state.gameMistakes`, synced) and
+  become a short lesson ("Practise N mistakes from your games" in Learn). A fixed mistake gives 5 XP.
+- **Game over is one clear choice**: a bottom sheet with Review and Back to play (and Rematch). The last game stays
+  one tap away in the opponent list. Games give 30/18/12 XP (half when you used help). The header ring now shows
+  your game rating (Elo), not XP today.
+- **A fixed element has no `offsetParent`.** Tests that waited for `offsetParent` on a button inside a fixed sheet
+  hung; test `classList` or the bounding box instead.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

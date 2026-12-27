@@ -9,7 +9,7 @@ import { createProfileView, fetchSession, pullCloud, pushCloud } from "./js/prof
 import { currentStreak, defaultState, getState, loadState, mergeStates, replaceState, saveState, setCloudPush, subscribe, todayKey } from "./js/store.js";
 import { applyBoardTheme, DEFAULT_BOARD } from "./js/themes.js";
 import { audioReady, setHaptics, setMusic, setSfx, sound, unlockAudio } from "./js/sound.js";
-import { levelFor, pieceSrc, xpTodayOf } from "./js/academy/levels.js";
+import { awardXp, levelFor, pieceSrc } from "./js/academy/levels.js";
 import { confetti, toast } from "./js/fx.js";
 import { deleteOnlineIfAny, initOnline } from "./js/online/online.js";
 
@@ -38,35 +38,36 @@ const puzzleView = createPuzzlesView({
   reset: $("resetBtn"),
   rating: $("ratingStat"),
   streak: document.createElement("b"), // the header shows the daily streak, not the puzzle streak
-  today: $("todayValue"),
 });
 
 const review = createReview({
-  root: $("view-play"),
-  wrap: $("reviewWrap"),
-  panel: $("reviewPanel"),
-  body: $("reviewBody"),
-  progress: $("reviewProgress"),
-  cancel: $("reviewCancel"),
-  progressText: $("reviewProgressText"),
-  progressBar: $("reviewProgressBar"),
-  board: $("reviewBoard"),
-  evalBar: $("reviewEvalBar"),
-  evalFill: $("reviewEvalFill"),
-  evalNum: $("reviewEvalNum"),
-  caption: $("reviewCaption"),
-  cursor: $("reviewCursor"),
-  first: $("reviewFirst"),
-  prev: $("reviewPrev"),
-  next: $("reviewNext"),
-  last: $("reviewLast"),
-  back: $("reviewBack"),
-  summary: $("reviewSummary"),
-  moments: $("reviewMoments"),
-  list: $("reviewList"),
-  graph: $("reviewGraph"),
   onClose: () => fitBoards(),
   onShow: () => fitBoards(),
+  // The worst moments of a reviewed game are kept, so "practise what you are bad at" can use them.
+  onMistakes: (list) => {
+    const state = getState();
+    const have = new Set([...state.gameMistakes.map((m) => m.id), ...state.fixedMistakes]);
+    state.gameMistakes = [...list.filter((m) => !have.has(m.id)), ...state.gameMistakes].slice(0, 40);
+    saveState();
+    updateAll();
+  },
+  // Finding the better move in a review earns a little XP and takes the mistake off the practice list.
+  practiceCount: () => getState().gameMistakes.length,
+  onPractice: () => practiseMistakes(),
+  onPracticeDone: (count) => {
+    updateAll();
+    toast(count ? `Nice. ${count} mistake${count === 1 ? "" : "s"} fixed.` : "Come back to these any time.");
+  },
+  onFixed: ({ id }) => {
+    const state = getState();
+    state.gameMistakes = state.gameMistakes.filter((m) => m.id !== id);
+    if (!state.fixedMistakes.includes(id)) {
+      state.fixedMistakes = [...state.fixedMistakes, id].slice(-200);
+      awardXp(5); // only the first time this position is fixed
+    }
+    saveState();
+    updateAll();
+  },
 });
 
 const playView = createPlayView({
@@ -78,6 +79,9 @@ const playView = createPlayView({
   hint: $("playHint"),
   undo: $("playUndo"),
   resign: $("playResign"),
+  leave: $("playLeave"),
+  menu: $("gameMenu"),
+  menuBtn: $("gameMenuBtn"),
   again: $("playAgain"),
   setup: $("playSetup"),
   setupBack: $("playSetupBack"),
@@ -101,6 +105,9 @@ const playView = createPlayView({
   meClock: $("meClock"),
   meMaterial: $("meMaterial"),
   result: $("playResult"),
+  sheet: $("gameOver"),
+  lastGame: $("lastGame"),
+  onPractice: () => practiseMistakes(),
   evalBar: $("evalBar"),
   evalFill: $("evalFill"),
   evalNum: $("evalNum"),
@@ -131,20 +138,20 @@ const leagueView = createLeagueView(
   }
 );
 
+// Your worst moments from reviewed games, replayed as puzzles that continue.
+function practiseMistakes() {
+  review.practice(getState().gameMistakes);
+}
+
 const academyView = createAcademyView({
+  onPracticeMistakes: practiseMistakes,
   refresh: () => updateAll(),
-  openLevel: () => {
-    setView("profile");
-    setTimeout(() => $("levelCard").scrollIntoView({ behavior: "smooth", block: "start" }), 80);
-  },
 });
 
 const profileView = createProfileView({
   onOpenAcademy: () => setView("learn"),
-  onReview: (game) => {
-    setView("play");
-    review.open(game);
-  },
+  onReview: (game) => review.open(game),
+  onPractice: () => practiseMistakes(),
   avatar: $("profileAvatar"),
   name: $("profileName"),
   email: $("profileEmail"),
@@ -185,6 +192,7 @@ let activeView = "learn";
 function setView(name) {
   if (!VIEWS.includes(name)) name = "puzzles";
   activeView = name;
+  if (name !== "play") document.body.classList.remove("in-game");
   for (const view of VIEWS) {
     $(`view-${view}`).classList.toggle("hidden", view !== name);
   }
@@ -194,7 +202,6 @@ function setView(name) {
   if (location.hash !== `#${name}`) history.replaceState(null, "", `#${name}`);
   updateAll();
   if (name === "learn") academyView.render();
-  academyView.updateJump();
   if (name === "puzzles") puzzleView.refresh();
   fitBoards();
   window.scrollTo(0, 0);
@@ -206,11 +213,41 @@ function fitBoards() {
     if (wrap.id === "lessonWrap") continue; // the lesson sizes its own board (it must leave room for the footer)
     const board = wrap.querySelector(".board");
     const style = getComputedStyle(wrap);
-    const bar = wrap.querySelector(".eval-bar:not(.hidden)") ? 30 : 0; // the evaluation bar and its gap
+    const bar = 0; // the evaluation bar sits in the screen margin, so the board keeps the full width
     const inner = wrap.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - bar;
-    if (inner > 0) board.style.width = `${Math.floor(inner / 8) * 8}px`;
+    let size = inner;
+    if (board.id === "playBoard" && document.body.classList.contains("in-game")) {
+      // Focus mode is one screen: the board gets what is left after the strips, the buttons and the move row.
+      const last = document.querySelector("#playPanel");
+      const wrapTop = wrap.getBoundingClientRect().top;
+      const nonBoard = last.getBoundingClientRect().bottom - wrapTop - wrap.offsetHeight;
+      const safeBottom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safe-bottom")) || 0;
+      size = Math.min(inner, window.innerHeight - safeBottom - 14 - (wrapTop + window.scrollY) - nonBoard);
+    }
+    if (board.id === "board" && !$("view-puzzles").classList.contains("hidden")) {
+      // The puzzle screen is one screen: the board gets what is left after the buttons, the feedback and the tab bar.
+      const top = wrap.getBoundingClientRect().top + window.scrollY;
+      const below = ["#view-puzzles .dock", "#coachCard"].reduce((total, selector) => total + (document.querySelector(selector)?.offsetHeight || 0), 0) + 44;
+      size = Math.min(inner, window.innerHeight - (document.querySelector(".tabbar")?.offsetHeight || 0) - top - below);
+    }
+    if (inner > 0) board.style.width = `${Math.floor(Math.max(160, size) / 8) * 8}px`;
+    // These two screens are one screen: if the page still scrolls, give the overflow back to the board.
+    if (inner > 0 && (board.id === "playBoard" ? document.body.classList.contains("in-game") : board.id === "board" && !$("view-puzzles").classList.contains("hidden"))) {
+      const over = document.documentElement.scrollHeight - window.innerHeight;
+      if (over > 0) board.style.width = `${Math.floor(Math.max(160, board.offsetWidth - over) / 8) * 8}px`;
+    }
   }
 }
+
+// Train: the daily puzzle, homework, themes and stats live in a sheet, so solving a puzzle is one screen.
+const trainSheet = $("trainSheet");
+const showTrain = (on) => trainSheet.classList.toggle("hidden", !on);
+$("trainBtn").addEventListener("click", () => showTrain(true));
+$("trainClose").addEventListener("click", () => showTrain(false));
+$("trainBackdrop").addEventListener("click", () => showTrain(false));
+trainSheet.addEventListener("click", (event) => {
+  if (event.target.closest("#dailyGo, #homeworkGo, #reviewBtn, #themes .chip, #themes button")) setTimeout(() => showTrain(false), 0);
+});
 
 window.addEventListener("resize", fitBoards);
 new ResizeObserver(fitBoards).observe(document.body);
@@ -250,35 +287,22 @@ function updateMeters() {
   $("streakValue").textContent = streak;
   document.querySelector(".stat-chip.flame").classList.toggle("cold", streak === 0);
 
-  // Your level (the piece), and the ring that fills with the XP you earn today towards your daily goal.
+  // Your level (the piece), and your rating in the ring.
   const info = levelFor((state.academy && state.academy.xp) || 0);
   $("hdrBadge").innerHTML = `<img src="${pieceSrc(info.level)}" alt="" draggable="false">`;
   $("hdrBadge").classList.toggle("gold", !!info.level.gold);
   $("hdrLevel").textContent = info.level.name;
-  $("hdrXp").textContent = info.next ? `${info.toNext} XP to ${info.next.name}` : "Top level";
-  const goal = state.profile.dailyGoal || 50;
-  const xp = xpTodayOf(state);
-  $("todayValue").textContent = `${xp} / ${goal}`;
-  $("ringFill").style.strokeDashoffset = String(100 - Math.min(1, xp / goal) * 100);
-  $("ringCount").textContent = String(Math.min(999, xp));
-  $("dailyRing").classList.toggle("done", xp >= goal);
-  $("dailyRing").setAttribute("aria-label", `${xp} of ${goal} XP today`);
+  $("hdrXp").textContent = info.next ? `Next: ${info.next.name}` : "Top level"; // levels stay, the XP numbers do not show
+  // The ring in the header is your game rating (Elo), the one bots and the league move.
+  $("ringCount").textContent = String(state.play.rating);
+  $("dailyRing").setAttribute("aria-label", `Your rating: ${state.play.rating}`);
   const user = profileView.getUser();
   $("accountBtn").textContent = user ? user.name || "Account" : "Sign in";
 }
 
-function updatePlayRecord() {
-  const play = getState().play;
-  $("playStatRating").textContent = play.rating;
-  $("playStatGames").textContent = play.games;
-  $("playStatWins").textContent = play.wins;
-  $("playStatDraws").textContent = play.draws;
-  $("playStatLosses").textContent = play.losses;
-}
-
 function updateAll() {
   updateMeters();
-  updatePlayRecord();
+  if (activeView === "learn") academyView.render();
   leagueView.render();
   playView.refresh();
   profileView.render();
@@ -529,17 +553,8 @@ window.knightSchool = {
 
 boot();
 
-// The daily XP goal: 20, 50 or 100.
-for (const button of document.querySelectorAll("#goalSeg [data-goal]")) {
-  button.addEventListener("click", () => {
-    getState().profile.dailyGoal = Number(button.dataset.goal);
-    saveState();
-    updateAll();
-  });
-}
-
 // Online play (optional): the card on the Play tab opens the full-screen panel. Needs no account until it is used.
-initOnline({ onReview: (game) => { setView("play"); review.open(game); }, fitBoards });
+initOnline({ onReview: (game) => review.open(game), fitBoards });
 
 // Low Power Mode (told by the iOS shell): the evaluation bar rests to save the battery.
 window.onPowerState = () => playView.refresh();

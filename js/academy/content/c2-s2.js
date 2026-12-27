@@ -209,11 +209,7 @@ export default {
             "h7h6"
           ],
           "alt": [
-            "g7g6",
-            "f7f6",
-            "h7h5",
-            "g7g5",
-            "f7f5"
+            "f7f6"
           ],
           "hint": "Move a pawn in front of the king.",
           "explain": "h6 gives the king h7. Kh8 stays on the back rank and Ra8 would still be mate, and a6 does nothing.",

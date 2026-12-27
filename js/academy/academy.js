@@ -5,7 +5,6 @@ import { CHAPTERS } from "./content/index.js";
 import { createLessonRunner } from "./lesson.js";
 import { getState, saveState } from "../store.js";
 import { sound } from "../sound.js";
-import { levelFor, pieceSrc } from "./levels.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -21,9 +20,7 @@ const ICONS = {
 const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.board}</svg>`;
 
 export function createAcademyView(hooks = {}) {
-  const open = new Set(); // chapters currently expanded
   let sheetLesson = null;
-  let autoOpened = false;
 
   const academy = () => getState().academy;
   const lessonList = () => CHAPTERS.flatMap((chapter) => chapter.sections.flatMap((section) => section.lessons.map((lesson) => ({ lesson, chapter, section }))));
@@ -80,14 +77,6 @@ export function createAcademyView(hooks = {}) {
     $("learnHome").classList.toggle("hidden", !state.level);
     if (!state.level) return;
 
-    const info = levelFor(state.xp || 0);
-    $("learnLevel").textContent = info.level.name;
-    $("learnBadge").innerHTML = `<img src="${pieceSrc(info.level)}" alt="" draggable="false">`;
-    $("learnBadge").classList.toggle("gold", !!info.level.gold);
-    $("learnXp").textContent = info.next ? `${state.xp || 0} XP \u00b7 ${info.toNext} to ${info.next.name}` : `${state.xp || 0} XP \u00b7 top level`;
-    $("learnMeter").style.width = `${info.next ? Math.round((info.into / info.span) * 100) : 100}%`;
-
-    renderProgress();
     const next = recommended();
     const button = $("learnContinue");
     button.classList.toggle("hidden", !next);
@@ -101,115 +90,80 @@ export function createAcademyView(hooks = {}) {
     const weak = weakLessons();
     const practise = $("learnPractice");
     practise.classList.toggle("hidden", weak.length === 0);
-    practise.textContent = `Practise ${weak.length} weak spot${weak.length === 1 ? "" : "s"}`;
+    practise.innerHTML = `<small>Practise</small><b>${weak.length} weak spot${weak.length === 1 ? "" : "s"}</b>`;
     practise.onclick = () => {
       const target = weakLessons()[0];
       if (target) runner.open(target.lesson, target.chapter);
     };
+    const mistakes = getState().gameMistakes.length;
+    const fromGames = $("learnMistakes");
+    fromGames.classList.toggle("hidden", mistakes === 0);
+    fromGames.innerHTML = `<small>Practise</small><b>${mistakes} game mistake${mistakes === 1 ? "" : "s"}</b>`;
+    fromGames.onclick = () => hooks.onPracticeMistakes?.();
 
-    // Open the chapter you are on the first time only; after that the toggles are yours.
-    if (next && !autoOpened) {
-      open.add(next.chapter.id);
-      autoOpened = true;
-    }
-
+    // The course is a short list of chapters; a chapter opens as its own full-screen list of lessons.
     const path = $("learnPath");
     path.innerHTML = "";
-    for (const chapter of CHAPTERS) path.appendChild(chapterBlock(chapter, next));
-    updateJump();
+    for (const chapter of CHAPTERS) path.appendChild(chapterRow(chapter));
+    if (currentChapter && !$("chapterView").classList.contains("hidden")) renderChapter(currentChapter, next);
   }
 
-  /* ---------- course progress: everything you have learned, by chapter and section ---------- */
-
-  function tally(lessons) {
-    const real = lessons.filter((l) => l.steps.length);
-    return {
-      total: real.length,
-      done: real.filter((l) => stars(l.id) > 0).length,
-      perfect: real.filter((l) => stars(l.id) === 3).length,
-      stars: real.reduce((n, l) => n + stars(l.id), 0),
-      maxStars: real.length * 3,
-    };
-  }
-  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
-
-  function renderProgress() {
-    const all = tally(lessonList().map((entry) => entry.lesson));
-    const share = pct(all.done, all.total);
-    $("progressPct").textContent = `${share}%`;
-    $("progressRing").style.setProperty("--p", `${share}%`);
-    $("progressLine").textContent = `${all.done} of ${all.total} lessons done`;
-    $("progressSub").textContent = `${all.stars} of ${all.maxStars} stars`;
-  }
-
-  function openProgress() {
-    sound.tap();
-    const all = tally(lessonList().map((entry) => entry.lesson));
-    $("progressSheetSub").textContent = `${all.done} of ${all.total} lessons, ${all.perfect} perfect, ${all.stars} of ${all.maxStars} stars`;
-    const bar = (done, total) => `<span class="mini-bar"><i style="width:${pct(done, total)}%"></i></span>`;
-    let html = `<div class="progress-big"><b>${pct(all.done, all.total)}%</b><span>of the course completed</span>${bar(all.done, all.total)}</div>`;
-    for (const chapter of CHAPTERS) {
-      const t = tally(chapter.sections.flatMap((s) => s.lessons));
-      if (!t.total) continue;
-      html += `<button type="button" class="chapter-row" data-chapter="${chapter.id}" style="--accent:${chapter.color}">
-        <span class="chapter-row-head"><b>Chapter ${chapter.number}: ${chapter.title}</b><em>${t.done}/${t.total} · ${pct(t.done, t.total)}%</em></span>${bar(t.done, t.total)}</button>`;
-      html += '<ul class="section-rows">';
-      for (const section of chapter.sections) {
-        const s = tally(section.lessons);
-        html += `<li class="${s.done === s.total ? "full" : ""}"><span>${section.title}</span><em>${s.done}/${s.total}${s.perfect ? ` · ${s.perfect} perfect` : ""}</em></li>`;
-      }
-      html += "</ul>";
-    }
-    $("progressBody").innerHTML = html;
-    $("progressSheet").classList.remove("hidden");
-  }
-  const closeProgress = () => $("progressSheet").classList.add("hidden");
-  $("learnProgress").addEventListener("click", openProgress);
-  $("progressBackdrop").addEventListener("click", closeProgress);
-  $("progressClose").addEventListener("click", closeProgress);
-  $("progressBody").addEventListener("click", (event) => {
-    const row = event.target.closest(".chapter-row");
-    if (!row) return;
-    closeProgress();
-    open.add(row.dataset.chapter);
-    render();
-    document.querySelector(`.chapter[data-chapter="${row.dataset.chapter}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-
-  function chapterBlock(chapter, next) {
+  function chapterRow(chapter) {
     const lessons = chapter.sections.flatMap((section) => section.lessons);
     const done = lessons.filter((lesson) => stars(lesson.id) > 0).length;
-    const total = lessons.length;
-    const expanded = open.has(chapter.id);
-    const block = document.createElement("section");
-    block.className = "chapter" + (expanded ? " open" : "");
-    block.dataset.chapter = chapter.id;
-    block.style.setProperty("--accent", chapter.color);
-
-    const head = document.createElement("button");
-    head.type = "button";
-    head.className = "chapter-head";
-    head.innerHTML = `
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "chapter-row2";
+    row.style.setProperty("--accent", chapter.color);
+    row.innerHTML = `
       <span class="chapter-icon">${icon(chapter.icon)}</span>
-      <span class="chapter-text"><small>Chapter ${chapter.number}</small><b>${chapter.title}</b><em>${chapter.subtitle}</em></span>
-      <span class="chapter-count">${total ? `${done}/${total}` : "Soon"}</span>
-      <span class="chapter-chevron" aria-hidden="true"></span>
-      <span class="chapter-meter"><i style="width:${total ? Math.round((done / total) * 100) : 0}%"></i></span>`;
-    head.addEventListener("click", () => {
-      sound.tap();
-      if (open.has(chapter.id)) open.delete(chapter.id);
-      else open.add(chapter.id);
-      render();
-    });
-    block.appendChild(head);
-    if (!expanded) return block;
+      <span class="chapter-text"><small>Chapter ${chapter.number}</small><b>${chapter.title}</b></span>
+      <span class="chapter-count">${done}/${lessons.length}</span>
+      <span class="chapter-meter"><i style="width:${lessons.length ? Math.round((done / lessons.length) * 100) : 0}%"></i></span>`;
+    row.addEventListener("click", () => openChapter(chapter));
+    return row;
+  }
 
-    if (!total) {
-      const soon = document.createElement("p");
-      soon.className = "chapter-soon muted";
-      soon.textContent = "Lessons for this chapter are on their way.";
-      block.appendChild(soon);
-      return block;
+  /* ---------- a chapter: sections and lessons, in their own full-screen list ---------- */
+
+  let currentChapter = null;
+
+  function openChapter(chapter) {
+    sound.tap();
+    currentChapter = chapter;
+    renderChapter(chapter, recommended());
+    $("chapterView").classList.remove("hidden");
+    document.body.classList.add("in-chapter");
+    const body = $("chapterBody");
+    body.scrollTop = 0;
+    body.querySelector(".node.next")?.scrollIntoView({ block: "center" });
+  }
+
+  function closeChapter() {
+    $("chapterView").classList.add("hidden");
+    document.body.classList.remove("in-chapter");
+    currentChapter = null;
+  }
+  $("chapterClose").addEventListener("click", closeChapter);
+
+  function renderChapter(chapter, next) {
+    const lessons = chapter.sections.flatMap((section) => section.lessons);
+    const done = lessons.filter((lesson) => stars(lesson.id) > 0).length;
+    $("chapterTitle").textContent = `Chapter ${chapter.number}: ${chapter.title}`;
+    $("chapterSub").textContent = `${done} of ${lessons.length} lessons done · ${chapter.subtitle}`;
+    const body = $("chapterBody");
+    body.style.setProperty("--accent", chapter.color);
+    const keep = body.scrollTop;
+    body.innerHTML = "";
+
+    // The middlegame chapter ends with positions from your own games.
+    if (chapter.id === "c7") {
+      const waiting = getState().gameMistakes.length;
+      const card = document.createElement("section");
+      card.className = "game-positions";
+      card.innerHTML = `<div><b>Positions from your own games</b><small>${waiting ? `${waiting} mistake${waiting === 1 ? "" : "s"} waiting. Find the move you missed, then play on.` : "Review a game you played and your biggest mistakes appear here to replay."}</small></div>${waiting ? `<button type="button" class="primary">Practise</button>` : ""}`;
+      card.querySelector("button")?.addEventListener("click", () => hooks.onPracticeMistakes?.());
+      body.appendChild(card);
     }
 
     let nodeIndex = 0;
@@ -218,7 +172,7 @@ export function createAcademyView(hooks = {}) {
       title.className = "section-title";
       const sectionDone = section.lessons.filter((l) => stars(l.id) > 0).length;
       title.innerHTML = `<b>${section.title}<span class="section-count${sectionDone === section.lessons.length ? " full" : ""}">${sectionDone}/${section.lessons.length}</span></b><small>${section.blurb}</small>`;
-      block.appendChild(title);
+      body.appendChild(title);
       const trail = document.createElement("div");
       trail.className = "trail";
       for (const lesson of section.lessons) {
@@ -240,9 +194,9 @@ export function createAcademyView(hooks = {}) {
         node.addEventListener("click", () => openSheet(lesson, chapter, section));
         trail.appendChild(node);
       }
-      block.appendChild(trail);
+      body.appendChild(trail);
     }
-    return block;
+    body.scrollTop = keep;
   }
 
   /* ---------- the sheet before a lesson ---------- */
@@ -294,8 +248,6 @@ export function createAcademyView(hooks = {}) {
     if (!picked) return;
     sound.tap();
     academy().level = picked;
-    open.clear();
-    autoOpened = false;
     saveState();
     render();
     hooks.refresh?.();
@@ -309,49 +261,5 @@ export function createAcademyView(hooks = {}) {
     saveState();
     render();
   });
-  $("learnHero").addEventListener("click", () => {
-    sound.tap();
-    hooks.openLevel?.();
-  });
-
-  /* ---------- the "My lesson" arrow: jump back to where you are on a long path ---------- */
-
-  const jump = $("jumpNext");
-  function targetElement() {
-    const next = recommended();
-    if (!next) return null;
-    return document.querySelector(`.node.next`) || document.querySelector(`.chapter[data-chapter="${next.chapter.id}"]`);
-  }
-  function updateJump() {
-    const learnVisible = !$("view-learn").classList.contains("hidden") && !$("learnHome").classList.contains("hidden");
-    const target = learnVisible && !document.body.classList.contains("in-lesson") ? targetElement() : null;
-    if (!target) {
-      jump.classList.add("hidden");
-      return;
-    }
-    if (window.scrollY < 260) {
-      jump.classList.add("hidden"); // the Continue button is right there
-      return;
-    }
-    const box = target.getBoundingClientRect();
-    const top = 110;
-    const bottom = window.innerHeight - 110;
-    const above = box.bottom < top;
-    const below = box.top > bottom;
-    jump.classList.toggle("hidden", !(above || below));
-    jump.classList.toggle("down", below);
-  }
-  jump.addEventListener("click", () => {
-    sound.tap();
-    const next = recommended();
-    if (next && !open.has(next.chapter.id)) {
-      open.add(next.chapter.id);
-      render();
-    }
-    const target = targetElement();
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
-  });
-  window.addEventListener("scroll", updateJump, { passive: true });
-  window.addEventListener("resize", updateJump);
-  return { render, runner, updateJump };
+  return { render, runner };
 }

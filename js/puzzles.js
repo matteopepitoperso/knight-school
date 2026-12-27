@@ -3,7 +3,8 @@
 import { Chess } from "../vendor/chess.js";
 import { bindBoard, drawBoard, legalTargets, askPromotion, colorName, findKing } from "./board.js";
 import { addHistory, defaultState, getState, saveState, todayKey } from "./store.js";
-import { awardXp, xpTodayOf } from "./academy/levels.js";
+import { awardXp } from "./academy/levels.js";
+import { puzzleWhy } from "./review-explain.js";
 import { moveSound, sound, haptic } from "./sound.js";
 import { confetti } from "./fx.js";
 import { analyzeFen } from "./analysis.js";
@@ -392,13 +393,15 @@ export function createPuzzlesView(ui) {
     });
 
     const info = themeInfo(puzzle);
-    const idea = info ? `<strong>${info.title}.</strong> ${info.text}` : "";
+    // Why the solution works (the real mechanism), then the general idea of the theme.
+    const why = puzzleWhy(puzzle);
+    const idea = `${why ? `<strong>${why.san}:</strong> ${why.text} ` : ""}${info ? `<strong>${info.title}.</strong> ${info.text}` : ""}`.trim();
     if (clean) {
-      feedback(`<strong>Solved. +${xp} XP.</strong>${dailyNote} ${idea}`, "good");
+      feedback(`<strong>Solved.</strong>${dailyNote} ${idea}`, "good");
     } else if (revealed) {
-      feedback(`<strong>Here is the idea. +${xp} XP.</strong>${dailyNote} ${idea}`, "warn");
+      feedback(`<strong>Here is the idea.</strong>${dailyNote} ${idea}`, "warn");
     } else {
-      feedback(`<strong>Solved after a slip. +${xp} XP.</strong>${dailyNote} This one will come back later. ${idea}`, "warn");
+      feedback(`<strong>Solved after a slip.</strong>${dailyNote} This one will come back later. ${idea}`, "warn");
     }
 
     ui.next.className = "primary";
@@ -481,10 +484,9 @@ export function createPuzzlesView(ui) {
     const pending = s.review.length;
     ui.rating.textContent = `You ${s.rating}`;
     renderDaily();
-    const goal = getState().profile.dailyGoal || 50;
-    const xp = xpTodayOf();
-    ui.todayLine.textContent = xp >= goal ? `Daily goal reached: ${xp} XP` : `${xp} of ${goal} XP today`;
-    ui.todayBar.style.width = `${Math.min(100, (xp / goal) * 100)}%`;
+    const today = getState().puzzles.today.count || 0;
+    ui.todayLine.textContent = `${today} puzzle${today === 1 ? "" : "s"} solved today`;
+    ui.todayBar.style.width = `${Math.min(100, (today / 5) * 100)}%`;
     ui.statSolved.textContent = s.solved;
     ui.statClean.textContent = s.attempts ? `${Math.round((s.clean / s.attempts) * 100)}%` : "-";
     ui.statBest.textContent = s.bestStreak;
@@ -568,7 +570,7 @@ export function createPuzzlesView(ui) {
     card.classList.toggle("done", done);
     document.getElementById("dailyText").textContent = done
       ? `Done today (${state().dailyPuzzle.result}). A new one tomorrow.`
-      : "The same puzzle for everyone today. Bonus XP for solving it.";
+      : "The same puzzle for everyone today. A bonus for solving it.";
     document.getElementById("dailyGo").onclick = async () => {
       const puzzle = await dailyPuzzle();
       if (!puzzle) return;

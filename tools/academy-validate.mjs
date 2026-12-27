@@ -212,13 +212,13 @@ if (!chapter) {
   console.error("no default export");
   process.exit(2);
 }
-const defaultCheck = ["c2", "c3", "c4", "c6"].includes(chapter.id) ? "best" : "legal";
+const defaultCheck = ["c2", "c3", "c4", "c6", "c7"].includes(chapter.id) ? "best" : "legal";
 
 const ids = new Set();
 const stats = { sections: 0, lessons: 0, steps: 0, types: {} };
 const jobs = [];
 
-if (!/^c[1-6]$/.test(chapter.id || "")) err("chapter", `id "${chapter.id}" must be c1..c6`);
+if (!/^c[1-7]$/.test(chapter.id || "")) err("chapter", `id "${chapter.id}" must be c1..c7`);
 checkText("chapter", "title", chapter.title, 40);
 checkText("chapter", "subtitle", chapter.subtitle, 70);
 if (!/^#[0-9a-fA-F]{6}$/.test(chapter.color || "")) err("chapter", "color must be #rrggbb");

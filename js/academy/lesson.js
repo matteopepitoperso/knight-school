@@ -577,7 +577,6 @@ export function createLessonRunner(hooks) {
     $("lessonFill").style.width = "100%";
     $("doneTitle").textContent = stars === 3 ? "Perfect lesson!" : "Lesson complete";
     $("doneLesson").textContent = `${chapter.title} - ${lesson.title}`;
-    $("doneXp").textContent = `+${xp}`;
     $("doneMistakes").textContent = String(mistakes);
     $("doneSteps").textContent = String(steps.length);
     $("doneStars").innerHTML = [1, 2, 3].map((n) => `<i class="star${n <= stars ? " on" : ""}" style="--d:${n * 0.18}s"></i>`).join("");

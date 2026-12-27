@@ -73,8 +73,8 @@ export function xpTodayOf(state = getState()) {
 }
 
 /**
- * Give XP for a lesson, a puzzle or a game. It counts towards the level and towards today's goal.
- * The caller saves the state. Shows a toast when the daily goal is reached (and, unless told not to, a level up).
+ * Give XP for a lesson, a puzzle or a game. It counts towards the level.
+ * The caller saves the state. Shows a toast on a level up, unless told not to.
  */
 export function awardXp(amount, { toastLevelUp = true } = {}) {
   const state = getState();
@@ -83,10 +83,7 @@ export function awardXp(amount, { toastLevelUp = true } = {}) {
   const todayBefore = xpTodayOf(state);
   academy.xp = before + amount;
   state.xpToday = { date: todayKey(), xp: todayBefore + amount };
-  const goal = state.profile.dailyGoal || 50;
-  const goalReached = todayBefore < goal && todayBefore + amount >= goal;
   const levelUp = levelUpMessage(before, academy.xp);
   if (levelUp && toastLevelUp) toast(levelUp, { duration: 4200 });
-  else if (goalReached) toast("Daily goal reached. Well done!", { duration: 3200 });
-  return { amount, levelUp, goalReached };
+  return { amount, levelUp };
 }

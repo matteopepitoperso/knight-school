@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0e1522">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Chess tactics, full games against bots, and a league. No XP limit, no paywall.">
+<meta name="description" content="Chess tactics, full games against bots, and a league. No paywall, no ads.">
 <title>Knight School - learn chess, no limits</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
 <link rel="stylesheet" href="styles.css">
@@ -35,7 +35,7 @@
 <header class="topbar">
   <button class="rank go-profile" type="button" title="Your level and what it unlocks" aria-label="Open your level">
     <span id="hdrBadge" class="level-badge mini" aria-hidden="true"></span>
-    <span class="rank-text"><b id="hdrLevel">Pawn</b><small id="hdrXp">150 XP to Knight</small></span>
+    <span class="rank-text"><b id="hdrLevel">Pawn</b><small id="hdrXp">Next: Knight</small></span>
   </button>
 
   <div class="top-stats" aria-label="Your numbers">
@@ -43,16 +43,15 @@
       <svg class="flame-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flame"/></svg>
       <b id="streakValue">0</b>
     </button>
-    <button class="ring go-profile" id="dailyRing" type="button" title="XP today" aria-label="XP earned today">
-      <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-bg" cx="18" cy="18" r="15"/><circle id="ringFill" class="ring-fill" cx="18" cy="18" r="15" pathLength="100"/></svg>
-      <b id="ringCount">0</b>
+    <button class="ring go-profile" id="dailyRing" type="button" title="Your rating" aria-label="Your rating">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-fill" cx="18" cy="18" r="15" pathLength="100"/></svg>
+      <b id="ringCount">1000</b><small>Elo</small>
     </button>
   </div>
 
   <!-- Kept for the scripts that update them. -->
   <div class="meters hidden">
     <b id="playRatingValue">1000</b>
-    <b id="todayValue">0 / 5</b>
     <button id="accountBtn" type="button">Sign in</button>
   </div>
 </header>
@@ -84,25 +83,14 @@
     <button id="onboardGo" class="primary big" type="button" disabled>Continue</button>
   </section>
   <section id="learnHome" class="hidden">
-    <button id="learnHero" class="learn-hero" type="button" aria-label="Your level and what it unlocks">
-      <span id="learnBadge" class="level-badge" aria-hidden="true"></span>
-      <div class="learn-hero-text">
-        <h2 id="learnLevel">Pawn</h2>
-        <p id="learnXp" class="muted">0 XP</p>
-        <div class="meter"><i id="learnMeter"></i></div>
-      </div>
-      <span class="chevron-right" aria-hidden="true"></span>
-    </button>
-    <button id="learnProgress" class="progress-card" type="button" aria-label="Your course progress">
-      <span class="progress-ring" id="progressRing" aria-hidden="true"><b id="progressPct">0%</b></span>
-      <span class="progress-text"><b id="progressLine">0 of 0 lessons</b><small id="progressSub">See every chapter and section</small></span>
-      <span class="chevron-right" aria-hidden="true"></span>
-    </button>
     <div class="learn-actions">
       <button id="learnContinue" class="primary big" type="button">Continue learning</button>
-      <button id="learnPractice" class="learn-practice hidden" type="button">Practise your weak spots</button>
+      <div class="learn-quiet">
+        <button id="learnPractice" class="learn-practice hidden" type="button">Practise your weak spots</button>
+        <button id="learnMistakes" class="learn-practice hidden" type="button">Practise your game mistakes</button>
+      </div>
     </div>
-    <div id="learnPath" class="path"></div>
+    <div id="learnPath" class="chapter-list"></div>
     <button id="learnLevelBtn" class="link center-link learn-level-link" type="button">Change my starting level</button>
   </section>
 </main>
@@ -128,6 +116,7 @@
     <div class="dock">
       <button id="flipBtn" class="dock-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flip"/></svg><span>Flip</span></button>
       <button id="revealBtn" class="dock-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/></svg><span>Solution</span></button>
+      <button id="trainBtn" class="dock-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Train</span></button>
       <button id="nextBtn" class="primary dock-main" type="button">Next puzzle</button>
     </div>
   </section>
@@ -141,43 +130,13 @@
       </div>
     </section>
 
-    <section id="dailyCard" class="card daily">
-      <div class="daily-head"><span class="daily-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span><div><h3>Daily puzzle</h3><p id="dailyText" class="muted">The same puzzle for everyone today. Bonus XP.</p></div></div>
-      <button id="dailyGo" class="primary wide" type="button">Play today's puzzle</button>
-    </section>
-
-    <section id="homeworkCard" class="card homework hidden">
-      <div class="homework-head"><span class="homework-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2.4 9 2.4 12 0v-5"/></svg></span><div><h3>Homework</h3><p id="homeworkText" class="muted"></p></div></div>
-      <button id="homeworkGo" class="primary wide" type="button">Practise what you learned</button>
-    </section>
-
-    <section class="card flush">
-      <h3 class="label">Train a theme</h3>
-      <div id="themes" role="group" aria-label="Puzzle theme filter"></div>
-    </section>
-
-    <section class="card">
-      <div class="today-head">
-        <h3 class="label">Today</h3>
-        <span id="todayLine" class="today-line">0 of 5 puzzles today</span>
-      </div>
-      <div class="bar"><div id="todayBar" class="bar-fill"></div></div>
-      <dl class="stats four">
-        <div><dt>Solved</dt><dd id="statSolved">0</dd></div>
-        <div><dt>First try</dt><dd id="statClean">-</dd></div>
-        <div><dt>Best run</dt><dd id="statBest">0</dd></div>
-        <div><dt>Review</dt><dd id="statReview">0</dd></div>
-      </dl>
-      <button id="reviewBtn" class="ghost wide" type="button" disabled>Practice mistakes</button>
-      <button id="resetBtn" class="link center-link" type="button">Reset puzzle progress</button>
-    </section>
-
   </aside>
 </main>
 
 <main id="view-play" class="view hidden">
   <section class="stage" aria-label="Game board">
     <div class="player-strip">
+      <button id="playLeave" class="round leave-btn" type="button" aria-label="Leave the game (it is saved)">&times;</button>
       <span id="botAvatar" class="avatar small" aria-hidden="true"></span>
       <div class="who"><b id="botName">Choose a bot</b><small id="botSub">Pick an opponent</small></div>
       <span id="botMaterial" class="material"></span>
@@ -204,7 +163,7 @@
       <button id="playFlip" class="dock-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flip"/></svg><span>Flip</span></button>
       <button id="playHint" class="dock-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hint"/></svg><span>Hint</span></button>
       <button id="playUndo" class="dock-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-undo"/></svg><span>Take back</span></button>
-      <button id="playResign" class="dock-btn danger" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flag"/></svg><span>Resign</span></button>
+      <button id="gameMenuBtn" class="dock-btn" type="button" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>More</span></button>
     </div>
   </section>
 
@@ -221,9 +180,10 @@
         <span id="onlineBadge" class="oc-badge hidden" aria-label="Games waiting for your move">0</span>
       </button>
       <div class="setup-head">
-        <h2>Choose your opponent</h2>
-        <p class="muted">Tap one to set up your game.</p>
+        <h2>Play a game</h2>
+        <p class="muted">Coach Ada plays at your level. Or pick someone else.</p>
       </div>
+      <div id="lastGame" class="last-game hidden"></div>
       <div id="ongoingBox" class="ongoing hidden">
         <h3 class="label">Ongoing games</h3>
         <div id="ongoingList" class="ongoing-list"></div>
@@ -232,12 +192,6 @@
     </section>
 
     <section id="playPanel" class="card hidden">
-      <div id="playResult" class="result hidden"></div>
-      <button id="playReviewBtn" class="primary wide hidden" type="button">Review this game</button>
-      <div class="row result-actions">
-        <button id="playAgain" class="primary" type="button">Rematch</button>
-        <button id="playNew" class="ghost" type="button">New opponent</button>
-      </div>
       <div class="moves-panel">
         <div class="moves-head">
           <b>Moves</b>
@@ -255,52 +209,8 @@
       <button id="playSetupBack" class="link center-link" type="button">Change opponent</button>
     </section>
 
-    <section class="card">
-      <h3 class="label">Your record</h3>
-      <dl class="stats four">
-        <div><dt>Rating</dt><dd id="playStatRating">1000</dd></div>
-        <div><dt>Games</dt><dd id="playStatGames">0</dd></div>
-        <div><dt>Won</dt><dd id="playStatWins">0</dd></div>
-        <div><dt>Drawn</dt><dd id="playStatDraws">0</dd></div>
-      </dl>
-      <p class="muted center">Lost <span id="playStatLosses">0</span>. Win to climb, lose and it drops a little.</p>
-    </section>
   </aside>
 
-  <section id="reviewWrap" class="stage hidden" aria-label="Game review">
-    <div class="board-wrap">
-      <div class="board-row">
-        <div id="reviewEvalBar" class="eval-bar" role="img" aria-label="Who was ahead"><div id="reviewEvalFill" class="eval-fill"></div><span id="reviewEvalNum" class="eval-num">0.0</span></div>
-        <div id="reviewBoard" class="board" role="grid" aria-label="Reviewed position"></div>
-      </div>
-    </div>
-    <p id="reviewCaption" class="review-caption"></p>
-    <div class="review-nav">
-      <button id="reviewFirst" class="round" type="button" aria-label="Start of the game">&laquo;</button>
-      <button id="reviewPrev" class="round" type="button" aria-label="Previous move">&lsaquo;</button>
-      <span id="reviewCursor" class="review-cursor">Start</span>
-      <button id="reviewNext" class="round" type="button" aria-label="Next move">&rsaquo;</button>
-      <button id="reviewLast" class="round" type="button" aria-label="End of the game">&raquo;</button>
-    </div>
-  </section>
-  <section id="reviewPanel" class="card hidden">
-    <div id="reviewProgress" class="review-progress">
-      <h2>Reviewing your game</h2>
-      <p id="reviewProgressText" class="muted">Getting ready…</p>
-      <div class="bar"><div id="reviewProgressBar" class="bar-fill"></div></div>
-      <button id="reviewCancel" class="ghost wide" type="button">Cancel</button>
-    </div>
-    <div id="reviewBody" class="hidden">
-      <div id="reviewSummary"></div>
-      <h3 class="label">Who was ahead</h3>
-      <div id="reviewGraph" class="chart"></div>
-      <h3 class="label">Turning points</h3>
-      <div id="reviewMoments"></div>
-      <h3 class="label">All your moves</h3>
-      <div id="reviewList" class="move-list review-list"></div>
-    </div>
-    <button id="reviewBack" class="ghost wide" type="button">Back to the game</button>
-  </section>
 </main>
 
 <main id="view-league" class="view single hidden">
@@ -333,7 +243,7 @@
   </section>
 </main>
 
-<main id="view-profile" class="view single hidden">
+<main id="view-profile" class="view single hidden" data-seg="stats">
   <section class="hero">
     <button id="profileAvatar" class="avatar big editable" type="button" aria-label="Change your picture"></button>
     <div class="hero-text">
@@ -342,7 +252,13 @@
     </div>
   </section>
 
-  <section class="card" id="signInCard">
+  <div id="profileSeg" class="seg profile-seg" role="tablist" aria-label="Profile sections">
+    <button type="button" role="tab" data-seg-btn="stats" aria-selected="true">Stats</button>
+    <button type="button" role="tab" data-seg-btn="history" aria-selected="false">History</button>
+    <button type="button" role="tab" data-seg-btn="settings" aria-selected="false">Settings</button>
+  </div>
+
+  <section data-seg="settings" class="card" id="signInCard">
     <div id="signInBox" class="signin-box">
       <p>Sign in to keep your profile, ratings and history on every device.</p>
       <button id="appleSignIn" class="apple-btn hidden" type="button"> Sign in with Apple</button>
@@ -354,18 +270,18 @@
     </div>
   </section>
 
-  <section class="card level-profile" id="levelCard">
+  <section data-seg="stats" class="card level-profile" id="levelCard">
     <div class="lvl-head">
       <span id="profLevelBadge" class="level-badge"></span>
-      <div class="lvl-text"><small>Academy level</small><h3 id="profLevelName">Pawn</h3><p id="profLevelXp" class="muted">0 XP</p></div>
+      <div class="lvl-text"><small>Academy level</small><h3 id="profLevelName">Pawn</h3></div>
     </div>
     <div class="meter"><i id="profLevelMeter"></i></div>
     <p id="profLevelNext" class="lvl-next"></p>
-    <ol id="levelLadder" class="ladder"></ol>
+    <details class="ladder-details"><summary>All levels</summary><ol id="levelLadder" class="ladder"></ol></details>
     <button id="profOpenAcademy" class="ghost wide" type="button">Open the Academy</button>
   </section>
 
-  <section class="card streak-card" id="streakCard">
+  <section data-seg="stats" class="card streak-card" id="streakCard">
     <div class="streak-top">
       <svg class="streak-flame" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flame"/></svg>
       <div>
@@ -380,7 +296,7 @@
     </div>
   </section>
 
-  <section class="card">
+  <section data-seg="stats" class="card">
     <div class="card-title">
       <h3 class="label">Rating over time</h3>
       <div id="chartLegend" class="legend">
@@ -391,7 +307,7 @@
     <div id="ratingChart" class="chart"></div>
   </section>
 
-  <section class="card">
+  <section data-seg="stats" class="card">
     <h3 class="label">Your numbers</h3>
     <dl class="stats four">
       <div><dt>Puzzle</dt><dd id="profPuzzle">1200</dd></div>
@@ -401,7 +317,12 @@
     </dl>
   </section>
 
-  <section class="card">
+  <section data-seg="stats" class="card" id="gameStatsCard">
+    <h3 class="label">Your games</h3>
+    <div id="gameStats" class="gstats"></div>
+  </section>
+
+  <section data-seg="settings" class="card">
     <h3 class="label">Board</h3>
     <div id="boardThemes" class="themes" role="group" aria-label="Board style"></div>
     <h3 class="label spaced">Sound</h3>
@@ -413,19 +334,11 @@
       <span><b>Music</b><small class="muted">Soft background music while you play.</small></span>
       <input id="musicToggle" class="switch" type="checkbox" role="switch">
     </label>
-    <h3 class="label spaced">Feel and goals</h3>
+    <h3 class="label spaced">Feel</h3>
     <label class="switch-row">
       <span><b>Haptics</b><small class="muted">A tap in your hand for moves, captures and check.</small></span>
       <input id="hapticsToggle" class="switch" type="checkbox" role="switch">
     </label>
-    <div class="goal-row">
-      <span><b>Daily goal</b><small class="muted">XP to earn each day from lessons, puzzles and games.</small></span>
-      <div id="goalSeg" class="seg" role="radiogroup" aria-label="Daily goal in XP">
-        <button type="button" role="radio" data-goal="20">20</button>
-        <button type="button" role="radio" data-goal="50">50</button>
-        <button type="button" role="radio" data-goal="100">100</button>
-      </div>
-    </div>
     <h3 class="label spaced">Reminders</h3>
     <label class="switch-row">
       <span><b>Daily reminder</b><small class="muted">A nudge in the evening if you have not played yet.</small></span>
@@ -439,14 +352,14 @@
     </p>
   </section>
 
-  <section class="card">
+  <section data-seg="history" class="card">
     <h3 class="label">History</h3>
     <ul id="historyList" class="history"></ul>
     <button id="historyMore" class="link center-link hidden" type="button">Show more</button>
     <button id="clearHistory" class="link center-link" type="button">Clear history</button>
   </section>
 
-  <section id="accountActions" class="card hidden">
+  <section data-seg="settings" id="accountActions" class="card hidden">
     <h3 class="label">Account</h3>
     <form id="signOutForm" method="post" action="/auth/freebuff/signout">
       <button class="ghost wide" type="submit">Sign out</button>
@@ -467,6 +380,111 @@
     </div>
     <div id="themeGroups"></div>
   </div>
+</div>
+
+<!-- In a game: Resign lives here, away from Hint. -->
+<div id="gameMenu" class="sheet hidden" role="dialog" aria-label="Game menu">
+  <div class="sheet-backdrop" id="gameMenuBackdrop"></div>
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head"><div class="who"><b>This game</b></div><button id="gameMenuClose" class="round" type="button" aria-label="Close">&times;</button></div>
+    <button id="playResign" class="ghost wide danger" type="button">Resign this game</button>
+    <p class="muted center">Leaving with the &times; keeps the game. Resigning ends it as a loss.</p>
+  </div>
+</div>
+
+<!-- Game over: one clear choice, no scrolling. Review the game, or go back to play. -->
+<div id="gameOver" class="game-over hidden" role="dialog" aria-label="Game over">
+  <button id="goGrab" class="go-grab" type="button" aria-expanded="true" aria-label="Hide or show the result"><span></span></button>
+  <div id="playResult" class="result hidden"></div>
+  <button id="playReviewBtn" class="primary big hidden" type="button">Review this game</button>
+  <div class="go-row">
+    <button id="playAgain" class="ghost hidden" type="button">Rematch</button>
+    <button id="playNew" class="ghost" type="button">Back to play</button>
+  </div>
+</div>
+
+<!-- Game review: full screen, nothing scrolls. Top: close, accuracy and the slips. Then the board, one explanation, one row of buttons. -->
+<div id="reviewView" class="review-screen hidden" role="dialog" aria-label="Game review">
+  <header class="review-top">
+    <button id="reviewClose" class="round" type="button" aria-label="Close the review">&times;</button>
+    <div class="review-title"><b id="reviewTitleText">Game review</b><small id="reviewSub">Getting ready</small></div>
+    <span id="reviewAcc" class="review-acc" aria-label="Accuracy" title="Accuracy"></span>
+  </header>
+  <div class="review-slot">
+    <div id="reviewProgress" class="review-progress">
+      <div class="bar"><div id="reviewProgressBar" class="bar-fill"></div></div>
+      <small id="reviewProgressText">Getting ready</small>
+    </div>
+    <div id="reviewChips" class="review-chips hidden" role="group" aria-label="Jump to your slips"></div>
+  </div>
+  <div id="reviewGraph" class="review-graph" aria-label="Who was ahead"></div>
+  <div id="reviewStage" class="review-stage">
+    <div id="reviewBoardWrap" class="board-wrap">
+      <div class="board-row">
+        <div id="reviewEvalBar" class="eval-bar" role="img" aria-label="Who was ahead"><div id="reviewEvalFill" class="eval-fill"></div><span id="reviewEvalNum" class="eval-num">0.0</span></div>
+        <div id="reviewBoard" class="board" role="grid" aria-label="Reviewed position"></div>
+      </div>
+      <div id="reviewPromo" class="promo hidden" role="dialog" aria-label="Choose a piece to promote to"></div>
+    </div>
+  </div>
+  <section id="reviewCard" class="review-card"></section>
+  <nav class="review-nav" aria-label="Move through the game">
+    <button id="reviewPrevSlip" class="round" type="button" aria-label="Previous slip">&laquo;</button>
+    <button id="reviewPrev" class="round" type="button" aria-label="Previous move">&lsaquo;</button>
+    <span id="reviewCursor" class="review-cursor">Start</span>
+    <button id="reviewNext" class="round" type="button" aria-label="Next move">&rsaquo;</button>
+    <button id="reviewNextSlip" class="round" type="button" aria-label="Next slip">&raquo;</button>
+  </nav>
+</div>
+
+<!-- Train: everything that is not solving the puzzle in front of you. -->
+<div id="trainSheet" class="sheet hidden" role="dialog" aria-label="Train">
+  <div class="sheet-backdrop" id="trainBackdrop"></div>
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head"><div class="who"><b>Train</b></div><button id="trainClose" class="round" type="button" aria-label="Close">&times;</button></div>
+    <section id="dailyCard" class="card daily">
+      <div class="daily-head"><span class="daily-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span><div><h3>Daily puzzle</h3><p id="dailyText" class="muted">The same puzzle for everyone today.</p></div></div>
+      <button id="dailyGo" class="primary wide" type="button">Play today's puzzle</button>
+    </section>
+
+    <section id="homeworkCard" class="card homework hidden">
+      <div class="homework-head"><span class="homework-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2.4 9 2.4 12 0v-5"/></svg></span><div><h3>Homework</h3><p id="homeworkText" class="muted"></p></div></div>
+      <button id="homeworkGo" class="primary wide" type="button">Practise what you learned</button>
+    </section>
+
+    <section class="card flush">
+      <h3 class="label">Train a theme</h3>
+      <div id="themes" role="group" aria-label="Puzzle theme filter"></div>
+    </section>
+
+    <section class="card">
+      <div class="today-head">
+        <h3 class="label">Today</h3>
+        <span id="todayLine" class="today-line">0 of 5 puzzles today</span>
+      </div>
+      <div class="bar"><div id="todayBar" class="bar-fill"></div></div>
+      <dl class="stats four">
+        <div><dt>Solved</dt><dd id="statSolved">0</dd></div>
+        <div><dt>First try</dt><dd id="statClean">-</dd></div>
+        <div><dt>Best run</dt><dd id="statBest">0</dd></div>
+        <div><dt>Review</dt><dd id="statReview">0</dd></div>
+      </dl>
+      <button id="reviewBtn" class="ghost wide" type="button" disabled>Practise mistakes</button>
+      <button id="resetBtn" class="link center-link" type="button">Reset puzzle progress</button>
+    </section>
+
+  </div>
+</div>
+
+<!-- A chapter: its sections and lessons in a full-screen list. -->
+<div id="chapterView" class="chapter-view hidden" role="dialog" aria-label="Chapter">
+  <header class="review-top">
+    <button id="chapterClose" class="round" type="button" aria-label="Back to the course">&lsaquo;</button>
+    <div class="review-title"><b id="chapterTitle"></b><small id="chapterSub"></small></div>
+  </header>
+  <div id="chapterBody" class="chapter-body"></div>
 </div>
 
 <!-- A lesson: full screen, one step at a time. -->
@@ -499,7 +517,6 @@
     <h2 id="doneTitle">Lesson complete</h2>
     <p id="doneLesson" class="muted"></p>
     <div class="done-stats">
-      <div><b id="doneXp">+0</b><small>XP</small></div>
       <div><b id="doneMistakes">0</b><small>mistakes</small></div>
       <div><b id="doneSteps">0</b><small>steps</small></div>
     </div>
@@ -510,20 +527,6 @@
   </section>
 </div>
 
-<!-- Everything you have learned, by chapter and section. -->
-<div id="progressSheet" class="sheet hidden" role="dialog" aria-label="Course progress">
-  <div class="sheet-backdrop" id="progressBackdrop"></div>
-  <div class="sheet-panel">
-    <div class="sheet-grab" aria-hidden="true"></div>
-    <div class="sheet-head">
-      <div class="who"><b>Your course progress</b><small class="muted" id="progressSheetSub"></small></div>
-      <button id="progressClose" class="round" type="button" aria-label="Close">&times;</button>
-    </div>
-    <div id="progressBody"></div>
-  </div>
-</div>
-
-<!-- Start a lesson from the path. -->
 <div id="startSheet" class="sheet hidden" role="dialog" aria-label="Lesson">
   <div class="sheet-backdrop" id="startBackdrop"></div>
   <div class="sheet-panel">
@@ -611,7 +614,6 @@
   </div>
 </div>
 
-<button id="jumpNext" class="jump hidden" type="button" aria-label="Go to my lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span>My lesson</span></button>
 
 <nav class="tabbar" aria-label="Sections">
   <button class="tab" type="button" data-view="learn" aria-current="page">

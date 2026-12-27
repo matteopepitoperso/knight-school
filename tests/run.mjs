@@ -1,6 +1,6 @@
 // Runs the regression suite one file at a time (one browser at a time keeps the machine responsive).
 // Usage: node tests/run.mjs [--full] [name ...]   (names: puzzles, lessons, review, ... ; none = everything)
-// Fast run: node tests, layout and browser flows. --full adds the Academy validators for all six chapters,
+// Fast run: node tests, layout and browser flows. --full adds the Academy validators for all seven chapters,
 // the lesson robot over every chapter, and the bundled build smoke test.
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -15,8 +15,11 @@ const jobs = [
   { name: "merge", cmd: ["tools/test-merge.mjs"] },
   { name: "puzzles", cmd: ["tests/puzzles.mjs"] },
   { name: "lessons", cmd: full ? ["tests/lessons.mjs", "--all"] : ["tests/lessons.mjs"] },
+  { name: "explain", cmd: ["tools/test-explain.mjs"] },
   { name: "review", cmd: ["tests/review.mjs"] },
+  { name: "game-mistakes", cmd: ["tests/game-mistakes.mjs"] },
   { name: "layout", cmd: ["tests/layout.mjs"] },
+  { name: "screens", cmd: ["tests/screens.mjs"] },
   { name: "xp-and-daily", cmd: ["tests/xp-and-daily.mjs"] },
   { name: "weak-spots", cmd: ["tests/weak-spots.mjs"] },
   { name: "low-power", cmd: ["tests/low-power.mjs"] },
@@ -24,7 +27,7 @@ const jobs = [
   { name: "online", cmd: ["tests/online.mjs"] },
   ...(full ? [{ name: "server", cmd: ["--test", "server/test/api.test.js"] }] : []),
   ...(full ? [{ name: "bundle", cmd: ["tests/bundle.mjs"] }] : []),
-  ...(full ? [1, 2, 3, 4, 5, 6].map((n) => ({ name: `validate c${n}`, cmd: ["tools/academy-validate.mjs", `js/academy/content/c${n}.js`, "--quiet"] })) : []),
+  ...(full ? [1, 2, 3, 4, 5, 6, 7].map((n) => ({ name: `validate c${n}`, cmd: ["tools/academy-validate.mjs", `js/academy/content/c${n}.js`, "--quiet"] })) : []),
 ].filter((job) => !only.length || only.some((o) => job.name === o || job.name.startsWith(o)));
 
 if (!jobs.length) {

@@ -72,12 +72,13 @@ export function searchStockfish(fen, options = {}) {
         if (line.startsWith("info ") && line.includes(" score ")) {
           const cp = /score cp (-?\d+)/.exec(line);
           const mate = /score mate (-?\d+)/.exec(line);
-          const pv = / pv (\S+)/.exec(line);
+          const pv = / pv (.+)$/.exec(line);
           if (cp || mate) {
             last = {
               score: cp ? Number(cp[1]) * (whiteToMove ? 1 : -1) : null,
               mate: mate ? Number(mate[1]) * (whiteToMove ? 1 : -1) : null,
-              uci: pv ? pv[1] : null,
+              uci: pv ? pv[1].split(" ")[0] : null,
+              pv: pv ? pv[1].trim().split(/\s+/) : [],
             };
           }
         } else if (line.startsWith("bestmove")) {
@@ -85,7 +86,7 @@ export function searchStockfish(fen, options = {}) {
           listener = null;
           const best = line.split(" ")[1];
           if (!last) {
-            resolve({ score: 0, mate: null, uci: best && best !== "(none)" ? best : null });
+            resolve({ score: 0, mate: null, uci: best && best !== "(none)" ? best : null, pv: [] });
             return;
           }
           if (last.mate) last.score = last.mate > 0 ? 100000 - Math.abs(last.mate) : -100000 + Math.abs(last.mate);

@@ -10,7 +10,7 @@ import { ROOT, main, suite } from "./lib.mjs";
 const args = process.argv.slice(2);
 const ALL = args.includes("--all");
 const ids = args.filter((a) => /^c\d$/.test(a));
-const chapterIds = ids.length ? ids : ALL ? ["c1", "c2", "c3", "c4", "c5", "c6"] : ["c1", "c3"];
+const chapterIds = ids.length ? ids : ALL ? ["c1", "c2", "c3", "c4", "c5", "c6", "c7"] : ["c1", "c3"];
 
 main(suite("lessons " + chapterIds.join(","), async (t) => {
   const chapters = [];
@@ -96,9 +96,9 @@ main(suite("lessons " + chapterIds.join(","), async (t) => {
           localStorage.setItem(key, JSON.stringify(s));
         });
         const idx = Number(chapter.id.slice(1)) - 1;
-        const open = await page.$$eval(".chapter", (n) => n.map((c) => c.classList.contains("open")));
-        if (!open[idx]) await page.$$eval(".chapter-head", (n, i) => n[i].click(), idx);
-        await page.click(`.node:has(.node-name:text-is("${lesson.title.replace(/"/g, '\\"')}"))`);
+        await page.$$eval(".chapter-row2", (n, i) => n[i].click(), idx);
+        await page.waitForSelector("#chapterView:not(.hidden) .node", { timeout: 5000 });
+        await page.click(`#chapterBody .node:has(.node-name:text-is("${lesson.title.replace(/"/g, '\\"')}"))`);
         await t.tap(page, "#startGo");
         await page.waitForSelector("#lessonBoard .sq, #lessonSay", { state: "attached", timeout: 10000 });
         await playLesson(lesson);
@@ -106,6 +106,7 @@ main(suite("lessons " + chapterIds.join(","), async (t) => {
         const stars = await page.$$eval("#doneStars .star.on", (n) => n.length);
         assert.ok(stars >= 1, "lesson finished with at least one star");
         await t.tap(page, "#doneBack");
+        await t.tap(page, "#chapterClose");
       } catch (error) {
         failures.push(`${chapter.id} ${lesson.id} "${lesson.title}": ${String(error.message).split("\n")[0]}`);
         await page.evaluate(() => { document.getElementById("lessonView").classList.add("hidden"); document.body.classList.remove("in-lesson"); });

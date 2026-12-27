@@ -11,6 +11,7 @@ import { toast } from "./fx.js";
 import { faceImg, myFaceImg } from "./faces.js";
 import { moveSound, sound, haptic } from "./sound.js";
 import { confetti } from "./fx.js";
+import { hintFor } from "./review-explain.js";
 import { analyzeFen, describeEval, evalNumber, whiteShare } from "./analysis.js";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -124,11 +125,45 @@ export function createPlayView(ui) {
     if (!game || !meta || !ui.onReview) return;
     ui.onReview({ moves: game.history(), color: meta.playerColor, opponent: meta.botName, result: meta.result });
   });
-  ui.newBtn.addEventListener("click", showSetup);
+  // Back to Play, or to the League for a league game. The game-over sheet always goes away first.
+  function leaveGame() {
+    const exit = meta && meta.mode === "league" ? meta.onExit : null;
+    showSetup();
+    if (exit) exit();
+  }
+  ui.newBtn.addEventListener("click", leaveGame);
+  // The result sheet can be tucked down to a handle, to look at the final position and the moves.
+  const grab = document.getElementById("goGrab");
+  grab.addEventListener("click", () => {
+    const tucked = ui.sheet.classList.toggle("tucked");
+    grab.setAttribute("aria-expanded", String(!tucked));
+  });
+  ui.lastGame.addEventListener("click", (event) => {
+    const act = event.target.closest("[data-act]")?.dataset.act;
+    if (act === "practise" && ui.onPractice) return ui.onPractice();
+    const item = lastReviewable();
+    if (act === "review" && item && ui.onReview) ui.onReview({ moves: item.moves.split(" "), color: item.color, opponent: item.opponent || "Opponent", result: item.result });
+  });
   ui.hint.addEventListener("click", giveHint);
   ui.undo.addEventListener("click", takeBack);
+  const showMenu = (on) => ui.menu.classList.toggle("hidden", !on);
+  ui.menuBtn.addEventListener("click", () => showMenu(true));
+  document.getElementById("gameMenuClose").addEventListener("click", () => showMenu(false));
+  document.getElementById("gameMenuBackdrop").addEventListener("click", () => showMenu(false));
   ui.resign.addEventListener("click", () => {
-    if (meta && !meta.result) finish("loss", "You resigned");
+    showMenu(false);
+    if (!meta || meta.result) return;
+    if (!window.confirm("Resign this game? It counts as a loss.")) return;
+    finish("loss", "You resigned");
+  });
+  // Leave: the game is saved after every move, so it waits for you in Play (a game with no move yet is dropped).
+  ui.leave.addEventListener("click", () => {
+    if (!meta) return;
+    if (!meta.result && game.history().length) {
+      saveOngoing();
+      toast("Game saved. It waits under Ongoing games in Play.");
+    }
+    leaveGame(); // also stops the clock, so a timed game cannot run out while you are away
   });
   // Rematch: same opponent and rules, colours swapped.
   ui.again.addEventListener("click", () => {
@@ -136,13 +171,11 @@ export function createPlayView(ui) {
     const swapped = meta && meta.playerColor ? (meta.playerColor === "w" ? "b" : "w") : lastSetup.color;
     startGame({ ...lastSetup, color: swapped });
   });
-  ui.setupBack.addEventListener("click", () => {
-    if (meta && meta.mode === "league" && meta.result && meta.onExit) meta.onExit();
-    else showSetup();
-  });
+  ui.setupBack.addEventListener("click", leaveGame);
 
   buildBotCards();
   renderOngoing();
+  renderLastGame();
 
   // Opponents as character cards: the adaptive coach on top, then Beginner, Club and Stockfish groups.
   function buildBotCards() {
@@ -156,6 +189,17 @@ export function createPlayView(ui) {
       note: ADAPTIVE.note,
       adaptive: true,
     }));
+    // One clear way to play (Coach Ada, at your level); the other opponents are one tap away.
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "ghost wide more-bots";
+    more.textContent = "Choose another opponent";
+    more.addEventListener("click", () => {
+      const open = ui.botList.classList.toggle("collapsed");
+      more.textContent = open ? "Choose another opponent" : "Hide the other opponents";
+    });
+    ui.botList.classList.add("collapsed");
+    ui.botList.appendChild(more);
     const groups = [
       ["Beginner", LEVELS.filter((level) => level.rating < 1000)],
       ["Club", LEVELS.filter((level) => level.rating >= 1000)],
@@ -301,13 +345,35 @@ export function createPlayView(ui) {
     startGame({ ...opponent, color: choice.color, time: choice.time, help: choice.help, evalBar: choice.evalBar });
   });
 
+  // The newest finished game that can be reviewed, so it is one tap away after you start something new.
+  function lastReviewable() {
+    return getState().history.find((item) => item.kind !== "puzzle" && item.color && item.moves && item.plies >= 4) || null;
+  }
+
+  const esc = (text) => String(text ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  function renderLastGame() {
+    const item = lastReviewable();
+    const waiting = getState().gameMistakes.length;
+    ui.lastGame.classList.toggle("hidden", !item);
+    if (!item) return;
+    const verb = item.result === "win" ? "Won" : item.result === "draw" ? "Drew" : "Lost";
+    ui.lastGame.innerHTML = `
+      <button type="button" class="lg-main" data-act="review"><span><small>Last game</small><b>${verb} against ${esc(item.opponent || "a bot")}</b></span><span class="lg-go">Review</span></button>
+      ${waiting ? `<button type="button" class="lg-practise" data-act="practise"><b>Practise ${waiting} mistake${waiting === 1 ? "" : "s"} from your games</b><span aria-hidden="true">&rsaquo;</span></button>` : ""}`;
+  }
+
   function showSetup() {
+    document.body.classList.remove("in-game");
+    ui.sheet.classList.add("hidden");
     meta = null;
     game = null;
     selected = null;
     stopClock();
     ui.setup.classList.remove("hidden");
     ui.panel.classList.add("hidden");
+    window.scrollTo(0, 0);
+    renderLastGame();
     ui.turn.textContent = "Pick an opponent";
     drawBoard(ui.board, { game: new Chess(), locked: true, lastMove: null });
     renderOngoing();
@@ -321,8 +387,10 @@ export function createPlayView(ui) {
     if (!game || !meta) return;
     const mine = ++evalToken;
     const session = meta;
-    if (document.hidden || window.__lowPower) return; // battery: no analysis in the background or in Low Power Mode
-    const analysis = await analyzeFen(game.fen(), { sfDepth: 10, sfTime: 110, depth: 3, budget: 160 });
+    if (document.hidden) return; // battery: no analysis in the background
+    // Low Power Mode keeps the bar, with a lighter search.
+    const light = !!window.__lowPower;
+    const analysis = await analyzeFen(game.fen(), light ? { sfDepth: 7, sfTime: 60, depth: 2, budget: 80 } : { sfDepth: 10, sfTime: 110, depth: 3, budget: 160 });
     if (mine !== evalToken || session !== meta || !analysis) return;
     meta.lastEval = analysis;
     paintEval();
@@ -381,6 +449,9 @@ export function createPlayView(ui) {
       startedAt: resume ? resume.startedAt : Date.now(),
     };
     selected = null;
+    document.body.classList.add("in-game");
+    ui.sheet.classList.add("hidden");
+    window.scrollTo(0, 0);
     ui.setup.classList.add("hidden");
     ui.panel.classList.remove("hidden");
     ui.panel.classList.remove("over");
@@ -393,10 +464,6 @@ export function createPlayView(ui) {
     // The rules chosen for this game: help buttons and the evaluation bar can be switched off.
     ui.hint.classList.toggle("hidden", !meta.help);
     ui.undo.classList.toggle("hidden", !meta.help);
-    if (window.__lowPower && meta.evalBar) {
-      meta.evalBar = false;
-      toast("Low Power Mode: the evaluation bar is off to save battery");
-    }
     ui.evalBar.classList.toggle("hidden", !meta.evalBar);
     ui.evalText.textContent = "";
     window.dispatchEvent(new Event("resize"));
@@ -471,7 +538,7 @@ export function createPlayView(ui) {
       const rated = item.botRating ? ` · ${item.botRating}` : "";
       button.innerHTML = `
         <span class="avatar">${faceImg(item.botName)}</span>
-        <span class="ongoing-text"><b>${item.botName}${rated}</b><small>${mine ? "Your move" : "Their move"} · ${Math.ceil(item.moves.length / 2)} moves${item.time !== "none" ? " · " + item.time : ""}</small></span>
+        <span class="ongoing-text"><b>${esc(item.botName)}${rated}</b><small>${mine ? "Your move" : "Their move"} · ${Math.ceil(item.moves.length / 2)} moves${item.time !== "none" ? " · " + item.time : ""}</small></span>
         <span class="tag">${item.mode === "league" ? "League" : "Bot"}</span>
         <span class="go">Resume</span>`;
       button.addEventListener("click", () => resumeGame(item));
@@ -525,7 +592,6 @@ export function createPlayView(ui) {
   // m:ss, and tenths of a second in the last ten seconds of a countdown.
   function formatTime(ms, countdown) {
     if (countdown && ms < 10000) return (Math.max(0, ms) / 1000).toFixed(1);
-    if (!countdown && ms < 10000) return `${(ms / 1000).toFixed(1)} s`; // time used, in tenths while it is short
     const seconds = countdown ? Math.ceil(ms / 1000) : Math.floor(ms / 1000);
     return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   }
@@ -555,6 +621,18 @@ export function createPlayView(ui) {
     return meta.flip ? (meta.playerColor === "w" ? "b" : "w") : meta.playerColor;
   }
 
+  // The pieces of `color` that are no longer on the board, as small icons (queens first).
+  function capturedHtml(color) {
+    const start = { q: 1, r: 2, b: 2, n: 2, p: 8 };
+    const left = { q: 0, r: 0, b: 0, n: 0, p: 0 };
+    for (const row of game.board()) for (const piece of row) if (piece && piece.color === color && piece.type !== "k") left[piece.type] += 1;
+    let html = "";
+    for (const type of ["q", "r", "b", "n", "p"]) {
+      for (let i = 0; i < Math.max(0, start[type] - left[type]); i += 1) html += `<img src="assets/pieces/${color}${type.toUpperCase()}.svg" alt="" draggable="false">`;
+    }
+    return html;
+  }
+
   function render() {
     if (!game || !meta) return;
     const total = game.history().length;
@@ -566,6 +644,13 @@ export function createPlayView(ui) {
     // An arrow shows the move that was just played, so you never lose track of what the opponent did.
     const arrow = lastMove && (!live || isPlayerTurn() || meta.result) ? lastMove : null;
     const targets = live && selected ? legalTargets(game, selected) : new Map();
+    const givesCheck = live && shown.inCheck() && game.history().length !== meta.flashedAt;
+    if (givesCheck) {
+      meta.flashedAt = game.history().length;
+      ui.board.classList.remove("flash-check");
+      void ui.board.offsetWidth;
+      ui.board.classList.add("flash-check");
+    }
     drawBoard(ui.board, {
       game: shown,
       orientation: orientation(),
@@ -573,6 +658,7 @@ export function createPlayView(ui) {
       targets,
       lastMove,
       checkSquare: shown.inCheck() ? findKing(shown, shown.turn()) : null,
+      slow: !!lastShown && live && lastShown.color !== meta.playerColor, // the bot's piece travels slowly
       locked: !isPlayerTurn(),
       hint: live ? meta.hint : null,
       marks: arrow ? { arrows: [{ from: arrow.from, to: arrow.to, color: "gold" }] } : null,
@@ -592,8 +678,11 @@ export function createPlayView(ui) {
 
     const balance = materialBalance(game);
     const mine = meta.playerColor === "w" ? balance : -balance;
-    ui.botMaterial.textContent = mine < 0 ? `+${-mine}` : "";
-    ui.meMaterial.textContent = mine > 0 ? `+${mine}` : "";
+    // What each side has captured, as small pieces, with the lead as a number.
+    ui.botMaterial.innerHTML = capturedHtml(meta.playerColor) + (mine < 0 ? `<b>+${-mine}</b>` : "");
+    ui.meMaterial.innerHTML = capturedHtml(opponentColor) + (mine > 0 ? `<b>+${mine}</b>` : "");
+    ui.botAvatar.closest(".player-strip").classList.toggle("turn", !meta.result && game.turn() === opponentColor);
+    ui.meAvatar.closest(".player-strip").classList.toggle("turn", !meta.result && game.turn() === meta.playerColor);
 
     ui.turn.textContent = meta.result
       ? "Game over"
@@ -740,7 +829,11 @@ export function createPlayView(ui) {
     // With a clock the bot thinks for a share of its remaining time, so a fast game stays fast.
     const botSide = meta.playerColor === "w" ? "b" : "w";
     const share = meta.clock ? Math.max(60, Math.min(1500, meta.clock[botSide] / 30)) : null;
+    const started = performance.now();
     const move = await engineMove(fen, share ? { level, budget: Math.min(level.budget ?? 800, share), movetime: Math.min(350, share) } : { level });
+    if (session !== meta || meta.result) return;
+    // The reply should not be a blink: at least a short beat in a relaxed game, a tiny one with a clock.
+    await sleep(Math.max(0, (meta.clock ? 250 : 900) - (performance.now() - started)));
     if (session !== meta || meta.result) return;
 
     if (!move) {
@@ -804,8 +897,8 @@ export function createPlayView(ui) {
     else if (result === "draw") play.draws += 1;
     else play.losses += 1;
 
-    // XP: 10 for a win, 6 for a draw, 4 for a loss; half in a casual game.
-    let xp = result === "win" ? 10 : result === "draw" ? 6 : 4;
+    // XP: 30 for a win, 18 for a draw, 12 for a loss; half in a casual game.
+    let xp = result === "win" ? 30 : result === "draw" ? 18 : 12;
     if (meta.casual) xp = Math.max(1, Math.floor(xp / 2));
     awardXp(xp);
 
@@ -813,11 +906,13 @@ export function createPlayView(ui) {
     if (meta.mode !== "league") ui.again.classList.remove("hidden");
     ui.resign.classList.add("hidden");
     ui.panel.classList.add("over");
-    ui.panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    ui.sheet.classList.remove("tucked");
+    ui.sheet.classList.remove("hidden");
+    ui.newBtn.textContent = meta.mode === "league" ? "Back to league" : "Back to play";
     ui.result.className = `result ${result}`;
     ui.result.innerHTML = `
       <b>${verb}</b>
-      <span>${reason} · ${meta.botName} ${meta.botRating ? `(${meta.botRating})` : ""} · ${meta.casual ? "casual, rating unchanged" : `rating ${delta >= 0 ? "+" : ""}${delta}`} · +${xp} XP</span>
+      <span>${reason} · ${meta.botName} ${meta.botRating ? `(${meta.botRating})` : ""} · ${meta.casual ? "casual, rating unchanged" : `rating ${delta >= 0 ? "+" : ""}${delta}`}</span>
     `;
     ui.status.textContent = `${verb} - ${reason}`;
 
@@ -866,7 +961,9 @@ export function createPlayView(ui) {
     const move = analysis && analysis.best ? analysis.best : chooseMove(game.fen(), { level: LEVELS[1], budget: 250, noise: 0, blunder: 0 });
     if (!move) return;
     meta.hint = { from: move.from, to: move.to };
-    ui.status.textContent = "Hint: the highlighted piece has a good move.";
+    const idea = hintFor({ fen: game.fen(), best: move, pv: analysis && analysis.pv });
+    ui.status.textContent = `Hint: ${idea}`;
+    toast(`${idea} The glowing piece has the move.`, { duration: 5000 }); // the status line is hidden in focus mode
     render();
     setTimeout(() => {
       if (!meta) return;
@@ -893,6 +990,7 @@ export function createPlayView(ui) {
   function refresh() {
     render();
     renderOngoing();
+    renderLastGame();
   }
 
   return {
