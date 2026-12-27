@@ -43,9 +43,9 @@
       <svg class="flame-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flame"/></svg>
       <b id="streakValue">0</b>
     </button>
-    <button class="ring go-profile" id="dailyRing" type="button" title="XP today" aria-label="XP earned today">
-      <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-bg" cx="18" cy="18" r="15"/><circle id="ringFill" class="ring-fill" cx="18" cy="18" r="15" pathLength="100"/></svg>
-      <b id="ringCount">0</b>
+    <button class="ring go-profile" id="dailyRing" type="button" title="Your rating" aria-label="Your rating">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-fill" cx="18" cy="18" r="15" pathLength="100"/></svg>
+      <b id="ringCount">1000</b><small>Elo</small>
     </button>
   </div>
 
@@ -101,6 +101,7 @@
     <div class="learn-actions">
       <button id="learnContinue" class="primary big" type="button">Continue learning</button>
       <button id="learnPractice" class="learn-practice hidden" type="button">Practise your weak spots</button>
+      <button id="learnMistakes" class="learn-practice hidden" type="button">Practise your game mistakes</button>
     </div>
     <div id="learnPath" class="path"></div>
     <button id="learnLevelBtn" class="link center-link learn-level-link" type="button">Change my starting level</button>
@@ -224,6 +225,7 @@
         <h2>Choose your opponent</h2>
         <p class="muted">Tap one to set up your game.</p>
       </div>
+      <button id="lastGame" class="last-game hidden" type="button"></button>
       <div id="ongoingBox" class="ongoing hidden">
         <h3 class="label">Ongoing games</h3>
         <div id="ongoingList" class="ongoing-list"></div>
@@ -232,12 +234,6 @@
     </section>
 
     <section id="playPanel" class="card hidden">
-      <div id="playResult" class="result hidden"></div>
-      <button id="playReviewBtn" class="primary wide hidden" type="button">Review this game</button>
-      <div class="row result-actions">
-        <button id="playAgain" class="primary" type="button">Rematch</button>
-        <button id="playNew" class="ghost" type="button">New opponent</button>
-      </div>
       <div class="moves-panel">
         <div class="moves-head">
           <b>Moves</b>
@@ -267,40 +263,6 @@
     </section>
   </aside>
 
-  <section id="reviewWrap" class="stage hidden" aria-label="Game review">
-    <div class="board-wrap">
-      <div class="board-row">
-        <div id="reviewEvalBar" class="eval-bar" role="img" aria-label="Who was ahead"><div id="reviewEvalFill" class="eval-fill"></div><span id="reviewEvalNum" class="eval-num">0.0</span></div>
-        <div id="reviewBoard" class="board" role="grid" aria-label="Reviewed position"></div>
-      </div>
-    </div>
-    <p id="reviewCaption" class="review-caption"></p>
-    <div class="review-nav">
-      <button id="reviewFirst" class="round" type="button" aria-label="Start of the game">&laquo;</button>
-      <button id="reviewPrev" class="round" type="button" aria-label="Previous move">&lsaquo;</button>
-      <span id="reviewCursor" class="review-cursor">Start</span>
-      <button id="reviewNext" class="round" type="button" aria-label="Next move">&rsaquo;</button>
-      <button id="reviewLast" class="round" type="button" aria-label="End of the game">&raquo;</button>
-    </div>
-  </section>
-  <section id="reviewPanel" class="card hidden">
-    <div id="reviewProgress" class="review-progress">
-      <h2>Reviewing your game</h2>
-      <p id="reviewProgressText" class="muted">Getting ready…</p>
-      <div class="bar"><div id="reviewProgressBar" class="bar-fill"></div></div>
-      <button id="reviewCancel" class="ghost wide" type="button">Cancel</button>
-    </div>
-    <div id="reviewBody" class="hidden">
-      <div id="reviewSummary"></div>
-      <h3 class="label">Who was ahead</h3>
-      <div id="reviewGraph" class="chart"></div>
-      <h3 class="label">Turning points</h3>
-      <div id="reviewMoments"></div>
-      <h3 class="label">All your moves</h3>
-      <div id="reviewList" class="move-list review-list"></div>
-    </div>
-    <button id="reviewBack" class="ghost wide" type="button">Back to the game</button>
-  </section>
 </main>
 
 <main id="view-league" class="view single hidden">
@@ -467,6 +429,50 @@
     </div>
     <div id="themeGroups"></div>
   </div>
+</div>
+
+<!-- Game over: one clear choice, no scrolling. Review the game, or go back to play. -->
+<div id="gameOver" class="game-over hidden" role="dialog" aria-label="Game over">
+  <div id="playResult" class="result hidden"></div>
+  <button id="playReviewBtn" class="primary big hidden" type="button">Review this game</button>
+  <div class="go-row">
+    <button id="playAgain" class="ghost hidden" type="button">Rematch</button>
+    <button id="playNew" class="ghost" type="button">Back to play</button>
+  </div>
+</div>
+
+<!-- Game review: full screen, nothing scrolls. Top: close, accuracy and the slips. Then the board, one explanation, one row of buttons. -->
+<div id="reviewView" class="review hidden" role="dialog" aria-label="Game review">
+  <header class="review-top">
+    <button id="reviewClose" class="round" type="button" aria-label="Close the review">&times;</button>
+    <div class="review-title"><b>Game review</b><small id="reviewSub">Getting ready</small></div>
+    <span id="reviewAcc" class="review-acc" aria-label="Accuracy" title="Accuracy"></span>
+  </header>
+  <div class="review-slot">
+    <div id="reviewProgress" class="review-progress">
+      <div class="bar"><div id="reviewProgressBar" class="bar-fill"></div></div>
+      <small id="reviewProgressText">Getting ready</small>
+    </div>
+    <div id="reviewChips" class="review-chips hidden" role="group" aria-label="Jump to your slips"></div>
+  </div>
+  <div id="reviewGraph" class="review-graph" aria-label="Who was ahead"></div>
+  <div id="reviewStage" class="review-stage">
+    <div id="reviewBoardWrap" class="board-wrap">
+      <div class="board-row">
+        <div id="reviewEvalBar" class="eval-bar" role="img" aria-label="Who was ahead"><div id="reviewEvalFill" class="eval-fill"></div><span id="reviewEvalNum" class="eval-num">0.0</span></div>
+        <div id="reviewBoard" class="board" role="grid" aria-label="Reviewed position"></div>
+      </div>
+      <div id="reviewPromo" class="promo hidden" role="dialog" aria-label="Choose a piece to promote to"></div>
+    </div>
+  </div>
+  <section id="reviewCard" class="review-card" aria-live="polite"></section>
+  <nav class="review-nav" aria-label="Move through the game">
+    <button id="reviewPrevSlip" class="round" type="button" aria-label="Previous slip">&laquo;</button>
+    <button id="reviewPrev" class="round" type="button" aria-label="Previous move">&lsaquo;</button>
+    <span id="reviewCursor" class="review-cursor">Start</span>
+    <button id="reviewNext" class="round" type="button" aria-label="Next move">&rsaquo;</button>
+    <button id="reviewNextSlip" class="round" type="button" aria-label="Next slip">&raquo;</button>
+  </nav>
 </div>
 
 <!-- A lesson: full screen, one step at a time. -->

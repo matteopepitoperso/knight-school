@@ -124,7 +124,14 @@ export function createPlayView(ui) {
     if (!game || !meta || !ui.onReview) return;
     ui.onReview({ moves: game.history(), color: meta.playerColor, opponent: meta.botName, result: meta.result });
   });
-  ui.newBtn.addEventListener("click", showSetup);
+  ui.newBtn.addEventListener("click", () => {
+    if (meta && meta.mode === "league" && meta.result && meta.onExit) meta.onExit();
+    else showSetup();
+  });
+  ui.lastGame.addEventListener("click", () => {
+    const item = lastReviewable();
+    if (item && ui.onReview) ui.onReview({ moves: item.moves.split(" "), color: item.color, opponent: item.opponent || "Opponent", result: item.result });
+  });
   ui.hint.addEventListener("click", giveHint);
   ui.undo.addEventListener("click", takeBack);
   ui.resign.addEventListener("click", () => {
@@ -301,13 +308,29 @@ export function createPlayView(ui) {
     startGame({ ...opponent, color: choice.color, time: choice.time, help: choice.help, evalBar: choice.evalBar });
   });
 
+  // The newest finished game that can be reviewed, so it is one tap away after you start something new.
+  function lastReviewable() {
+    return getState().history.find((item) => item.kind !== "puzzle" && item.color && item.moves && item.plies >= 4) || null;
+  }
+
+  function renderLastGame() {
+    const item = lastReviewable();
+    ui.lastGame.classList.toggle("hidden", !item);
+    if (!item) return;
+    const verb = item.result === "win" ? "Won" : item.result === "draw" ? "Drew" : "Lost";
+    ui.lastGame.innerHTML = `<span><small>Last game</small><b>${verb} against ${item.opponent || "a bot"}</b></span><span class="lg-go">Review</span>`;
+  }
+
   function showSetup() {
+    ui.sheet.classList.add("hidden");
     meta = null;
     game = null;
     selected = null;
     stopClock();
     ui.setup.classList.remove("hidden");
     ui.panel.classList.add("hidden");
+    window.scrollTo(0, 0);
+    renderLastGame();
     ui.turn.textContent = "Pick an opponent";
     drawBoard(ui.board, { game: new Chess(), locked: true, lastMove: null });
     renderOngoing();
@@ -381,6 +404,8 @@ export function createPlayView(ui) {
       startedAt: resume ? resume.startedAt : Date.now(),
     };
     selected = null;
+    ui.sheet.classList.add("hidden");
+    window.scrollTo(0, 0);
     ui.setup.classList.add("hidden");
     ui.panel.classList.remove("hidden");
     ui.panel.classList.remove("over");
@@ -804,8 +829,8 @@ export function createPlayView(ui) {
     else if (result === "draw") play.draws += 1;
     else play.losses += 1;
 
-    // XP: 10 for a win, 6 for a draw, 4 for a loss; half in a casual game.
-    let xp = result === "win" ? 10 : result === "draw" ? 6 : 4;
+    // XP: 30 for a win, 18 for a draw, 12 for a loss; half in a casual game.
+    let xp = result === "win" ? 30 : result === "draw" ? 18 : 12;
     if (meta.casual) xp = Math.max(1, Math.floor(xp / 2));
     awardXp(xp);
 
@@ -813,7 +838,8 @@ export function createPlayView(ui) {
     if (meta.mode !== "league") ui.again.classList.remove("hidden");
     ui.resign.classList.add("hidden");
     ui.panel.classList.add("over");
-    ui.panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    ui.sheet.classList.remove("hidden");
+    ui.newBtn.textContent = meta.mode === "league" ? "Back to league" : "Back to play";
     ui.result.className = `result ${result}`;
     ui.result.innerHTML = `
       <b>${verb}</b>

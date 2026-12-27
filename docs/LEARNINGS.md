@@ -548,6 +548,26 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   What's new, review notes) merged, `scripts/release.sh 20`, `scripts/submit.sh 20 1.3` (2026-12-25, WAITING_FOR_REVIEW).
   Same recipe as 1.2: ask ASC for the version states first; a live version cannot take a new build.
 
+## Game review that teaches (twenty-third round)
+
+- **Full screen, nothing scrolls.** The review is an overlay like the lesson: close and accuracy, the slips (blunders,
+  mistakes, small slips) and a thin timeline at the top, the board, one fixed-height explanation card, and a nav row
+  with fixed columns anchored to the bottom, so the buttons never move with the text. `tests/review.mjs` steps through
+  the whole game and fails if any of them moves, or if the view needs scrolling.
+- **Explain with words, not pawns.** `js/review-explain.js` turns the engine's answer into reasons: the threat you
+  ignored, the piece you left hanging, the mate you allowed or missed, what the better move wins. Tested on known
+  positions in `tools/test-explain.mjs`. Stockfish's whole line (`pv`) is passed through `analyzeFen`.
+- **Do not hand the answer over.** The better move is not drawn until you ask. "Try a better move" lets you play it
+  with two levels of hint; any move that loses under 0.7 pawns counts; then "Play on from here" runs a sandbox
+  against the engine from your improved position.
+- **Mistakes feed practice.** The worst blunders of each reviewed game are kept (`state.gameMistakes`, synced) and
+  become a short lesson ("Practise N mistakes from your games" in Learn). A fixed mistake gives 5 XP.
+- **Game over is one clear choice**: a bottom sheet with Review and Back to play (and Rematch). The last game stays
+  one tap away in the opponent list. Games give 30/18/12 XP (half when you used help). The header ring now shows
+  your game rating (Elo), not XP today.
+- **A fixed element has no `offsetParent`.** Tests that waited for `offsetParent` on a button inside a fixed sheet
+  hung; test `classList` or the bounding box instead.
+
 ## Open items
 
 - Last write wins when two devices change progress while offline.

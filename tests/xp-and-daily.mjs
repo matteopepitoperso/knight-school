@@ -42,7 +42,7 @@ main(suite("xp-and-daily", async (t) => {
   await t.tap(page, "#sheetStart");
   await page.waitForFunction(() => !document.getElementById("playResign").disabled, null, { timeout: 10000 });
   await t.tap(page, "#playResign");
-  await page.waitForFunction(() => document.getElementById("playResult").textContent.trim().length > 0 && document.getElementById("playAgain").offsetParent, null, { timeout: 10000 });
+  await page.waitForFunction(() => document.getElementById("playResult").textContent.trim().length > 0 && !document.getElementById("playAgain").classList.contains("hidden"), null, { timeout: 10000 });
   const colour = () => page.evaluate(() => document.getElementById("meSub").textContent.split("·")[0].trim());
   const before = await colour();
   await t.tap(page, "#playAgain");

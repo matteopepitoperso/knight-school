@@ -32,6 +32,8 @@ export function defaultState() {
     xpToday: { date: "", xp: 0 },
     // Games you have started and not finished, so you can leave and come back to them.
     ongoing: [],
+    // Your worst moments from reviewed games: { id, fen, best (uci), bestSan, played, why, idea, ... }. Practised in Learn.
+    gameMistakes: [],
     // Days you played in a row. `days` keeps the last 60 played dates (YYYY-MM-DD).
     daily: { streak: 0, best: 0, last: "", days: [] },
     // Rating over time: { at, kind: "puzzle" | "play", rating }.
@@ -105,6 +107,7 @@ export function loadState() {
     if (!Array.isArray(state.history)) state.history = [];
     if (!Array.isArray(state.ratingLog)) state.ratingLog = [];
     if (!Array.isArray(state.ongoing)) state.ongoing = [];
+    if (!Array.isArray(state.gameMistakes)) state.gameMistakes = [];
     if (!Array.isArray(state.daily.days)) state.daily.days = [];
     if (!Array.isArray(state.league.yourResults)) state.league.yourResults = [];
   }
@@ -128,6 +131,7 @@ export function replaceState(next, { push = true, silent = false } = {}) {
     history: Array.isArray(next.history) ? next.history : [],
     ratingLog: Array.isArray(next.ratingLog) ? next.ratingLog : [],
     ongoing: Array.isArray(next.ongoing) ? next.ongoing : [],
+    gameMistakes: Array.isArray(next.gameMistakes) ? next.gameMistakes : [],
   };
   if (!Array.isArray(state.daily.days)) state.daily.days = [];
   if (state.puzzles.today.date !== todayKey()) state.puzzles.today = { date: todayKey(), count: 0 };
@@ -313,6 +317,7 @@ export function mergeStates(local, remote) {
   out.history = trimHistory(byNewest([...(local.history || []), ...(remote.history || [])], (h) => h.id || `${h.at}`, (h) => h.at));
   out.ratingLog = byNewest([...(local.ratingLog || []), ...(remote.ratingLog || [])], (p) => `${p.kind}:${p.at}`, (p) => p.at, MAX_RATING_LOG).reverse();
   out.onlineDone = [...new Set([...(local.onlineDone || []), ...(remote.onlineDone || [])])].slice(-300);
+  out.gameMistakes = byNewest([...(local.gameMistakes || []), ...(remote.gameMistakes || [])], (m) => m.id, (m) => m.at, 40);
   out.ongoing = byNewest([...(local.ongoing || []), ...(remote.ongoing || [])], (g) => g.id, (g) => g.at, 12);
 
   // League: the furthest season and round.

@@ -9,7 +9,7 @@ import { createProfileView, fetchSession, pullCloud, pushCloud } from "./js/prof
 import { currentStreak, defaultState, getState, loadState, mergeStates, replaceState, saveState, setCloudPush, subscribe, todayKey } from "./js/store.js";
 import { applyBoardTheme, DEFAULT_BOARD } from "./js/themes.js";
 import { audioReady, setHaptics, setMusic, setSfx, sound, unlockAudio } from "./js/sound.js";
-import { levelFor, pieceSrc, xpTodayOf } from "./js/academy/levels.js";
+import { awardXp, levelFor, pieceSrc, xpTodayOf } from "./js/academy/levels.js";
 import { confetti, toast } from "./js/fx.js";
 import { deleteOnlineIfAny, initOnline } from "./js/online/online.js";
 
@@ -42,31 +42,29 @@ const puzzleView = createPuzzlesView({
 });
 
 const review = createReview({
-  root: $("view-play"),
-  wrap: $("reviewWrap"),
-  panel: $("reviewPanel"),
-  body: $("reviewBody"),
-  progress: $("reviewProgress"),
-  cancel: $("reviewCancel"),
-  progressText: $("reviewProgressText"),
-  progressBar: $("reviewProgressBar"),
-  board: $("reviewBoard"),
-  evalBar: $("reviewEvalBar"),
-  evalFill: $("reviewEvalFill"),
-  evalNum: $("reviewEvalNum"),
-  caption: $("reviewCaption"),
-  cursor: $("reviewCursor"),
-  first: $("reviewFirst"),
-  prev: $("reviewPrev"),
-  next: $("reviewNext"),
-  last: $("reviewLast"),
-  back: $("reviewBack"),
-  summary: $("reviewSummary"),
-  moments: $("reviewMoments"),
-  list: $("reviewList"),
-  graph: $("reviewGraph"),
   onClose: () => fitBoards(),
   onShow: () => fitBoards(),
+  // The worst moments of a reviewed game are kept, so "practise what you are bad at" can use them.
+  onMistakes: (list) => {
+    const state = getState();
+    const have = new Set(state.gameMistakes.map((m) => m.id));
+    state.gameMistakes = [...list.filter((m) => !have.has(m.id)), ...state.gameMistakes].slice(0, 40);
+    saveState();
+    updateAll();
+  },
+  // Finding the better move in a review earns a little XP and takes the mistake off the practice list.
+  practiceCount: () => getState().gameMistakes.length,
+  onPractice: () => {
+    setView("learn");
+    academyView.practiseMistakes();
+  },
+  onFixed: ({ id }) => {
+    const state = getState();
+    state.gameMistakes = state.gameMistakes.filter((m) => m.id !== id);
+    awardXp(5);
+    saveState();
+    updateAll();
+  },
 });
 
 const playView = createPlayView({
@@ -101,6 +99,8 @@ const playView = createPlayView({
   meClock: $("meClock"),
   meMaterial: $("meMaterial"),
   result: $("playResult"),
+  sheet: $("gameOver"),
+  lastGame: $("lastGame"),
   evalBar: $("evalBar"),
   evalFill: $("evalFill"),
   evalNum: $("evalNum"),
@@ -141,10 +141,7 @@ const academyView = createAcademyView({
 
 const profileView = createProfileView({
   onOpenAcademy: () => setView("learn"),
-  onReview: (game) => {
-    setView("play");
-    review.open(game);
-  },
+  onReview: (game) => review.open(game),
   avatar: $("profileAvatar"),
   name: $("profileName"),
   email: $("profileEmail"),
@@ -250,7 +247,7 @@ function updateMeters() {
   $("streakValue").textContent = streak;
   document.querySelector(".stat-chip.flame").classList.toggle("cold", streak === 0);
 
-  // Your level (the piece), and the ring that fills with the XP you earn today towards your daily goal.
+  // Your level (the piece), and your rating in the ring.
   const info = levelFor((state.academy && state.academy.xp) || 0);
   $("hdrBadge").innerHTML = `<img src="${pieceSrc(info.level)}" alt="" draggable="false">`;
   $("hdrBadge").classList.toggle("gold", !!info.level.gold);
@@ -259,10 +256,9 @@ function updateMeters() {
   const goal = state.profile.dailyGoal || 50;
   const xp = xpTodayOf(state);
   $("todayValue").textContent = `${xp} / ${goal}`;
-  $("ringFill").style.strokeDashoffset = String(100 - Math.min(1, xp / goal) * 100);
-  $("ringCount").textContent = String(Math.min(999, xp));
-  $("dailyRing").classList.toggle("done", xp >= goal);
-  $("dailyRing").setAttribute("aria-label", `${xp} of ${goal} XP today`);
+  // The ring in the header is your game rating (Elo), the one bots and the league move.
+  $("ringCount").textContent = String(state.play.rating);
+  $("dailyRing").setAttribute("aria-label", `Your rating: ${state.play.rating}`);
   const user = profileView.getUser();
   $("accountBtn").textContent = user ? user.name || "Account" : "Sign in";
 }
@@ -539,7 +535,7 @@ for (const button of document.querySelectorAll("#goalSeg [data-goal]")) {
 }
 
 // Online play (optional): the card on the Play tab opens the full-screen panel. Needs no account until it is used.
-initOnline({ onReview: (game) => { setView("play"); review.open(game); }, fitBoards });
+initOnline({ onReview: (game) => review.open(game), fitBoards });
 
 // Low Power Mode (told by the iOS shell): the evaluation bar rests to save the battery.
 window.onPowerState = () => playView.refresh();
