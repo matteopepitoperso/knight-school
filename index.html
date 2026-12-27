@@ -129,6 +129,7 @@
     <div class="dock">
       <button id="flipBtn" class="dock-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flip"/></svg><span>Flip</span></button>
       <button id="revealBtn" class="dock-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/></svg><span>Solution</span></button>
+      <button id="trainBtn" class="dock-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Train</span></button>
       <button id="nextBtn" class="primary dock-main" type="button">Next puzzle</button>
     </div>
   </section>
@@ -140,37 +141,6 @@
         <h2 id="prompt">Find the best move.</h2>
         <p id="feedback" class="feedback" aria-live="polite">Tap or drag a piece, then pick the square you want.</p>
       </div>
-    </section>
-
-    <section id="dailyCard" class="card daily">
-      <div class="daily-head"><span class="daily-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span><div><h3>Daily puzzle</h3><p id="dailyText" class="muted">The same puzzle for everyone today. Bonus XP.</p></div></div>
-      <button id="dailyGo" class="primary wide" type="button">Play today's puzzle</button>
-    </section>
-
-    <section id="homeworkCard" class="card homework hidden">
-      <div class="homework-head"><span class="homework-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2.4 9 2.4 12 0v-5"/></svg></span><div><h3>Homework</h3><p id="homeworkText" class="muted"></p></div></div>
-      <button id="homeworkGo" class="primary wide" type="button">Practise what you learned</button>
-    </section>
-
-    <section class="card flush">
-      <h3 class="label">Train a theme</h3>
-      <div id="themes" role="group" aria-label="Puzzle theme filter"></div>
-    </section>
-
-    <section class="card">
-      <div class="today-head">
-        <h3 class="label">Today</h3>
-        <span id="todayLine" class="today-line">0 of 5 puzzles today</span>
-      </div>
-      <div class="bar"><div id="todayBar" class="bar-fill"></div></div>
-      <dl class="stats four">
-        <div><dt>Solved</dt><dd id="statSolved">0</dd></div>
-        <div><dt>First try</dt><dd id="statClean">-</dd></div>
-        <div><dt>Best run</dt><dd id="statBest">0</dd></div>
-        <div><dt>Review</dt><dd id="statReview">0</dd></div>
-      </dl>
-      <button id="reviewBtn" class="ghost wide" type="button" disabled>Practice mistakes</button>
-      <button id="resetBtn" class="link center-link" type="button">Reset puzzle progress</button>
     </section>
 
   </aside>
@@ -222,10 +192,10 @@
         <span id="onlineBadge" class="oc-badge hidden" aria-label="Games waiting for your move">0</span>
       </button>
       <div class="setup-head">
-        <h2>Choose your opponent</h2>
-        <p class="muted">Tap one to set up your game.</p>
+        <h2>Play a game</h2>
+        <p class="muted">Coach Ada plays at your level. Or pick someone else.</p>
       </div>
-      <button id="lastGame" class="last-game hidden" type="button"></button>
+      <div id="lastGame" class="last-game hidden"></div>
       <div id="ongoingBox" class="ongoing hidden">
         <h3 class="label">Ongoing games</h3>
         <div id="ongoingList" class="ongoing-list"></div>
@@ -251,16 +221,6 @@
       <button id="playSetupBack" class="link center-link" type="button">Change opponent</button>
     </section>
 
-    <section class="card">
-      <h3 class="label">Your record</h3>
-      <dl class="stats four">
-        <div><dt>Rating</dt><dd id="playStatRating">1000</dd></div>
-        <div><dt>Games</dt><dd id="playStatGames">0</dd></div>
-        <div><dt>Won</dt><dd id="playStatWins">0</dd></div>
-        <div><dt>Drawn</dt><dd id="playStatDraws">0</dd></div>
-      </dl>
-      <p class="muted center">Lost <span id="playStatLosses">0</span>. Win to climb, lose and it drops a little.</p>
-    </section>
   </aside>
 
 </main>
@@ -363,6 +323,11 @@
     </dl>
   </section>
 
+  <section class="card" id="gameStatsCard">
+    <h3 class="label">Your games</h3>
+    <div id="gameStats" class="gstats"></div>
+  </section>
+
   <section class="card">
     <h3 class="label">Board</h3>
     <div id="boardThemes" class="themes" role="group" aria-label="Board style"></div>
@@ -445,7 +410,7 @@
 <div id="reviewView" class="review hidden" role="dialog" aria-label="Game review">
   <header class="review-top">
     <button id="reviewClose" class="round" type="button" aria-label="Close the review">&times;</button>
-    <div class="review-title"><b>Game review</b><small id="reviewSub">Getting ready</small></div>
+    <div class="review-title"><b id="reviewTitleText">Game review</b><small id="reviewSub">Getting ready</small></div>
     <span id="reviewAcc" class="review-acc" aria-label="Accuracy" title="Accuracy"></span>
   </header>
   <div class="review-slot">
@@ -473,6 +438,46 @@
     <button id="reviewNext" class="round" type="button" aria-label="Next move">&rsaquo;</button>
     <button id="reviewNextSlip" class="round" type="button" aria-label="Next slip">&raquo;</button>
   </nav>
+</div>
+
+<!-- Train: everything that is not solving the puzzle in front of you. -->
+<div id="trainSheet" class="sheet hidden" role="dialog" aria-label="Train">
+  <div class="sheet-backdrop" id="trainBackdrop"></div>
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head"><div class="who"><b>Train</b></div><button id="trainClose" class="round" type="button" aria-label="Close">&times;</button></div>
+    <section id="dailyCard" class="card daily">
+      <div class="daily-head"><span class="daily-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span><div><h3>Daily puzzle</h3><p id="dailyText" class="muted">The same puzzle for everyone today. Bonus XP.</p></div></div>
+      <button id="dailyGo" class="primary wide" type="button">Play today's puzzle</button>
+    </section>
+
+    <section id="homeworkCard" class="card homework hidden">
+      <div class="homework-head"><span class="homework-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2.4 9 2.4 12 0v-5"/></svg></span><div><h3>Homework</h3><p id="homeworkText" class="muted"></p></div></div>
+      <button id="homeworkGo" class="primary wide" type="button">Practise what you learned</button>
+    </section>
+
+    <section class="card flush">
+      <h3 class="label">Train a theme</h3>
+      <div id="themes" role="group" aria-label="Puzzle theme filter"></div>
+    </section>
+
+    <section class="card">
+      <div class="today-head">
+        <h3 class="label">Today</h3>
+        <span id="todayLine" class="today-line">0 of 5 puzzles today</span>
+      </div>
+      <div class="bar"><div id="todayBar" class="bar-fill"></div></div>
+      <dl class="stats four">
+        <div><dt>Solved</dt><dd id="statSolved">0</dd></div>
+        <div><dt>First try</dt><dd id="statClean">-</dd></div>
+        <div><dt>Best run</dt><dd id="statBest">0</dd></div>
+        <div><dt>Review</dt><dd id="statReview">0</dd></div>
+      </dl>
+      <button id="reviewBtn" class="ghost wide" type="button" disabled>Practice mistakes</button>
+      <button id="resetBtn" class="link center-link" type="button">Reset puzzle progress</button>
+    </section>
+
+  </div>
 </div>
 
 <!-- A lesson: full screen, one step at a time. -->

@@ -364,6 +364,49 @@ export function createProfileView(ui) {
     render();
   }
 
+  // Your record, worked out from the games you have played.
+  function renderGameStats(state) {
+    const box = document.getElementById("gameStats");
+    if (!box) return;
+    const games = state.history.filter((item) => item.kind !== "puzzle" && item.result);
+    if (!games.length) {
+      box.innerHTML = `<p class="gstats-empty">Play a game and your record shows up here.</p>`;
+      return;
+    }
+    const count = (list, result) => list.filter((item) => item.result === result).length;
+    const rate = (list) => (list.length ? `${Math.round((count(list, "win") / list.length) * 100)}%` : "-");
+    const white = games.filter((item) => item.color === "w");
+    const black = games.filter((item) => item.color === "b");
+    const oldestFirst = [...games].reverse();
+    let streak = 0;
+    let best = 0;
+    for (const item of oldestFirst) {
+      streak = item.result === "win" ? streak + 1 : 0;
+      best = Math.max(best, streak);
+    }
+    const peak = Math.max(state.play.rating, ...games.map((item) => item.ratingAfter || 0));
+    const lengths = games.filter((item) => item.plies).map((item) => Math.ceil(item.plies / 2));
+    const average = lengths.length ? Math.round(lengths.reduce((a, b) => a + b, 0) / lengths.length) : 0;
+    const wins = games.filter((item) => item.result === "win" && item.opponentRating);
+    const top = wins.sort((a, b) => b.opponentRating - a.opponentRating)[0];
+    const tile = (value, label) => `<div class="gstat"><b>${value}</b><small>${label}</small></div>`;
+    const waiting = state.gameMistakes.length;
+    box.innerHTML = [
+      tile(games.length, "Played"),
+      tile(`${count(games, "win")}-${count(games, "draw")}-${count(games, "loss")}`, "Won-drawn-lost"),
+      tile(rate(games), "Win rate"),
+      tile(white.length ? rate(white) : "-", "As White"),
+      tile(black.length ? rate(black) : "-", "As Black"),
+      tile(peak, "Peak rating"),
+      tile(best, "Best win streak"),
+      tile(average ? `${average} moves` : "-", "Average game"),
+      tile(top ? top.opponentRating : "-", "Best win beat"),
+      waiting ? `<button id="gsPractise" class="gstat wide" type="button"><small>Mistakes from your games</small><b>Practise ${waiting}</b></button>` : "",
+    ].join("");
+    const practise = document.getElementById("gsPractise");
+    if (practise) practise.onclick = () => ui.onPractice && ui.onPractice();
+  }
+
   function render() {
     const state = getState();
     const displayName = state.profile.name || user?.name || user?.email || "Guest";
@@ -434,6 +477,8 @@ export function createProfileView(ui) {
     for (const button of document.querySelectorAll("#goalSeg [data-goal]")) {
       button.setAttribute("aria-checked", String(Number(button.dataset.goal) === (state.profile.dailyGoal || 50)));
     }
+
+    renderGameStats(state);
 
     ui.historyList.innerHTML = "";
     if (!state.history.length) {

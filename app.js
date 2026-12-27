@@ -54,9 +54,10 @@ const review = createReview({
   },
   // Finding the better move in a review earns a little XP and takes the mistake off the practice list.
   practiceCount: () => getState().gameMistakes.length,
-  onPractice: () => {
-    setView("learn");
-    academyView.practiseMistakes();
+  onPractice: () => practiseMistakes(),
+  onPracticeDone: (count) => {
+    updateAll();
+    toast(count ? `Nice. ${count} mistake${count === 1 ? "" : "s"} fixed.` : "Come back to these any time.");
   },
   onFixed: ({ id }) => {
     const state = getState();
@@ -101,6 +102,7 @@ const playView = createPlayView({
   result: $("playResult"),
   sheet: $("gameOver"),
   lastGame: $("lastGame"),
+  onPractice: () => practiseMistakes(),
   evalBar: $("evalBar"),
   evalFill: $("evalFill"),
   evalNum: $("evalNum"),
@@ -131,7 +133,13 @@ const leagueView = createLeagueView(
   }
 );
 
+// Your worst moments from reviewed games, replayed as puzzles that continue.
+function practiseMistakes() {
+  review.practice(getState().gameMistakes);
+}
+
 const academyView = createAcademyView({
+  onPracticeMistakes: practiseMistakes,
   refresh: () => updateAll(),
   openLevel: () => {
     setView("profile");
@@ -142,6 +150,7 @@ const academyView = createAcademyView({
 const profileView = createProfileView({
   onOpenAcademy: () => setView("learn"),
   onReview: (game) => review.open(game),
+  onPractice: () => practiseMistakes(),
   avatar: $("profileAvatar"),
   name: $("profileName"),
   email: $("profileEmail"),
@@ -205,9 +214,26 @@ function fitBoards() {
     const style = getComputedStyle(wrap);
     const bar = wrap.querySelector(".eval-bar:not(.hidden)") ? 30 : 0; // the evaluation bar and its gap
     const inner = wrap.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - bar;
-    if (inner > 0) board.style.width = `${Math.floor(inner / 8) * 8}px`;
+    let size = inner;
+    if (board.id === "board" && !$("view-puzzles").classList.contains("hidden")) {
+      // The puzzle screen is one screen: the board gets what is left after the buttons, the feedback and the tab bar.
+      const top = wrap.getBoundingClientRect().top + window.scrollY;
+      const below = ["#view-puzzles .dock", "#coachCard"].reduce((total, selector) => total + (document.querySelector(selector)?.offsetHeight || 0), 0) + 44;
+      size = Math.min(inner, window.innerHeight - (document.querySelector(".tabbar")?.offsetHeight || 0) - top - below);
+    }
+    if (inner > 0) board.style.width = `${Math.floor(Math.max(160, size) / 8) * 8}px`;
   }
 }
+
+// Train: the daily puzzle, homework, themes and stats live in a sheet, so solving a puzzle is one screen.
+const trainSheet = $("trainSheet");
+const showTrain = (on) => trainSheet.classList.toggle("hidden", !on);
+$("trainBtn").addEventListener("click", () => showTrain(true));
+$("trainClose").addEventListener("click", () => showTrain(false));
+$("trainBackdrop").addEventListener("click", () => showTrain(false));
+trainSheet.addEventListener("click", (event) => {
+  if (event.target.closest("#dailyGo, #homeworkGo, #reviewBtn, #themes .chip, #themes button")) setTimeout(() => showTrain(false), 0);
+});
 
 window.addEventListener("resize", fitBoards);
 new ResizeObserver(fitBoards).observe(document.body);
@@ -263,18 +289,9 @@ function updateMeters() {
   $("accountBtn").textContent = user ? user.name || "Account" : "Sign in";
 }
 
-function updatePlayRecord() {
-  const play = getState().play;
-  $("playStatRating").textContent = play.rating;
-  $("playStatGames").textContent = play.games;
-  $("playStatWins").textContent = play.wins;
-  $("playStatDraws").textContent = play.draws;
-  $("playStatLosses").textContent = play.losses;
-}
-
 function updateAll() {
   updateMeters();
-  updatePlayRecord();
+  if (activeView === "learn") academyView.render();
   leagueView.render();
   playView.refresh();
   profileView.render();

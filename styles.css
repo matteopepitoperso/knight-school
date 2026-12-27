@@ -1228,8 +1228,27 @@ body.in-review .tabbar, body.in-review .jump { display: none; }
 .go-row button { flex: 1; height: 50px; margin: 0; }
 
 /* The last game stays one tap away from the opponent list, so a new game never hides its review. */
-.last-game { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-bottom: 12px; padding: 12px 16px; text-align: left; border-radius: 18px; background: var(--surface); border: 1px solid var(--line-strong); }
-.last-game span:first-child { display: grid; gap: 1px; }
+.last-game { display: grid; gap: 8px; margin-bottom: 12px; padding: 6px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line-strong); }
+.last-game button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 12px; text-align: left; border-radius: 14px; }
+.last-game .lg-main span:first-child { display: grid; gap: 1px; }
 .last-game small { color: var(--muted); font-size: calc(11.5px * var(--ts, 1)); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
 .last-game b { font-size: calc(15.5px * var(--ts, 1)); }
+.last-game .lg-practise { background: rgba(255, 138, 76, 0.14); color: #ffb27d; }
+.last-game .lg-practise b { font-size: calc(14px * var(--ts, 1)); }
 .lg-go { padding: 8px 14px; border-radius: 999px; background: var(--gold); color: var(--gold-ink, #1a1200); font-weight: 800; font-size: calc(13.5px * var(--ts, 1)); }
+
+
+/* ================= one screen: Puzzles, Play and Profile numbers ================= */
+
+#botList.collapsed .bot-section { display: none; }
+.more-bots { margin: 12px 0 4px; }
+#trainSheet .sheet-panel { padding-bottom: calc(var(--safe-bottom) + 18px); }
+#trainSheet .card { margin-bottom: 12px; }
+.gstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.gstat { padding: 10px 8px; border-radius: 14px; background: var(--surface-2); text-align: center; min-width: 0; }
+.gstat b { display: block; font-size: calc(18px * var(--ts, 1)); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gstat small { display: block; margin-top: 2px; color: var(--muted); font-size: calc(10.5px * var(--ts, 1)); font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+.gstat.wide { grid-column: span 3; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gstat.wide b { font-size: calc(15px * var(--ts, 1)); }
+.gstat.wide small { margin: 0; }
+.gstats-empty { grid-column: span 3; color: var(--muted); font-size: calc(14px * var(--ts, 1)); margin: 0; }

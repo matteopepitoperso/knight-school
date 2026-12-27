@@ -128,9 +128,11 @@ export function createPlayView(ui) {
     if (meta && meta.mode === "league" && meta.result && meta.onExit) meta.onExit();
     else showSetup();
   });
-  ui.lastGame.addEventListener("click", () => {
+  ui.lastGame.addEventListener("click", (event) => {
+    const act = event.target.closest("[data-act]")?.dataset.act;
+    if (act === "practise" && ui.onPractice) return ui.onPractice();
     const item = lastReviewable();
-    if (item && ui.onReview) ui.onReview({ moves: item.moves.split(" "), color: item.color, opponent: item.opponent || "Opponent", result: item.result });
+    if (act === "review" && item && ui.onReview) ui.onReview({ moves: item.moves.split(" "), color: item.color, opponent: item.opponent || "Opponent", result: item.result });
   });
   ui.hint.addEventListener("click", giveHint);
   ui.undo.addEventListener("click", takeBack);
@@ -150,6 +152,7 @@ export function createPlayView(ui) {
 
   buildBotCards();
   renderOngoing();
+  renderLastGame();
 
   // Opponents as character cards: the adaptive coach on top, then Beginner, Club and Stockfish groups.
   function buildBotCards() {
@@ -163,6 +166,17 @@ export function createPlayView(ui) {
       note: ADAPTIVE.note,
       adaptive: true,
     }));
+    // One clear way to play (Coach Ada, at your level); the other opponents are one tap away.
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "ghost wide more-bots";
+    more.textContent = "Choose another opponent";
+    more.addEventListener("click", () => {
+      const open = ui.botList.classList.toggle("collapsed");
+      more.textContent = open ? "Choose another opponent" : "Hide the other opponents";
+    });
+    ui.botList.classList.add("collapsed");
+    ui.botList.appendChild(more);
     const groups = [
       ["Beginner", LEVELS.filter((level) => level.rating < 1000)],
       ["Club", LEVELS.filter((level) => level.rating >= 1000)],
@@ -315,10 +329,13 @@ export function createPlayView(ui) {
 
   function renderLastGame() {
     const item = lastReviewable();
+    const waiting = getState().gameMistakes.length;
     ui.lastGame.classList.toggle("hidden", !item);
     if (!item) return;
     const verb = item.result === "win" ? "Won" : item.result === "draw" ? "Drew" : "Lost";
-    ui.lastGame.innerHTML = `<span><small>Last game</small><b>${verb} against ${item.opponent || "a bot"}</b></span><span class="lg-go">Review</span>`;
+    ui.lastGame.innerHTML = `
+      <button type="button" class="lg-main" data-act="review"><span><small>Last game</small><b>${verb} against ${item.opponent || "a bot"}</b></span><span class="lg-go">Review</span></button>
+      ${waiting ? `<button type="button" class="lg-practise" data-act="practise"><b>Practise ${waiting} mistake${waiting === 1 ? "" : "s"} from your games</b><span aria-hidden="true">&rsaquo;</span></button>` : ""}`;
   }
 
   function showSetup() {
@@ -919,6 +936,7 @@ export function createPlayView(ui) {
   function refresh() {
     render();
     renderOngoing();
+    renderLastGame();
   }
 
   return {

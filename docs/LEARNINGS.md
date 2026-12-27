@@ -561,6 +561,12 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   move dashed red, the better move green) and the card says why. "Play this line" plays the better move and
   continues against the engine; "Try it yourself" lets you find it with two levels of hint first (any move that
   loses under 0.7 pawns counts). Both end in a sandbox game from the improved position with take-back.
+- **One screen each for Puzzles and Play.** Puzzles keep the board, the feedback and the buttons; the daily puzzle,
+  homework, themes and stats moved into a "Train" sheet, and the board is sized to the height as well as the width.
+  Play opens on a single "Coach Ada" choice with the other opponents behind "Choose another opponent"; the record
+  moved to Profile ("Your games": win rate by colour, peak rating, streak, average length, best win).
+- **Practice is the review screen again.** "Practise N mistakes from your games" (Learn, Play, Profile) opens each saved
+  mistake as a puzzle that continues: find the move, then "Play on from here", then the next one.
 - **Mistakes feed practice.** The worst blunders of each reviewed game are kept (`state.gameMistakes`, synced) and
   become a short lesson ("Practise N mistakes from your games" in Learn). A fixed mistake gives 5 XP.
 - **Game over is one clear choice**: a bottom sheet with Review and Back to play (and Rematch). The last game stays

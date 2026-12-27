@@ -52,6 +52,7 @@ export function createReview(hooks = {}) {
   let playState = null;
   let marks = null;
   let fixed = 0;
+  let practiceState = null; // { items, index } while practising saved mistakes
 
   bindBoard(board, (square) => onSquare(square));
 
@@ -68,8 +69,10 @@ export function createReview(hooks = {}) {
     const mine = ++token;
     mode = "browse";
     tryState = playState = null;
+    practiceState = null;
     fixed = 0;
     show(true);
+    $("reviewTitleText").textContent = "Game review";
     $("reviewProgress").classList.remove("hidden");
     $("reviewChips").classList.add("hidden");
     $("reviewAcc").textContent = "";
@@ -150,7 +153,10 @@ export function createReview(hooks = {}) {
             fen: fens[entry.ply],
             best: uciOf(entry.before.best),
             bestSan: entry.before.best.san,
+            score: Math.round(entry.before.score),
             played: entry.move.san,
+            playedFrom: entry.move.from,
+            playedTo: entry.move.to,
             grade: entry.grade.id,
             loss: Math.round(entry.loss),
             why: exp.why[0] || "",
@@ -258,7 +264,7 @@ export function createReview(hooks = {}) {
     $("reviewPrevSlip").disabled = !browsing || data.pending || !slips.some((entry) => entry.ply < cur);
     $("reviewNextSlip").disabled = !browsing || data.pending || !slips.some((entry) => entry.ply > cur);
     const entry = data.entries[cur];
-    $("reviewCursor").textContent = mode === "try" ? "Your try" : mode === "play" ? "Playing on" : cur === 0 ? "Start" : cur >= n ? "End of the game" : `Move ${Math.floor(cur / 2) + 1}${entry.move.color === "b" ? "..." : "."} ${entry.move.san}`;
+    $("reviewCursor").textContent = practiceState ? `Mistake ${practiceState.index + 1} of ${practiceState.items.length}` : mode === "try" ? "Your try" : mode === "play" ? "Playing on" : cur === 0 ? "Start" : cur >= n ? "End of the game" : `Move ${Math.floor(cur / 2) + 1}${entry.move.color === "b" ? "..." : "."} ${entry.move.san}`;
   }
 
   function setNavDisabled(off) {
@@ -326,19 +332,71 @@ export function createReview(hooks = {}) {
     const entry = data.entries[tryState.ply];
     const exp = explain(entry);
     if (tryState.solved) {
-      return setCard(`<div class="rc-head"><span class="grade-chip best">Yes!</span><b>${esc(tryState.verdict)}</b></div><p class="rc-text">${esc(tryState.explainText)}</p>`, `${button("playon", "Play on from here", "primary")}${button("back", "Back to review")}`);
+      return setCard(`<div class="rc-head"><span class="grade-chip best">Yes!</span><b>${esc(tryState.verdict)}</b></div><p class="rc-text">${esc(tryState.explainText)}</p>`, `${button("playon", "Play on from here", "primary")}${button("back", practiceState ? practiceLabel() : "Back to review")}`);
     }
     const lines = [`<p class="rc-text"><b>Find a better move than ${esc(entry.move.san)}.</b> ${esc(tryState.msg || "Tap a piece, then where it goes.")}</p>`];
     if (tryState.hint >= 1) lines.push(`<p class="rc-hint">${esc(exp.idea)}</p>`);
     if (tryState.hint >= 2) lines.push(`<p class="rc-hint">The glowing piece is the one to move.</p>`);
-    const actions = `${button("hint", tryState.hint >= 2 ? "Hint" : "Hint")}${button("showme", "Show me")}${button("back", "Back")}`;
+    const actions = `${button("hint", "Hint")}${button("showme", "Show me")}${button("back", practiceState ? "Skip" : "Back")}`;
     return setCard(`<div class="rc-head"><b>Your turn</b></div>${lines.join("")}`, actions);
   }
 
   function renderPlayCard() {
     const status = playState.over ? playState.status : playState.busy ? "Thinking…" : "Your move. Play it out against the engine.";
     const from = playState.best ? `Playing on with ${esc(playState.best)} instead of ${esc(playState.played)}` : "Playing on from your better move";
-    return setCard(`<div class="rc-head"><b>${from}</b></div><p class="rc-text">${esc(status)}</p>`, `${button("takeback", "Take back")}${button("back", "Back to review", "primary")}`);
+    return setCard(`<div class="rc-head"><b>${from}</b></div><p class="rc-text">${esc(status)}</p>`, `${button("takeback", "Take back")}${button("back", practiceState ? practiceLabel() : "Back to review", "primary")}`);
+  }
+
+  /* ---------- practise saved mistakes: the same screen, one position at a time ---------- */
+
+  const practiceLabel = () => (practiceState.index + 1 >= practiceState.items.length ? "Finish" : "Next mistake");
+
+  /** Practise saved mistakes (see hooks.onMistakes). Each one is a puzzle that continues: find the move, then play on. */
+  function practice(list) {
+    const items = (list || []).slice(0, 8);
+    if (!items.length) return;
+    token += 1;
+    practiceState = { items, index: 0 };
+    mode = "browse";
+    fixed = 0;
+    show(true);
+    $("reviewTitleText").textContent = "Practise your mistakes";
+    $("reviewProgress").classList.add("hidden");
+    $("reviewChips").classList.add("hidden");
+    $("reviewGraph").innerHTML = "";
+    $("reviewAcc").textContent = "";
+    loadPractice();
+  }
+
+  function loadPractice() {
+    const m = practiceState.items[practiceState.index];
+    const best = { san: m.bestSan, from: m.best.slice(0, 2), to: m.best.slice(2, 4), promotion: m.best.slice(4) || undefined };
+    const grade = GRADES.find((g) => g.id === m.grade) || GRADES[4];
+    const entry = {
+      ply: 0,
+      move: { san: m.played, from: m.playedFrom || "", to: m.playedTo || "", color: m.color },
+      yours: true,
+      loss: m.loss,
+      grade,
+      before: { score: m.score || 0, best, mate: null },
+      after: null,
+      exp: { why: [m.why], better: m.better, idea: m.idea },
+    };
+    data = { fens: [m.fen], evals: [entry.before], entries: [entry], color: m.color, opponent: m.opponent || "Opponent", result: "", sign: m.color === "w" ? 1 : -1, counts: {}, pending: false };
+    $("reviewSub").textContent = `Mistake ${practiceState.index + 1} of ${practiceState.items.length} · from your game against ${data.opponent}`;
+    cur = 0;
+    startTry(0);
+  }
+
+  function practiceNext() {
+    practiceState.index += 1;
+    if (practiceState.index >= practiceState.items.length) {
+      const count = fixed;
+      close();
+      if (hooks.onPracticeDone) hooks.onPracticeDone(count);
+      return;
+    }
+    loadPractice();
   }
 
   /* ---------- try a better move ---------- */
@@ -598,7 +656,7 @@ export function createReview(hooks = {}) {
     token += 1;
     data = null;
     mode = "browse";
-    tryState = playState = null;
+    tryState = playState = practiceState = null;
     show(false);
     if (hooks.onClose) hooks.onClose();
   }
@@ -635,6 +693,7 @@ export function createReview(hooks = {}) {
       tryState.msg = `The better move is ${entry.before.best.san}. Play it to carry on.`;
       return paint();
     }
+    if (act === "back" && practiceState) return practiceNext();
     if (act === "back") {
       const ply = mode === "try" ? tryState.ply : cur;
       leaveModes();
@@ -669,5 +728,5 @@ export function createReview(hooks = {}) {
     }
   });
 
-  return { open, close, isOpen: () => !!data };
+  return { open, practice, close, isOpen: () => !!data };
 }

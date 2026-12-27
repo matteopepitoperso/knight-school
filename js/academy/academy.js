@@ -37,7 +37,7 @@ export function createAcademyView(hooks = {}) {
     },
     // A milestone only when this lesson was the last one left: finishing a section or a whole chapter.
     celebrate: (lesson, chapter, first) => {
-      if (!first || lesson.fromGames) return null;
+      if (!first) return null;
       const section = chapter.sections.find((s) => s.lessons.some((l) => l.id === lesson.id));
       const count = (lessons) => `${lessons.length} lessons, ${lessons.reduce((n, l) => n + stars(l.id), 0)} of ${lessons.length * 3} stars`;
       const chapterLessons = chapter.sections.flatMap((s) => s.lessons);
@@ -45,15 +45,7 @@ export function createAcademyView(hooks = {}) {
       if (section && section.lessons.every((l) => stars(l.id) > 0)) return { big: false, title: "Section complete", text: `${section.title}: ${count(section.lessons)}. On to the next one.` };
       return null;
     },
-    onComplete: (lesson) => {
-      // Practised mistakes come off the list.
-      if (lesson.fromGames) {
-        const state = getState();
-        state.gameMistakes = state.gameMistakes.filter((m) => !lesson.fromGames.includes(m.id));
-        saveState();
-      }
-      render();
-    },
+    onComplete: () => render(),
     onClose: () => {
       render();
       hooks.refresh?.();
@@ -119,7 +111,7 @@ export function createAcademyView(hooks = {}) {
     const fromGames = $("learnMistakes");
     fromGames.classList.toggle("hidden", mistakes === 0);
     fromGames.textContent = `Practise ${mistakes} mistake${mistakes === 1 ? "" : "s"} from your games`;
-    fromGames.onclick = practiseMistakes;
+    fromGames.onclick = () => hooks.onPracticeMistakes?.();
 
     // Open the chapter you are on the first time only; after that the toggles are yours.
     if (next && !autoOpened) {
@@ -365,26 +357,7 @@ export function createAcademyView(hooks = {}) {
     const target = targetElement();
     if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
   });
-  // Your own worst moments from reviewed games, as a short lesson: find the move you missed.
-  function practiseMistakes() {
-    const picked = getState().gameMistakes.slice(0, 6);
-    if (!picked.length) return;
-    const steps = picked.map((m) => ({
-      type: "move",
-      say: `You played ${m.played} here. Find a better move.`,
-      done: m.better || `${m.bestSan} was the move.`,
-      prompt: `Find a better move than ${m.played}.`,
-      fen: m.fen,
-      line: [m.best],
-      hint: m.idea || "Look for checks, captures and threats first.",
-      explain: m.why || "",
-    }));
-    const lesson = { id: "game-mistakes", title: "Your game mistakes", goal: "Fix the moves that cost you games", steps, fromGames: picked.map((m) => m.id) };
-    const chapter = { id: "game", number: 0, title: "Practice", subtitle: "", color: "#ff8a4c", icon: "flag", sections: [{ id: "game-s", title: "Your games", lessons: [lesson] }] };
-    runner.open(lesson, chapter);
-  }
-
   window.addEventListener("scroll", updateJump, { passive: true });
   window.addEventListener("resize", updateJump);
-  return { render, runner, updateJump, practiseMistakes };
+  return { render, runner, updateJump };
 }
