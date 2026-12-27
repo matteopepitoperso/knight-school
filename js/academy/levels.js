@@ -73,8 +73,8 @@ export function xpTodayOf(state = getState()) {
 }
 
 /**
- * Give XP for a lesson, a puzzle or a game. It counts towards the level and towards today's goal.
- * The caller saves the state. Shows a toast when the daily goal is reached (and, unless told not to, a level up).
+ * Give XP for a lesson, a puzzle or a game. It counts towards the level.
+ * The caller saves the state. Shows a toast on a level up, unless told not to.
  */
 export function awardXp(amount, { toastLevelUp = true } = {}) {
   const state = getState();

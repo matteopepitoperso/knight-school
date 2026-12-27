@@ -9,7 +9,7 @@ import { createProfileView, fetchSession, pullCloud, pushCloud } from "./js/prof
 import { currentStreak, defaultState, getState, loadState, mergeStates, replaceState, saveState, setCloudPush, subscribe, todayKey } from "./js/store.js";
 import { applyBoardTheme, DEFAULT_BOARD } from "./js/themes.js";
 import { audioReady, setHaptics, setMusic, setSfx, sound, unlockAudio } from "./js/sound.js";
-import { awardXp, levelFor, pieceSrc, xpTodayOf } from "./js/academy/levels.js";
+import { awardXp, levelFor, pieceSrc } from "./js/academy/levels.js";
 import { confetti, toast } from "./js/fx.js";
 import { deleteOnlineIfAny, initOnline } from "./js/online/online.js";
 
@@ -38,7 +38,6 @@ const puzzleView = createPuzzlesView({
   reset: $("resetBtn"),
   rating: $("ratingStat"),
   streak: document.createElement("b"), // the header shows the daily streak, not the puzzle streak
-  today: $("todayValue"),
 });
 
 const review = createReview({
@@ -47,7 +46,7 @@ const review = createReview({
   // The worst moments of a reviewed game are kept, so "practise what you are bad at" can use them.
   onMistakes: (list) => {
     const state = getState();
-    const have = new Set(state.gameMistakes.map((m) => m.id));
+    const have = new Set([...state.gameMistakes.map((m) => m.id), ...state.fixedMistakes]);
     state.gameMistakes = [...list.filter((m) => !have.has(m.id)), ...state.gameMistakes].slice(0, 40);
     saveState();
     updateAll();
@@ -62,7 +61,10 @@ const review = createReview({
   onFixed: ({ id }) => {
     const state = getState();
     state.gameMistakes = state.gameMistakes.filter((m) => m.id !== id);
-    awardXp(5);
+    if (!state.fixedMistakes.includes(id)) {
+      state.fixedMistakes = [...state.fixedMistakes, id].slice(-200);
+      awardXp(5); // only the first time this position is fixed
+    }
     saveState();
     updateAll();
   },

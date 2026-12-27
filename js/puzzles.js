@@ -3,7 +3,7 @@
 import { Chess } from "../vendor/chess.js";
 import { bindBoard, drawBoard, legalTargets, askPromotion, colorName, findKing } from "./board.js";
 import { addHistory, defaultState, getState, saveState, todayKey } from "./store.js";
-import { awardXp, xpTodayOf } from "./academy/levels.js";
+import { awardXp } from "./academy/levels.js";
 import { moveSound, sound, haptic } from "./sound.js";
 import { confetti } from "./fx.js";
 import { analyzeFen } from "./analysis.js";

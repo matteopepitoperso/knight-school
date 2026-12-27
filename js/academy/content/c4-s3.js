@@ -236,7 +236,8 @@ export default {
           ],
           "hint": "The king steps diagonally, next to the pawn.",
           "explain": "The king cannot come out of the corner while the black rook can check it. The white rook on the 4th rank is the bridge: it blocks the checks, so the king walks to safety and the pawn promotes.",
-          "done": "Yes! Kc7 walks out. When the rook checks, yours blocks and the pawn promotes."
+          "done": "Yes! Kc7 walks out. When the rook checks, yours blocks and the pawn promotes.",
+          "check": "legal"
         },
         {
           "type": "move",

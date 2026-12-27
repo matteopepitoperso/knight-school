@@ -567,6 +567,18 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   moved to Profile ("Your games": win rate by colour, peak rating, streak, average length, best win).
 - **Practice is the review screen again.** "Practise N mistakes from your games" (Learn, Play, Profile) opens each saved
   mistake as a puzzle that continues: find the move, then "Play on from here", then the next one.
+- **Focus mode in a game.** While a game is on (`body.in-game`) the tab bar is hidden, so the board, strips, buttons and a
+  one-row move list fit one screen (the board is sized to the height). The leave button saves the game ("Resume it
+  from Play"); Resign sits behind a "More" menu with a confirm; clocks read 0:12; captured pieces show as small icons; the
+  mover's avatar pulses; the board flashes on check. Leaving the Play tab by any other route clears the class in `setView`.
+- **Learn is one button and a list of chapters.** A chapter opens as a full-screen list of its sections and lessons
+  (`#chapterView`). The rank card, the progress card and the "My lesson" arrow are gone.
+- **Profile has three segments** (Stats, History, Settings) done with `data-seg` attributes and one CSS rule per segment.
+- **XP numbers are hidden, levels are not.** The header shows "Next: Rook"; the daily XP goal setting is gone; the header ring is Elo.
+- **Chapter 7, The middlegame** (plans, attacking the king, defending, trading and converting, coordinating pieces) was
+  written as five JSON files by agents and checked with `tools/academy-check-section.mjs` (the validator in its real
+  position, with Stockfish under `--full`). "Positions from your own games" is the practice of your saved mistakes, shown
+  at the top of chapter 7.
 - **Mistakes feed practice.** The worst blunders of each reviewed game are kept (`state.gameMistakes`, synced) and
   become a short lesson ("Practise N mistakes from your games" in Learn). A fixed mistake gives 5 XP.
 - **Game over is one clear choice**: a bottom sheet with Review and Back to play (and Rematch). The last game stays

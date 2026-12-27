@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0e1522">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Chess tactics, full games against bots, and a league. No XP limit, no paywall.">
+<meta name="description" content="Chess tactics, full games against bots, and a league. No paywall, no ads.">
 <title>Knight School - learn chess, no limits</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
 <link rel="stylesheet" href="styles.css">
@@ -35,7 +35,7 @@
 <header class="topbar">
   <button class="rank go-profile" type="button" title="Your level and what it unlocks" aria-label="Open your level">
     <span id="hdrBadge" class="level-badge mini" aria-hidden="true"></span>
-    <span class="rank-text"><b id="hdrLevel">Pawn</b><small id="hdrXp">150 XP to Knight</small></span>
+    <span class="rank-text"><b id="hdrLevel">Pawn</b><small id="hdrXp">Next: Knight</small></span>
   </button>
 
   <div class="top-stats" aria-label="Your numbers">
@@ -52,7 +52,6 @@
   <!-- Kept for the scripts that update them. -->
   <div class="meters hidden">
     <b id="playRatingValue">1000</b>
-    <b id="todayValue">0 / 5</b>
     <button id="accountBtn" type="button">Sign in</button>
   </div>
 </header>
@@ -394,6 +393,7 @@
 
 <!-- Game over: one clear choice, no scrolling. Review the game, or go back to play. -->
 <div id="gameOver" class="game-over hidden" role="dialog" aria-label="Game over">
+  <button id="goGrab" class="go-grab" type="button" aria-expanded="true" aria-label="Hide or show the result"><span></span></button>
   <div id="playResult" class="result hidden"></div>
   <button id="playReviewBtn" class="primary big hidden" type="button">Review this game</button>
   <div class="go-row">
@@ -426,7 +426,7 @@
       <div id="reviewPromo" class="promo hidden" role="dialog" aria-label="Choose a piece to promote to"></div>
     </div>
   </div>
-  <section id="reviewCard" class="review-card" aria-live="polite"></section>
+  <section id="reviewCard" class="review-card"></section>
   <nav class="review-nav" aria-label="Move through the game">
     <button id="reviewPrevSlip" class="round" type="button" aria-label="Previous slip">&laquo;</button>
     <button id="reviewPrev" class="round" type="button" aria-label="Previous move">&lsaquo;</button>
@@ -469,7 +469,7 @@
         <div><dt>Best run</dt><dd id="statBest">0</dd></div>
         <div><dt>Review</dt><dd id="statReview">0</dd></div>
       </dl>
-      <button id="reviewBtn" class="ghost wide" type="button" disabled>Practice mistakes</button>
+      <button id="reviewBtn" class="ghost wide" type="button" disabled>Practise mistakes</button>
       <button id="resetBtn" class="link center-link" type="button">Reset puzzle progress</button>
     </section>
 

@@ -11,6 +11,7 @@ const browser = await chromium.launch({ executablePath: exe });
 const ctx = await browser.newContext({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
 const page = await ctx.newPage();
 const wait = (ms) => page.waitForTimeout(ms);
+page.on("dialog", (d) => d.accept()); // Resign asks to confirm
 const shot = (name) => page.screenshot({ path: `${DIR}/${name}.png` });
 const instant = () => page.addStyleTag({ content: "html{scroll-behavior:auto!important} .view{animation:none!important} #freebuffSignIn{display:none!important}" });
 
@@ -48,7 +49,9 @@ await wait(500);
 await shot("1-path");
 
 // 2. a lesson, answered
-await page.evaluate(() => { const n = [...document.querySelectorAll(".node")].find((x) => x.querySelector(".node-name").textContent === "Knight forks"); n.click(); });
+await page.$$eval(".chapter-row2", (n) => n[2].click()); // chapter 3 holds the fork lessons
+await wait(400);
+await page.evaluate(() => { const n = [...document.querySelectorAll("#chapterBody .node")].find((x) => x.querySelector(".node-name").textContent === "Knight forks"); n.click(); });
 await wait(400);
 await page.$eval("#startGo", (e) => e.click());
 await wait(900);
@@ -59,6 +62,8 @@ await sq("d6"); await sq("c8");
 await wait(900);
 await shot("2-lesson");
 await page.click("#lessonClose");
+await wait(300);
+await page.$eval("#chapterClose", (e) => e.click());
 await wait(300);
 
 // 3. puzzles with homework
@@ -76,6 +81,7 @@ await page.evaluate(() => window.scrollTo(0, 0));
 await shot("4-opponents");
 
 // 5. setup sheet
+await page.$eval(".more-bots", (e) => e.click()); // the other opponents are behind a button
 await page.evaluate(() => { const c = [...document.querySelectorAll(".bot-card")].find((x) => x.textContent.includes("Noor")); c.scrollIntoView({ block: "center" }); c.click(); });
 await wait(700);
 await page.click('#segColor [data-value="w"]');
@@ -84,9 +90,9 @@ await wait(500);
 await shot("5-setup");
 await page.click("#sheetStart");
 await wait(800);
-await page.click("#playResign");
+await page.$eval("#playResign", (e) => e.click());
 await wait(500);
-await page.click("#playSetupBack");
+await page.$eval("#playNew", (e) => e.click());
 await wait(500);
 await page.evaluate(() => { const c = [...document.querySelectorAll(".bot-card")].find((x) => x.textContent.includes("Nib")); c.scrollIntoView({ block: "center" }); c.click(); });
 await wait(600);
@@ -104,7 +110,7 @@ await wait(600);
 await page.evaluate(() => window.scrollTo(0, 0));
 await wait(400);
 await shot("6-game");
-await page.click("#playResign");
+await page.$eval("#playResign", (e) => e.click());
 await wait(400);
 
 // 7. league

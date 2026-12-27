@@ -124,9 +124,18 @@ export function createPlayView(ui) {
     if (!game || !meta || !ui.onReview) return;
     ui.onReview({ moves: game.history(), color: meta.playerColor, opponent: meta.botName, result: meta.result });
   });
-  ui.newBtn.addEventListener("click", () => {
-    if (meta && meta.mode === "league" && meta.result && meta.onExit) meta.onExit();
-    else showSetup();
+  // Back to Play, or to the League for a league game. The game-over sheet always goes away first.
+  function leaveGame() {
+    const exit = meta && meta.mode === "league" ? meta.onExit : null;
+    showSetup();
+    if (exit) exit();
+  }
+  ui.newBtn.addEventListener("click", leaveGame);
+  // The result sheet can be tucked down to a handle, to look at the final position and the moves.
+  const grab = document.getElementById("goGrab");
+  grab.addEventListener("click", () => {
+    const tucked = ui.sheet.classList.toggle("tucked");
+    grab.setAttribute("aria-expanded", String(!tucked));
   });
   ui.lastGame.addEventListener("click", (event) => {
     const act = event.target.closest("[data-act]")?.dataset.act;
@@ -151,10 +160,9 @@ export function createPlayView(ui) {
     if (!meta) return;
     if (!meta.result && game.history().length) {
       saveOngoing();
-      toast("Game saved. Resume it from Play.");
+      toast("Game saved. It waits under Ongoing games in Play.");
     }
-    if (meta.mode === "league" && meta.onExit) meta.onExit();
-    else showSetup();
+    leaveGame(); // also stops the clock, so a timed game cannot run out while you are away
   });
   // Rematch: same opponent and rules, colours swapped.
   ui.again.addEventListener("click", () => {
@@ -162,10 +170,7 @@ export function createPlayView(ui) {
     const swapped = meta && meta.playerColor ? (meta.playerColor === "w" ? "b" : "w") : lastSetup.color;
     startGame({ ...lastSetup, color: swapped });
   });
-  ui.setupBack.addEventListener("click", () => {
-    if (meta && meta.mode === "league" && meta.result && meta.onExit) meta.onExit();
-    else showSetup();
-  });
+  ui.setupBack.addEventListener("click", leaveGame);
 
   buildBotCards();
   renderOngoing();
@@ -344,6 +349,8 @@ export function createPlayView(ui) {
     return getState().history.find((item) => item.kind !== "puzzle" && item.color && item.moves && item.plies >= 4) || null;
   }
 
+  const esc = (text) => String(text ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
   function renderLastGame() {
     const item = lastReviewable();
     const waiting = getState().gameMistakes.length;
@@ -351,7 +358,7 @@ export function createPlayView(ui) {
     if (!item) return;
     const verb = item.result === "win" ? "Won" : item.result === "draw" ? "Drew" : "Lost";
     ui.lastGame.innerHTML = `
-      <button type="button" class="lg-main" data-act="review"><span><small>Last game</small><b>${verb} against ${item.opponent || "a bot"}</b></span><span class="lg-go">Review</span></button>
+      <button type="button" class="lg-main" data-act="review"><span><small>Last game</small><b>${verb} against ${esc(item.opponent || "a bot")}</b></span><span class="lg-go">Review</span></button>
       ${waiting ? `<button type="button" class="lg-practise" data-act="practise"><b>Practise ${waiting} mistake${waiting === 1 ? "" : "s"} from your games</b><span aria-hidden="true">&rsaquo;</span></button>` : ""}`;
   }
 
@@ -532,7 +539,7 @@ export function createPlayView(ui) {
       const rated = item.botRating ? ` · ${item.botRating}` : "";
       button.innerHTML = `
         <span class="avatar">${faceImg(item.botName)}</span>
-        <span class="ongoing-text"><b>${item.botName}${rated}</b><small>${mine ? "Your move" : "Their move"} · ${Math.ceil(item.moves.length / 2)} moves${item.time !== "none" ? " · " + item.time : ""}</small></span>
+        <span class="ongoing-text"><b>${esc(item.botName)}${rated}</b><small>${mine ? "Your move" : "Their move"} · ${Math.ceil(item.moves.length / 2)} moves${item.time !== "none" ? " · " + item.time : ""}</small></span>
         <span class="tag">${item.mode === "league" ? "League" : "Bot"}</span>
         <span class="go">Resume</span>`;
       button.addEventListener("click", () => resumeGame(item));
@@ -895,6 +902,7 @@ export function createPlayView(ui) {
     if (meta.mode !== "league") ui.again.classList.remove("hidden");
     ui.resign.classList.add("hidden");
     ui.panel.classList.add("over");
+    ui.sheet.classList.remove("tucked");
     ui.sheet.classList.remove("hidden");
     ui.newBtn.textContent = meta.mode === "league" ? "Back to league" : "Back to play";
     ui.result.className = `result ${result}`;

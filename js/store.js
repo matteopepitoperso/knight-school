@@ -21,19 +21,20 @@ export function defaultState() {
       // Last choices in the new game sheet, and which tip cards you have dismissed.
       game: { color: "r", time: "none", help: true, evalBar: true },
       tips: [],
-      dailyGoal: 50, // XP a day
       haptics: true,
       rateAskedAt: 0,
       avatar: null, // { face: "bella" } or { photo: "data:image/jpeg..." }; null is the default face
     },
     // The Academy: your chosen level, XP, and the stars you earned on each lesson.
     academy: { level: null, xp: 0, lessons: {}, seen: [] },
-    // XP earned today, from lessons, puzzles and games. The ring in the header fills towards the daily goal.
+    // XP earned today, from lessons, puzzles and games (not shown any more; levels still use the total).
     xpToday: { date: "", xp: 0 },
     // Games you have started and not finished, so you can leave and come back to them.
     ongoing: [],
     // Your worst moments from reviewed games: { id, fen, best (uci), bestSan, played, why, idea, ... }. Practised in Learn.
     gameMistakes: [],
+    // Ids of mistakes you already fixed, so reviewing the same game again does not bring them back (or pay XP twice).
+    fixedMistakes: [],
     // Days you played in a row. `days` keeps the last 60 played dates (YYYY-MM-DD).
     daily: { streak: 0, best: 0, last: "", days: [] },
     // Rating over time: { at, kind: "puzzle" | "play", rating }.
@@ -108,6 +109,7 @@ export function loadState() {
     if (!Array.isArray(state.ratingLog)) state.ratingLog = [];
     if (!Array.isArray(state.ongoing)) state.ongoing = [];
     if (!Array.isArray(state.gameMistakes)) state.gameMistakes = [];
+    if (!Array.isArray(state.fixedMistakes)) state.fixedMistakes = [];
     if (!Array.isArray(state.daily.days)) state.daily.days = [];
     if (!Array.isArray(state.league.yourResults)) state.league.yourResults = [];
   }
@@ -132,6 +134,7 @@ export function replaceState(next, { push = true, silent = false } = {}) {
     ratingLog: Array.isArray(next.ratingLog) ? next.ratingLog : [],
     ongoing: Array.isArray(next.ongoing) ? next.ongoing : [],
     gameMistakes: Array.isArray(next.gameMistakes) ? next.gameMistakes : [],
+    fixedMistakes: Array.isArray(next.fixedMistakes) ? next.fixedMistakes : [],
   };
   if (!Array.isArray(state.daily.days)) state.daily.days = [];
   if (state.puzzles.today.date !== todayKey()) state.puzzles.today = { date: todayKey(), count: 0 };
@@ -317,7 +320,8 @@ export function mergeStates(local, remote) {
   out.history = trimHistory(byNewest([...(local.history || []), ...(remote.history || [])], (h) => h.id || `${h.at}`, (h) => h.at));
   out.ratingLog = byNewest([...(local.ratingLog || []), ...(remote.ratingLog || [])], (p) => `${p.kind}:${p.at}`, (p) => p.at, MAX_RATING_LOG).reverse();
   out.onlineDone = [...new Set([...(local.onlineDone || []), ...(remote.onlineDone || [])])].slice(-300);
-  out.gameMistakes = byNewest([...(local.gameMistakes || []), ...(remote.gameMistakes || [])], (m) => m.id, (m) => m.at, 40);
+  out.fixedMistakes = [...new Set([...(local.fixedMistakes || []), ...(remote.fixedMistakes || [])])].slice(-200);
+  out.gameMistakes = byNewest([...(local.gameMistakes || []), ...(remote.gameMistakes || [])], (m) => m.id, (m) => m.at, 40).filter((m) => !out.fixedMistakes.includes(m.id));
   out.ongoing = byNewest([...(local.ongoing || []), ...(remote.ongoing || [])], (g) => g.id, (g) => g.at, 12);
 
   // League: the furthest season and round.

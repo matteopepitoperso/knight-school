@@ -41,5 +41,7 @@ main(suite("game-mistakes", async (t) => {
 
   const left = await page.evaluate(() => JSON.parse(localStorage.getItem("knight-school-v2")).gameMistakes.length);
   assert.equal(left, 0, "a fixed mistake leaves the list");
+  const remembered = await page.evaluate(() => JSON.parse(localStorage.getItem("knight-school-v2")).fixedMistakes.length);
+  assert.equal(remembered, 1, "a fixed mistake is remembered, so reviewing the game again cannot bring it back or pay twice");
   assert.equal(await page.evaluate(() => document.getElementById("learnMistakes").classList.contains("hidden")), true, "the practice row disappears when the list is empty");
 }));

@@ -10,7 +10,7 @@ import { ROOT, main, suite } from "./lib.mjs";
 const args = process.argv.slice(2);
 const ALL = args.includes("--all");
 const ids = args.filter((a) => /^c\d$/.test(a));
-const chapterIds = ids.length ? ids : ALL ? ["c1", "c2", "c3", "c4", "c5", "c6"] : ["c1", "c3"];
+const chapterIds = ids.length ? ids : ALL ? ["c1", "c2", "c3", "c4", "c5", "c6", "c7"] : ["c1", "c3"];
 
 main(suite("lessons " + chapterIds.join(","), async (t) => {
   const chapters = [];

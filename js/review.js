@@ -228,6 +228,11 @@ export function createReview(hooks = {}) {
       if (analysis) setBar(analysis.score);
       $("reviewEvalNum").textContent = analysis ? evalNumber(analysis, data.color) : "…";
     } else if (mode === "try") {
+      const before = data.evals[tryState.ply];
+      if (before) {
+        setBar(before.score);
+        $("reviewEvalNum").textContent = evalNumber(before, data.color);
+      }
       game = tryState.game;
       last = tryState.last;
       locked = tryState.busy || tryState.solved;
@@ -353,7 +358,7 @@ export function createReview(hooks = {}) {
 
   /** Practise saved mistakes (see hooks.onMistakes). Each one is a puzzle that continues: find the move, then play on. */
   function practice(list) {
-    const items = (list || []).slice(0, 8);
+    const items = (list || []).filter((m) => m && m.fen && m.best && m.bestSan).slice(0, 8);
     if (!items.length) return;
     token += 1;
     practiceState = { items, index: 0 };
@@ -389,6 +394,7 @@ export function createReview(hooks = {}) {
   }
 
   function practiceNext() {
+    leaveModes();
     practiceState.index += 1;
     if (practiceState.index >= practiceState.items.length) {
       const count = fixed;
@@ -445,12 +451,13 @@ export function createReview(hooks = {}) {
     const best = entry.before.best;
     if (uciOf(move) === uciOf(best)) return solved(entry, "best");
 
-    tryState.busy = true;
-    tryState.msg = "Checking your move…";
+    const state = tryState;
+    state.busy = true;
+    state.msg = "Checking your move…";
     paint();
     const mine = token;
     const result = await analyzeFen(game.fen(), { sfDepth: 12, sfTime: 250, depth: 3, budget: 250 });
-    if (mine !== token || !tryState || mode !== "try") return;
+    if (mine !== token || tryState !== state || mode !== "try") return;
     const loss = Math.max(0, (clamp(entry.before.score) - clamp(result.score)) * data.sign);
     tryState.busy = false;
     if (loss <= 70) return solved(entry, "also");
@@ -462,7 +469,7 @@ export function createReview(hooks = {}) {
     tryState.msg = `${move.san} is not it. ${why}`;
     paint();
     await sleep(1400);
-    if (mine !== token || !tryState || mode !== "try" || tryState.solved) return;
+    if (mine !== token || tryState !== state || mode !== "try" || state.solved) return;
     game.undo();
     tryState.last = null;
     tryState.msg = "Try another move.";
@@ -489,18 +496,20 @@ export function createReview(hooks = {}) {
   /* ---------- play on from the better move ---------- */
 
   async function startPlay({ game, last, best, played }) {
-    playState = { game, last, selected: null, busy: false, over: false, status: "", base: 0, best, played };
+    const state = { game, last, selected: null, busy: false, over: false, status: "", base: 0, best, played };
+    playState = state;
     mode = "play";
     if (game.isGameOver()) return endPlay();
-    playState.busy = true;
+    state.busy = true;
     paint();
     await engineReply();
-    playState.base = game.history().length;
+    if (playState === state) state.base = game.history().length;
   }
 
   async function engineReply() {
     const mine = token;
     const state = playState;
+    if (!state) return;
     const game = state.game;
     const result = await analyzeFen(game.fen(), { sfDepth: 10, sfTime: 200, depth: 3, budget: 220 });
     if (mine !== token || playState !== state) return;
@@ -530,6 +539,7 @@ export function createReview(hooks = {}) {
     state.busy = true;
     paint();
     await sleep(250);
+    if (playState !== state) return;
     await engineReply();
   }
 
@@ -544,9 +554,11 @@ export function createReview(hooks = {}) {
   function takeBack() {
     if (!playState || playState.busy) return;
     const game = playState.game;
-    if (game.history().length < playState.base + 2) return;
-    game.undo();
-    game.undo();
+    // If your own move ended the game only one ply needs to go; otherwise your move and the reply.
+    const ownMoveLast = playState.over && game.turn() !== data.color;
+    const plies = ownMoveLast ? 1 : 2;
+    if (game.history().length < playState.base + plies) return;
+    for (let i = 0; i < plies; i += 1) game.undo();
     const last = game.history({ verbose: true }).slice(-1)[0];
     playState.last = last ? { from: last.from, to: last.to } : null;
     playState.over = false;
@@ -678,6 +690,7 @@ export function createReview(hooks = {}) {
   });
   card.addEventListener("click", (event) => {
     const target = event.target.closest("[data-act]");
+    if (target && target.dataset.act === "close") return close();
     if (!target || !data) return;
     const act = target.dataset.act;
     const entry = data.entries[mode === "try" ? tryState.ply : cur];

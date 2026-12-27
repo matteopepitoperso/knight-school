@@ -16,7 +16,7 @@ node tools/academy-validate.mjs js/academy/content/c3.js --fast   # structure an
 
 ```js
 export default {
-  id: "c3",                 // c1 .. c6
+  id: "c3",                 // c1 .. c7
   number: 3,
   title: "Tactics",
   subtitle: "Win material by force",
