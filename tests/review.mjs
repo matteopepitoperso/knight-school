@@ -59,39 +59,28 @@ main(suite("review", async (t) => {
     assert.deepEqual(await geo(), base, `layout is the same after step ${i + 1}`);
   }
 
-  // The better move is shown at once, with its reason, and the line can be played on straight away.
+  // The better move is shown at once, with its reason, and there are no buttons: the board is the way in.
   await page.evaluate(() => document.querySelector('#reviewChips [data-jump="blunder"]').click());
-  assert.match(await page.textContent("#reviewCard"), /Better: g6|Better: Qe7|Better:/, "the better move is named on the slip");
+  assert.match(await page.textContent("#reviewCard"), /Better:/, "the better move is named on the slip");
   assert.ok((await page.$$eval("#reviewBoard .board-arrows line, #reviewBoard .board-arrows path", (n) => n.length)) >= 2, "both arrows are drawn: your move and the better one");
-  await t.tap(page, '#reviewCard [data-act="playline"]');
-  await page.waitForFunction(() => /Playing on with/i.test(document.getElementById("reviewCard").textContent), null, { timeout: 10000 });
+  assert.equal(await page.$$eval("#reviewCard button", (n) => n.length), 0, "a mistake card has no buttons");
+
+  // Move a piece on the board: the game carries on from there against the engine.
+  const sq = (q) => t.tap(page, `#reviewBoard [data-square="${q}"]`);
+  await sq("g7"); await sq("g6"); // stops the mate
+  await page.waitForFunction(() => /Playing on/i.test(document.getElementById("reviewCard").textContent), null, { timeout: 20000 });
   await page.waitForFunction(() => !document.getElementById("reviewCard").textContent.includes("Thinking"), null, { timeout: 20000 });
-  await t.tap(page, '#reviewCard [data-act="back"]');
-  await page.waitForFunction(() => /Play this line/i.test(document.getElementById("reviewCard").textContent));
-
-  // The board is live on your own moves: just move a piece (no button) and the try starts.
-  await page.evaluate(() => document.querySelector('#reviewChips [data-jump="blunder"]').click());
-  const tapSq = (q) => t.tap(page, `#reviewBoard [data-square="${q}"]`);
-  await tapSq("g7"); await tapSq("g6");
-  await page.waitForFunction(() => /Yes!|That works/.test(document.getElementById("reviewCard").textContent), null, { timeout: 20000 });
-  await t.tap(page, '#reviewCard [data-act="back"]');
-  await page.waitForFunction(() => /Play this line/i.test(document.getElementById("reviewCard").textContent));
-
-  // Jump to the blunder, try a better move, then play on from it.
-  await page.evaluate(() => document.querySelector('#reviewChips [data-jump="blunder"]').click());
-  await t.tap(page, '#reviewCard [data-act="try"]');
-  await page.waitForFunction(() => /Find a better move/i.test(document.getElementById("reviewCard").textContent));
-  const sq = (s) => t.tap(page, `#reviewBoard [data-square="${s}"]`);
-  await sq("g7"); await sq("g6"); // attacks the queen and stops the mate
-  await page.waitForFunction(() => /Yes!|best move|Playing on/.test(document.getElementById("reviewCard").textContent), null, { timeout: 20000 });
-  // No button: the game carries on by itself from the better move.
-  await page.waitForFunction(() => /Playing on/i.test(document.getElementById("reviewCard").textContent), null, { timeout: 10000 });
-  // The engine answered, so it is Black's move again and the board answers a tap.
-  await page.waitForFunction(() => document.querySelector("#reviewBoard .sq.last") && !document.getElementById("reviewCard").textContent.includes("Thinking"), null, { timeout: 20000 });
-  await t.tap(page, '#reviewCard [data-act="back"]');
-  await page.waitForFunction(() => /Play this line/i.test(document.getElementById("reviewCard").textContent));
+  // After the engine's reply an arrow shows what you should play next (it is never played for you).
+  await page.waitForFunction(() => document.querySelectorAll("#reviewBoard .board-arrows line, #reviewBoard .board-arrows path").length >= 1, null, { timeout: 10000 });
+  // Keep playing: the eval bar follows this position and the game goes on.
+  const barBefore = await page.$eval("#reviewEvalFill", (e) => e.style.height);
+  await sq("a7"); await sq("a6");
+  await page.waitForFunction(() => !document.getElementById("reviewCard").textContent.includes("Thinking") && document.querySelectorAll("#reviewBoard .board-arrows line, #reviewBoard .board-arrows path").length >= 1, null, { timeout: 20000 });
+  assert.ok(typeof barBefore === "string" && barBefore.endsWith("%"), "the eval bar shows a value");
   f = await fits();
-  assert.ok(f.noScroll && f.boardAboveCard, "still fits after the try");
+  assert.ok(f.noScroll && f.boardAboveCard, "still fits after playing on");
+  await t.tap(page, '#reviewCard [data-act="back"]');
+  await page.waitForFunction(() => /Better:/i.test(document.getElementById("reviewCard").textContent));
 
   // A clear way out.
   await t.tap(page, "#reviewClose");

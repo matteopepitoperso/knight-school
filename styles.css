@@ -1315,3 +1315,7 @@ body.in-game { padding-bottom: calc(var(--safe-bottom) + 12px); }
   .review-card { height: calc(172px * var(--ts, 1)); }
   .review-graph { height: calc(26px * var(--ts, 1)); }
 }
+
+.rc-actions:empty { display: none; }
+.review-card { height: calc(184px * var(--ts, 1)); }
+@media (max-height: 700px) { .review-card { height: calc(164px * var(--ts, 1)); } }
