@@ -40,6 +40,7 @@ export function drawBoard(root, options) {
     hint = null,
     marks = null, // lessons: { squares: [{ sq, color }], arrows: [{ from, to, color }] }
     animate = true,
+    slow = false, // the computer's moves travel slowly, so you can watch them
   } = options;
 
   root.innerHTML = "";
@@ -103,10 +104,10 @@ export function drawBoard(root, options) {
   const previous = root._ply;
   root._ply = length;
   if (animate && lastMove) {
-    if (previous !== undefined && length === previous + 1) root._slide = { ply: length, move: lastMove, start: performance.now() };
+    if (previous !== undefined && length === previous + 1) root._slide = { ply: length, move: lastMove, start: performance.now(), slow };
     const slide = root._slide;
     if (slide && slide.ply === length && slide.move.from === lastMove.from && slide.move.to === lastMove.to) {
-      animateMove(root, game, lastMove, performance.now() - slide.start);
+      animateMove(root, game, lastMove, performance.now() - slide.start, slide.slow);
     }
   }
 }
@@ -115,7 +116,7 @@ export function drawBoard(root, options) {
 const SLIDE_BASE_MS = 300;
 const SLIDE_PER_SQUARE_MS = 25;
 
-function animateMove(root, game, move, elapsed = 0) {
+function animateMove(root, game, move, elapsed = 0, slow = false) {
   const moving = [{ from: move.from, to: move.to }];
   const piece = game.get(move.to);
   if (piece && piece.type === "k" && Math.abs(FILES.indexOf(move.from[0]) - FILES.indexOf(move.to[0])) === 2) {
@@ -131,12 +132,12 @@ function animateMove(root, game, move, elapsed = 0) {
     const dx = a.left - b.left;
     const dy = a.top - b.top;
     const squares = Math.max(Math.abs(dx), Math.abs(dy)) / (b.width || 1);
-    const duration = Math.round(SLIDE_BASE_MS + Math.min(squares, 7) * SLIDE_PER_SQUARE_MS);
+    const duration = Math.round((SLIDE_BASE_MS + Math.min(squares, 7) * SLIDE_PER_SQUARE_MS) * (slow ? 2.5 : 1));
     if (elapsed >= duration) continue;
     image.style.zIndex = "6";
     const slide = image.animate(
       [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0, 0)" }],
-      { duration, delay: -elapsed, easing: "cubic-bezier(0.25, 0.8, 0.3, 1)" },
+      { duration, delay: -elapsed, easing: slow ? "cubic-bezier(0.45, 0, 0.25, 1)" : "cubic-bezier(0.25, 0.8, 0.3, 1)" },
     );
     slide.onfinish = slide.oncancel = () => {
       image.style.zIndex = "";

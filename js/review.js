@@ -265,7 +265,8 @@ export function createReview(hooks = {}) {
       targets = selected ? legalTargets(game, selected) : new Map();
     }
 
-    drawBoard(board, { game, orientation: data.color, selected, targets, lastMove: last, hint, locked, animate: mode !== "browse", marks: arrows.length ? { arrows } : null });
+    const slow = mode === "play" && !!playState.engineMove && !!last && last.from === playState.engineMove.from && last.to === playState.engineMove.to;
+    drawBoard(board, { game, orientation: data.color, selected, targets, lastMove: last, hint, locked, animate: mode !== "browse", slow, marks: arrows.length ? { arrows } : null });
     renderCard();
     renderNav();
     fitBoard();
@@ -587,6 +588,8 @@ export function createReview(hooks = {}) {
       state.busy = false;
       return endPlay();
     }
+    await sleep(700); // let the piece finish its slow slide before the arrows appear
+    if (mine !== token || playState !== state) return;
     await suggestFor(state, mine);
   }
 

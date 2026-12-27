@@ -660,6 +660,7 @@ export function createPlayView(ui) {
       targets,
       lastMove,
       checkSquare: shown.inCheck() ? findKing(shown, shown.turn()) : null,
+      slow: !!lastShown && live && lastShown.color !== meta.playerColor, // the bot's piece travels slowly
       locked: !isPlayerTurn(),
       hint: live ? meta.hint : null,
       marks: arrow ? { arrows: [{ from: arrow.from, to: arrow.to, color: "gold" }] } : null,
