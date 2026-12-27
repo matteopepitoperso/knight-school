@@ -29,10 +29,8 @@ main(suite("game-mistakes", async (t) => {
   await page.waitForFunction(() => /Find a better move than Nf6/i.test(document.getElementById("reviewCard").textContent));
   const sq = (s) => t.tap(page, `#reviewBoard [data-square="${s}"]`);
   await sq("g7"); await sq("g6");
-  await page.waitForFunction(() => /Yes!/.test(document.getElementById("reviewCard").textContent), null, { timeout: 20000 });
 
-  // The puzzle continues: play on from the better move against the engine.
-  await t.tap(page, '#reviewCard [data-act="playon"]');
+  // The puzzle continues by itself: the game carries on from the better move, no button.
   await page.waitForFunction(() => /Playing on with g6 instead of Nf6/i.test(document.getElementById("reviewCard").textContent), null, { timeout: 10000 });
   await page.waitForFunction(() => !document.getElementById("reviewCard").textContent.includes("Thinking"), null, { timeout: 20000 });
   assert.match(await page.textContent('#reviewCard [data-act="back"]'), /Finish/);

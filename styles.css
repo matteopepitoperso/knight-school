@@ -1295,3 +1295,10 @@ body.in-game .tabbar { display: none; }
 @media (min-height: 780px) {
   .review-card { height: calc(228px * var(--ts, 1)); }
 }
+
+/* Focus mode hides the tab bar, so the page must not keep room for it (the board would shrink for nothing). */
+body.in-game { padding-bottom: calc(var(--safe-bottom) + 12px); }
+
+/* Practising mistakes has no slips row and no timeline: the board takes that room. */
+.review-screen.practicing .review-slot, .review-screen.practicing .review-graph { display: none; }
+.rc-yes { color: var(--teal); }

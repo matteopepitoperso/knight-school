@@ -579,6 +579,13 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   written as five JSON files by agents and checked with `tools/academy-check-section.mjs` (the validator in its real
   position, with Stockfish under `--full`). "Positions from your own games" is the practice of your saved mistakes, shown
   at the top of chapter 7.
+- **Never let a "fit the screen" safeguard read padding that is not real.** `body` reserves room for the tab bar; in focus
+  mode the bar is hidden, so a "give the overflow back to the board" loop shrank the in-game board to 245 px. The page
+  padding is now zero-ish in focus mode (`body.in-game`), and the loop only runs for the two one-screen layouts.
+- **Class names are global.** A new full-screen view called `.review` turned the old puzzle "Review" badge (`.badge.review`)
+  into a full-screen overlay that swallowed every tap. The view is now `.review-screen`.
+- **Finding the better move goes straight into the playable game** (no "Play on" button); the reason shows on top of the
+  card until your first move. On your own moves the review board is live: a move is a try (or a "what if" on a good move).
 - **Mistakes feed practice.** The worst blunders of each reviewed game are kept (`state.gameMistakes`, synced) and
   become a short lesson ("Practise N mistakes from your games" in Learn). A fixed mistake gives 5 XP.
 - **Game over is one clear choice**: a bottom sheet with Review and Back to play (and Rematch). The last game stays

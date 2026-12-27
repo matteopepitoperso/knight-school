@@ -73,7 +73,7 @@ main(suite("review", async (t) => {
   await page.evaluate(() => document.querySelector('#reviewChips [data-jump="blunder"]').click());
   const tapSq = (q) => t.tap(page, `#reviewBoard [data-square="${q}"]`);
   await tapSq("g7"); await tapSq("g6");
-  await page.waitForFunction(() => /Yes!/.test(document.getElementById("reviewCard").textContent), null, { timeout: 20000 });
+  await page.waitForFunction(() => /Yes!|That works/.test(document.getElementById("reviewCard").textContent), null, { timeout: 20000 });
   await t.tap(page, '#reviewCard [data-act="back"]');
   await page.waitForFunction(() => /Play this line/i.test(document.getElementById("reviewCard").textContent));
 
@@ -83,8 +83,8 @@ main(suite("review", async (t) => {
   await page.waitForFunction(() => /Find a better move/i.test(document.getElementById("reviewCard").textContent));
   const sq = (s) => t.tap(page, `#reviewBoard [data-square="${s}"]`);
   await sq("g7"); await sq("g6"); // attacks the queen and stops the mate
-  await page.waitForFunction(() => /Yes!/.test(document.getElementById("reviewCard").textContent), null, { timeout: 20000 });
-  await t.tap(page, '#reviewCard [data-act="playon"]');
+  await page.waitForFunction(() => /Yes!|best move|Playing on/.test(document.getElementById("reviewCard").textContent), null, { timeout: 20000 });
+  // No button: the game carries on by itself from the better move.
   await page.waitForFunction(() => /Playing on/i.test(document.getElementById("reviewCard").textContent), null, { timeout: 10000 });
   // The engine answered, so it is Black's move again and the board answers a tap.
   await page.waitForFunction(() => document.querySelector("#reviewBoard .sq.last") && !document.getElementById("reviewCard").textContent.includes("Thinking"), null, { timeout: 20000 });
