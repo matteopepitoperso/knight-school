@@ -5,7 +5,7 @@
 
 import { Chess } from "../vendor/chess.js";
 import { askPromotion, bindBoard, drawBoard, legalTargets } from "./board.js";
-import { analyzeFen, evalNumber, whiteShare } from "./analysis.js";
+import { analyzeFen, describeEval, evalNumber, whiteShare } from "./analysis.js";
 import { describeGood, describeTheirs, explainMove, whyGood } from "./review-explain.js";
 import { haptic, moveSound, sound } from "./sound.js";
 
@@ -246,6 +246,8 @@ export function createReview(hooks = {}) {
       locked = tryState.busy || tryState.solved;
       selected = tryState.selected;
       targets = selected ? legalTargets(game, selected) : new Map();
+      const playedMove = data.entries[tryState.ply].move;
+      if (playedMove.from && tryState.game.history().length === 0) arrows.push({ from: playedMove.from, to: playedMove.to, color: "red", dashed: true });
       if (tryState.hint >= 2 && !tryState.solved) hint = { from: data.entries[tryState.ply].before.best.from };
       if (tryState.shown) arrows.push({ from: data.entries[tryState.ply].before.best.from, to: data.entries[tryState.ply].before.best.to, color: "green" });
     } else {
@@ -255,6 +257,8 @@ export function createReview(hooks = {}) {
         setBar(playState.score);
         $("reviewEvalNum").textContent = evalNumber({ score: playState.score, mate: null }, data.color);
       }
+      // Gold: what your opponent just played. Green: what the engine would play for you.
+      if (playState.engineMove && !playState.busy) arrows.push({ from: playState.engineMove.from, to: playState.engineMove.to, color: "gold" });
       if (playState.suggest && !playState.busy && !playState.over) arrows.push({ from: playState.suggest.from, to: playState.suggest.to, color: "green" });
       locked = playState.busy || playState.over;
       selected = playState.selected;
@@ -383,7 +387,9 @@ export function createReview(hooks = {}) {
   function renderTryCard() {
     const entry = data.entries[tryState.ply];
     const exp = explain(entry);
-    const lines = [`<p class="rc-text"><b>Find a better move than ${esc(entry.move.san)}.</b> ${esc(tryState.msg || "Tap a piece, then where it goes.")}</p>`];
+    const ahead = entry.before && entry.before.score !== undefined ? describeEval(entry.before, data.color, "Your opponent") : "";
+    const lines = [`<p class="rc-text"><b>Find a better move than ${esc(entry.move.san)}</b> (the red dashed one). ${esc(tryState.msg || "Tap a piece, then where it goes.")}</p>`];
+    if (ahead && !tryState.msg) lines.push(`<p class="rc-hint-soft">The bar: ${esc(ahead)}</p>`);
     if (tryState.hint >= 1) lines.push(`<p class="rc-hint">${esc(exp.idea)}</p>`);
     if (tryState.hint >= 2) lines.push(`<p class="rc-hint">The glowing piece is the one to move.</p>`);
     const actions = `${button("hint", "Hint")}${button("showme", "Show me")}${button("back", practiceState ? "Skip" : "Back")}`;
@@ -392,7 +398,7 @@ export function createReview(hooks = {}) {
 
   function renderPlayCard() {
     const side = data.color === "w" ? "White" : "Black";
-    const status = playState.over ? playState.status : playState.busy ? "Thinking…" : `Your move (${side}). The green arrow shows what to play next.`;
+    const status = playState.over ? playState.status : playState.busy ? "Thinking…" : `${playState.engineMove ? `Your opponent played ${playState.engineMove.san} (gold arrow). ` : ""}Your move (${side}): the green arrow shows what to play next.`;
     const from = playState.best ? `Playing on with ${esc(playState.best)} instead of ${esc(playState.played)}` : "Playing on from here";
     const note = playState.note ? `<p class="rc-text"><b class="rc-yes">${esc(playState.note.title.replace(/\.$/, ""))}.</b> ${esc(playState.note.text)}</p>` : "";
     return setCard(`<div class="rc-head"><b>${from}</b></div>${note}<p class="${note ? "rc-hint-soft" : "rc-text"}">${esc(status)}</p>`, `${button("takeback", "Take back")}${button("back", practiceState ? practiceLabel() : "Back to review", "primary")}`);
@@ -561,13 +567,19 @@ export function createReview(hooks = {}) {
     if (!state) return;
     const game = state.game;
     state.suggest = null;
+    state.engineMove = null;
+    const started = performance.now();
     const result = await analyzeFen(game.fen(), { sfDepth: 10, sfTime: 200, depth: 3, budget: 220 });
     if (mine !== token || playState !== state) return;
     if (result) state.score = result.score;
+    // A beat of thinking time, so the reply is not a blink you miss.
+    await sleep(Math.max(0, 900 - (performance.now() - started)));
+    if (mine !== token || playState !== state) return;
     if (result && result.best) {
       const move = game.move({ from: result.best.from, to: result.best.to, promotion: result.best.promotion });
       if (move) {
         state.last = { from: move.from, to: move.to };
+        state.engineMove = { from: move.from, to: move.to, san: move.san };
         moveSound(move, game.inCheck());
       }
     }
@@ -604,6 +616,7 @@ export function createReview(hooks = {}) {
     state.last = { from, to };
     state.note = null;
     state.suggest = null;
+    state.engineMove = null;
     moveSound(move, game.inCheck());
     if (game.isGameOver()) return endPlay();
     state.busy = true;

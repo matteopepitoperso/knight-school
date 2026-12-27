@@ -112,8 +112,8 @@ export function drawBoard(root, options) {
 }
 
 // About 200 to 300 ms: slow enough to follow the move, fast enough to feel smooth. Longer moves take a little longer.
-const SLIDE_BASE_MS = 210;
-const SLIDE_PER_SQUARE_MS = 20;
+const SLIDE_BASE_MS = 300;
+const SLIDE_PER_SQUARE_MS = 25;
 
 function animateMove(root, game, move, elapsed = 0) {
   const moving = [{ from: move.from, to: move.to }];

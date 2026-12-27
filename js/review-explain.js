@@ -94,6 +94,44 @@ function phraseForValue(value) {
   return "a pawn";
 }
 
+// Enemy pieces (not kings) that the piece on `square` attacks, ignoring whose turn it is.
+function attackedFrom(game, square) {
+  const piece = game.get(square);
+  if (!piece) return [];
+  const file = "abcdefgh".indexOf(square[0]);
+  const rank = Number(square[1]) - 1;
+  const out = [];
+  const look = (f, r) => {
+    if (f < 0 || f > 7 || r < 0 || r > 7) return true;
+    const sq = "abcdefgh"[f] + (r + 1);
+    const there = game.get(sq);
+    if (there && there.color !== piece.color && there.type !== "k") out.push({ piece: there.type, square: sq });
+    return !!there; // a piece stops a slide
+  };
+  const slide = (dirs) => {
+    for (const [df, dr] of dirs) {
+      let f = file + df;
+      let r = rank + dr;
+      while (!look(f, r)) {
+        f += df;
+        r += dr;
+      }
+    }
+  };
+  const diag = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+  const orth = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  if (piece.type === "n") for (const [df, dr] of [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]]) look(file + df, rank + dr);
+  else if (piece.type === "b") slide(diag);
+  else if (piece.type === "r") slide(orth);
+  else if (piece.type === "q") slide([...diag, ...orth]);
+  else if (piece.type === "p") {
+    const dr = piece.color === "w" ? 1 : -1;
+    look(file - 1, rank + dr);
+    look(file + 1, rank + dr);
+  }
+  return out;
+}
+
 function piecesAfter(fen, san) {
   const game = load(fen);
   if (!game) return null;
@@ -122,6 +160,13 @@ export function whyGood({ fen, move, analysis, sign, ply = 30 }) {
   }
   const mine = game && detail ? detail.color : null;
   const threats = mine ? threatsAgainst(fen, mine) : [];
+  // A fork: the moved piece gives check or attacks two valuable pieces at once.
+  if (game && detail) {
+    const targets = attackedFrom(game, detail.to).filter((t) => VALUE[t.piece] >= 3 && t.square !== detail.to);
+    const big = targets.sort((a, b) => VALUE[b.piece] - VALUE[a.piece]);
+    if (game.inCheck() && big.length) return `it gives check and attacks the ${nameOf(big[0].piece)} on ${big[0].square} at the same time, so you win it next.`;
+    if (big.length >= 2) return `it attacks the ${nameOf(big[0].piece)} on ${big[0].square} and the ${nameOf(big[1].piece)} on ${big[1].square} at once, so one of them falls.`;
+  }
   if (detail && detail.captured) {
     const probe = piecesAfter(fen, move.san);
     const recapture = probe ? probe.moves({ verbose: true }).some((reply) => reply.to === detail.to && reply.captured) : false;

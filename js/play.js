@@ -829,7 +829,11 @@ export function createPlayView(ui) {
     // With a clock the bot thinks for a share of its remaining time, so a fast game stays fast.
     const botSide = meta.playerColor === "w" ? "b" : "w";
     const share = meta.clock ? Math.max(60, Math.min(1500, meta.clock[botSide] / 30)) : null;
+    const started = performance.now();
     const move = await engineMove(fen, share ? { level, budget: Math.min(level.budget ?? 800, share), movetime: Math.min(350, share) } : { level });
+    if (session !== meta || meta.result) return;
+    // The reply should not be a blink: at least a short beat in a relaxed game, a tiny one with a clock.
+    await sleep(Math.max(0, (meta.clock ? 250 : 900) - (performance.now() - started)));
     if (session !== meta || meta.result) return;
 
     if (!move) {
