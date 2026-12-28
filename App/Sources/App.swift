@@ -7,6 +7,30 @@ import WebKit
 
 private let fallbackURL = AppSchemeHandler.home
 
+/// The page tells the shell which theme it wears, so the status bar and the colour behind the web view match.
+final class ThemeState: ObservableObject {
+    static let shared = ThemeState()
+    @Published var dark = false
+    @Published var background = Color(red: 0.957, green: 0.945, blue: 0.918) // #f4f1ea, Sober
+
+    func set(dark: Bool, hex: String) {
+        let clean = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+        guard clean.count == 6, let value = UInt32(clean, radix: 16) else { return }
+        self.dark = dark
+        background = Color(red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255, blue: Double(value & 0xFF) / 255)
+    }
+}
+
+struct Root: View {
+    @ObservedObject private var theme = ThemeState.shared
+
+    var body: some View {
+        WebScreen()
+            .preferredColorScheme(theme.dark ? .dark : .light)
+            .onOpenURL { PushBridge.shared.open(url: $0) } // knightschool://join/CODE
+    }
+}
+
 @main
 struct KnightSchool: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
@@ -20,15 +44,14 @@ struct KnightSchool: App {
 
     var body: some Scene {
         WindowGroup {
-            WebScreen()
-                .preferredColorScheme(.light)
-                .onOpenURL { PushBridge.shared.open(url: $0) } // knightschool://join/CODE
+            Root()
         }
     }
 }
 
 struct WebScreen: View {
     @State private var loading = true
+    @ObservedObject private var theme = ThemeState.shared
 
     private var url: URL {
         guard let value = Bundle.main.object(forInfoDictionaryKey: "AppURL") as? String,
@@ -38,7 +61,7 @@ struct WebScreen: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0.953, green: 0.925, blue: 0.867).ignoresSafeArea() // #f3ecdd, the page background
+            theme.background.ignoresSafeArea() // the page background, set by the page
             // Edge to edge: the page pads itself for the notch and the home bar, so no bars show.
             WebView(url: url, loading: $loading).ignoresSafeArea()
             if loading {
@@ -63,6 +86,7 @@ struct WebView: UIViewRepresentable {
         config.userContentController.add(context.coordinator, name: "apple")
         config.userContentController.add(context.coordinator, name: "notify")
         config.userContentController.add(context.coordinator, name: "haptic")
+        config.userContentController.add(context.coordinator, name: "theme")
         config.userContentController.add(context.coordinator, name: "rate")
         config.userContentController.add(context.coordinator, name: "push")
         config.userContentController.addScriptMessageHandler(context.coordinator.cloud, contentWorld: .page, name: "cloud")
@@ -176,6 +200,14 @@ struct WebView: UIViewRepresentable {
             }
             if message.name == "push" {
                 PushBridge.shared.handle(message.body)
+                return
+            }
+            if message.name == "theme" {
+                if let body = message.body as? [String: Any] {
+                    let dark = body["dark"] as? Bool ?? false
+                    let hex = body["bg"] as? String ?? ""
+                    DispatchQueue.main.async { ThemeState.shared.set(dark: dark, hex: hex) }
+                }
                 return
             }
             if message.name == "haptic" {

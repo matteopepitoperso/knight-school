@@ -6,7 +6,7 @@ import { faceImg, myFaceImg, PRESET_FACES } from "./faces.js";
 import { applyBoardTheme, boardTheme, DEFAULT_BOARD, renderBoardPicker } from "./themes.js";
 import { BOARD_LEVEL, isBoardUnlocked, LEVELS, levelFor, pieceSrc, unlockText } from "./academy/levels.js";
 import { toast } from "./fx.js";
-import { ACTIONS, PALETTES, applyPalette } from "./palettes.js";
+import { PALETTES, applyPalette } from "./palettes.js";
 import { gamesToPgn, outcomeFor, parsePgn, sharePgn, sideFor } from "./pgn.js";
 
 /* ---------- server ---------- */
@@ -229,30 +229,19 @@ export function createProfileView(ui) {
     render();
   });
 
-  /* ---------- colours: tap a palette or an action colour and the whole app changes ---------- */
+  /* ---------- colours: three themes, tap one and the whole app changes ---------- */
 
   function renderColours(state) {
-    const id = String(state.profile.palette || "6");
-    const action = state.profile.action || "";
-    $("paletteList").innerHTML = PALETTES.map((p) => `<button type="button" role="radio" aria-checked="${p.id === id}" class="pal-opt${p.id === id ? " on" : ""}" data-pal="${p.id}"><span class="pal-dots">${[p.primary, p.pos, p.info, p.warn, p.neg, p.ch[3]].map((c) => `<i style="background:${c}"></i>`).join("")}</span><b>${p.name}</b></button>`).join("");
-    $("actionList").innerHTML = `<button type="button" role="radio" aria-checked="${!action}" class="act-opt${action ? "" : " on"}" data-act="" aria-label="Palette default"><i class="act-auto">Auto</i></button>` + ACTIONS.map((a) => `<button type="button" role="radio" aria-checked="${a.color === action}" class="act-opt${a.color === action ? " on" : ""}" data-act="${a.color}" aria-label="${a.name}"><i style="background:${a.color}"></i></button>`).join("");
+    const id = PALETTES.some((p) => p.id === state.profile.theme) ? state.profile.theme : "sober";
+    $("paletteList").innerHTML = PALETTES.map((p) => `<button type="button" role="radio" aria-checked="${p.id === id}" class="pal-opt${p.id === id ? " on" : ""}" data-pal="${p.id}"><span class="pal-dots">${[p.bg, p.primary, p.pos, p.warn, p.neg].map((c) => `<i style="background:${c}"></i>`).join("")}</span><span class="pal-text"><b>${p.name}</b><small>${p.note}</small></span></button>`).join("");
   }
   $("paletteList").addEventListener("click", (event) => {
     const opt = event.target.closest("[data-pal]");
     if (!opt) return;
     const state = getState();
-    state.profile.palette = opt.dataset.pal;
+    state.profile.theme = opt.dataset.pal;
     saveState();
-    applyPalette(state.profile.palette, state.profile.action || "");
-    renderColours(state);
-  });
-  $("actionList").addEventListener("click", (event) => {
-    const opt = event.target.closest(".act-opt");
-    if (!opt) return;
-    const state = getState();
-    state.profile.action = opt.dataset.act || "";
-    saveState();
-    applyPalette(state.profile.palette || "6", state.profile.action);
+    applyPalette(state.profile.theme);
     renderColours(state);
   });
 

@@ -329,7 +329,7 @@ subscribe(updateAll);
 async function boot() {
   loadState();
   applyBoardTheme(getState().profile.board || DEFAULT_BOARD);
-  applyPalette(getState().profile.palette || "6", getState().profile.action || "");
+  applyPalette(getState().profile.theme || "sober");
   applyCoords();
   applySound();
   renderTips();
