@@ -314,7 +314,7 @@ export function whyGood({ fen, move, analysis, sign, ply = 30 }) {
     if (now.length < threats.length) return `it deals with the threat to your ${nameOf(threats[0].piece)} on ${threats[0].square}.`;
   }
   const created = threatsAgainst(afterFen, enemy).filter((t) => t.gain >= 3);
-  if (created.length) return `it threatens to win the ${nameOf(created[0].piece)} on ${created[0].square}.`;
+  if (!contradicted && created.length) return `it threatens to win the ${nameOf(created[0].piece)} on ${created[0].square}.`;
   // A promotion later in the line: this move is the first step.
   const promoAt = pv.findIndex((u, i) => i % 2 === 0 && u.length === 5);
   if (promoAt > 0) return `it is the first step of a promotion: a pawn becomes a queen within ${Math.floor(promoAt / 2) + 1} moves${idea}.`;

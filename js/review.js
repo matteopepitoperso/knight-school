@@ -140,13 +140,38 @@ export function createReview(hooks = {}) {
       const left = i >= 3 ? Math.max(1, Math.round(((performance.now() - startedAt) / i) * (fens.length - i) / 1000)) : null;
       $("reviewProgressText").textContent = `Checking move ${Math.ceil(i / 2)} of ${Math.ceil(played.length / 2)}${left ? ` · about ${left} s left` : ""}`;
       $("reviewProgressBar").style.width = `${Math.round((i / fens.length) * 100)}%`;
-      const got = await analyzeFen(fens[i], { sfDepth: 14, sfTime: 300, depth: 4, budget: 320 });
+      const got = await analyzeFen(fens[i], { sfDepth: 16, sfTime: 400, depth: 4, budget: 320 });
       if (mine !== token) return;
       evals.push(got);
       if (i === cur && mode === "browse") paint();
     }
 
     const sign = color === "w" ? 1 : -1;
+
+    // Second look, longer: the "better move" must hold up a few moves down the line, so the moves that look like
+    // slips are searched again, much deeper, before anything is said about them. A slip that disappears is dropped.
+    const winShare = (cp) => whiteShare(clamp(cp) * sign);
+    const rough = played
+      .map((move, ply) => ({ ply, loss: move.color === color && evals[ply] && evals[ply + 1] ? Math.max(0, winShare(evals[ply].score) - winShare(evals[ply + 1].score)) * 1600 : 0 }))
+      .filter((item) => item.loss >= 50)
+      .sort((a, b) => b.loss - a.loss)
+      .slice(0, 8);
+    const redo = new Set();
+    for (const item of rough) {
+      redo.add(item.ply);
+      redo.add(item.ply + 1);
+    }
+    let done = 0;
+    for (const index of [...redo].sort((a, b) => a - b)) {
+      if (mine !== token) return;
+      done += 1;
+      $("reviewProgressText").textContent = `Double-checking the key moves (${done} of ${redo.size})`;
+      $("reviewProgressBar").style.width = `${Math.round((done / redo.size) * 100)}%`;
+      const deep = await analyzeFen(fens[index], { sfDepth: 20, sfTime: 1100, depth: 4, budget: 320 });
+      if (mine !== token) return;
+      if (deep && deep.engine === "stockfish") evals[index] = deep;
+    }
+
     const entries = played.map((move, ply) => {
       const before = evals[ply];
       const after = evals[ply + 1];
@@ -592,7 +617,7 @@ export function createReview(hooks = {}) {
     state.msg = "Checking your move…";
     paint();
     const mine = token;
-    const result = await analyzeFen(game.fen(), { sfDepth: 12, sfTime: 250, depth: 3, budget: 250 });
+    const result = await analyzeFen(game.fen(), { sfDepth: 16, sfTime: 450, depth: 3, budget: 250 });
     if (mine !== token || tryState !== state || mode !== "try") return;
     const loss = Math.max(0, (clamp(entry.before.score) - clamp(result.score)) * data.sign);
     tryState.busy = false;
@@ -651,7 +676,7 @@ export function createReview(hooks = {}) {
     state.suggest = null;
     state.engineMove = null;
     const started = performance.now();
-    const result = await analyzeFen(game.fen(), { sfDepth: 10, sfTime: 200, depth: 3, budget: 220 });
+    const result = await analyzeFen(game.fen(), { sfDepth: 16, sfTime: 450, depth: 3, budget: 220 });
     if (mine !== token || playState !== state) return;
     if (result) state.score = result.score;
     // A beat of thinking time, so the reply is not a blink you miss.
@@ -680,7 +705,7 @@ export function createReview(hooks = {}) {
     state.busy = true;
     paint();
     const fen = state.game.fen();
-    const next = await analyzeFen(fen, { sfDepth: 12, sfTime: 220, depth: 3, budget: 220 });
+    const next = await analyzeFen(fen, { sfDepth: 14, sfTime: 320, depth: 3, budget: 220 });
     if (mine !== token || playState !== state || state.game.fen() !== fen) return;
     if (next) {
       state.score = next.score;
