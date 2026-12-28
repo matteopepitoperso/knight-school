@@ -6,6 +6,7 @@ import { faceImg, myFaceImg, PRESET_FACES } from "./faces.js";
 import { applyBoardTheme, boardTheme, DEFAULT_BOARD, renderBoardPicker } from "./themes.js";
 import { BOARD_LEVEL, isBoardUnlocked, LEVELS, levelFor, pieceSrc, unlockText } from "./academy/levels.js";
 import { toast } from "./fx.js";
+import { outcomeFor, parsePgn, sideFor } from "./pgn.js";
 
 /* ---------- server ---------- */
 
@@ -227,6 +228,65 @@ export function createProfileView(ui) {
     render();
   });
 
+  /* ---------- import a game from another app (PGN) ---------- */
+
+  const pgnSheet = $("pgnSheet");
+  const pgnText = $("pgnText");
+  const pgnSide = $("pgnSide");
+  const pgnMsg = $("pgnMsg");
+  let pgnColor = "";
+  const showPgn = (on) => {
+    pgnSheet.classList.toggle("hidden", !on);
+    if (on) {
+      pgnMsg.textContent = "";
+      pgnSide.classList.add("hidden");
+      pgnColor = "";
+    }
+  };
+  $("pgnImportOpen").addEventListener("click", () => showPgn(true));
+  $("pgnClose").addEventListener("click", () => showPgn(false));
+  $("pgnBackdrop").addEventListener("click", () => showPgn(false));
+  $("pgnPaste").addEventListener("click", async () => {
+    try {
+      pgnText.value = await navigator.clipboard.readText();
+      pgnMsg.textContent = pgnText.value ? "" : "The clipboard is empty.";
+    } catch {
+      pgnMsg.textContent = "Paste is blocked here. Press and hold in the box below, then choose Paste.";
+      pgnText.focus();
+    }
+  });
+  pgnSide.addEventListener("click", (event) => {
+    const side = event.target.closest("[data-side]");
+    if (!side) return;
+    pgnColor = side.dataset.side;
+    pgnSide.querySelectorAll("[data-side]").forEach((b) => b.classList.toggle("on", b === side));
+    pgnMsg.textContent = "";
+  });
+  $("pgnGo").addEventListener("click", () => {
+    const parsed = parsePgn(pgnText.value);
+    if (parsed.error) {
+      pgnMsg.textContent = parsed.error;
+      return;
+    }
+    const state = getState();
+    const color = pgnColor || sideFor(parsed, state.profile.name);
+    if (!color) {
+      pgnSide.classList.remove("hidden");
+      pgnMsg.textContent = `${parsed.white || "White"} against ${parsed.black || "Black"}. Tap the side you played, then Review again.`;
+      return;
+    }
+    const opponent = (color === "w" ? parsed.black : parsed.white) || "Opponent";
+    state.history.unshift({
+      id: `pgn-${Date.now()}`, at: Date.now(), kind: "game", opponent, color, moves: parsed.moves.join(" "), plies: parsed.moves.length,
+      result: outcomeFor(parsed, color), ratingBefore: 0, ratingAfter: 0, imported: true, reason: "Imported",
+    });
+    saveState();
+    showPgn(false);
+    pgnText.value = "";
+    render();
+    if (ui.onReview) ui.onReview({ moves: parsed.moves, color, opponent, result: outcomeFor(parsed, color) });
+  });
+
   ui.clearHistory.addEventListener("click", () => {
     if (!window.confirm("Clear your game history? Your ratings stay.")) return;
     getState().history = [];
@@ -377,7 +437,7 @@ export function createProfileView(ui) {
   function renderGameStats(state) {
     const box = document.getElementById("gameStats");
     if (!box) return;
-    const games = state.history.filter((item) => item.kind !== "puzzle" && item.result);
+    const games = state.history.filter((item) => item.kind !== "puzzle" && item.result && !item.imported); // imported games never count in your record
     if (!games.length) {
       box.innerHTML = `<p class="gstats-empty">Play a game and your record shows up here.</p>`;
       return;
@@ -483,6 +543,7 @@ export function createProfileView(ui) {
     $("sfxToggle").checked = state.profile.sfx !== false;
     $("musicToggle").checked = state.profile.music !== false;
     $("hapticsToggle").checked = state.profile.haptics !== false;
+    $("coordsToggle").checked = state.profile.coords === true;
 
     renderGameStats(state);
 
@@ -504,7 +565,7 @@ export function createProfileView(ui) {
       const reviewable = item.kind !== "puzzle" && item.color && item.moves && item.plies >= 4;
       if (reviewable) row.dataset.review = String(state.history.indexOf(item));
       row.innerHTML = `
-        <span class="pill ${item.result}">${RESULT_LABEL[item.result] || item.result}</span>
+        <span class="pill ${item.result}">${RESULT_LABEL[item.result] || item.result || "Game"}</span>
         <span class="history-text">
           <b>${KIND_LABEL[item.kind] || "Game"} · ${item.opponent || "bot"}</b>
           <small>${timeAgo(item.at)}${item.reason ? " · " + item.reason : ""}${reviewable ? " · tap to review" : ""}</small>

@@ -155,8 +155,12 @@ function lineThrough(game, square) {
         if (!front) front = { piece: there.type, square: sqName(f, r) };
         else {
           const value = (t) => (t === "k" ? 100 : VALUE[t]);
-          if (front.piece !== "k" && value(there.type) > value(front.piece)) return { kind: "pin", front, back: { piece: there.type, square: sqName(f, r) } };
-          if (value(front.piece) > value(there.type) && value(there.type) >= 1) return { kind: "skewer", front, back: { piece: there.type, square: sqName(f, r) } };
+          const backSquare = sqName(f, r);
+          // Only a real gain counts: the king behind (absolute pin), or a piece that is unprotected or worth more than the attacker.
+          const defended = game.board().flat().some((q) => q && q.color === there.color && q.square !== backSquare && attackSet(game, q.square).some((t) => t.square === backSquare));
+          const wins = there.type === "k" || !defended || VALUE[there.type] > VALUE[piece.type];
+          if (wins && front.piece !== "k" && value(there.type) > value(front.piece)) return { kind: "pin", front, back: { piece: there.type, square: backSquare } };
+          if (wins && value(front.piece) > value(there.type) && value(there.type) >= 1) return { kind: "skewer", front, back: { piece: there.type, square: backSquare } };
           break;
         }
       }

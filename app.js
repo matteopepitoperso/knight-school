@@ -315,6 +315,7 @@ subscribe(updateAll);
 async function boot() {
   loadState();
   applyBoardTheme(getState().profile.board || DEFAULT_BOARD);
+  applyCoords();
   applySound();
   renderTips();
   celebrateStreak(); // sets the baseline before anything is played
@@ -470,6 +471,12 @@ function tryUnlock() {
 }
 for (const name of UNLOCK_EVENTS) window.addEventListener(name, tryUnlock, true);
 
+const applyCoords = () => document.body.classList.toggle("show-coords", getState().profile.coords === true);
+$("coordsToggle").addEventListener("change", (event) => {
+  getState().profile.coords = event.target.checked;
+  saveState();
+  applyCoords();
+});
 for (const [id, key] of [["sfxToggle", "sfx"], ["musicToggle", "music"], ["hapticsToggle", "haptics"]]) {
   $(id).addEventListener("change", (event) => {
     getState().profile[key] = event.target.checked;

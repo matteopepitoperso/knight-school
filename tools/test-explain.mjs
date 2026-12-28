@@ -64,4 +64,8 @@ assert.match(describeTheirs({ fen: "r1b3r1/1pq1npkp/4p3/PBnp2N1/4P1Q1/2N5/PP1B1P
 assert.match(describeGood({ fen: "4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1", move: { san: "Bb5" }, analysis: null, color: "w", ply: 40 }), /pins the knight on c6 to the king/i);
 assert.match(describeGood({ fen: "4k2r/8/8/8/8/8/8/R3K3 w - - 0 1", move: { san: "Ra8+" }, analysis: null, color: "w", ply: 40 }), /skewers the king on e8/i);
 
+// 10. A "skewer" that wins a defended pawn for a bishop is not a skewer (Matteo's Be6 position); a loose rook behind is.
+assert.doesNotMatch(describeGood({ fen: "4k3/5b2/8/3N4/8/8/P7/R3K3 b - - 0 1", move: { san: "Be6" }, analysis: null, color: "b", ply: 14 }), /skewer/i);
+assert.match(describeGood({ fen: "4k3/5b2/8/3Q4/8/8/R7/4K3 b - - 0 1", move: { san: "Be6" }, analysis: null, color: "b", ply: 14 }), /skewer/i);
+
 console.log("PASS explain");

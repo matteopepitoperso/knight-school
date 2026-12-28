@@ -608,3 +608,7 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
   (see `appstore/PLAYBOOK.md`).
 
 - **The store capture script must follow UI changes.** Focus mode hides the tab bar, so a capture that resigned and then tapped the League tab timed out. Leave a game with the cross (`#playLeave`), which brings the tab bar back.
+
+- **A claimed tactic must survive one reply.** "Skewers the knight, the pawn behind is taken" was true on paper but the pawn was defended: a bishop for a pawn. Pin and skewer wording now requires the piece behind to be a net win (undefended, worth more than the attacker, or the king).
+- **PGN is the bridge to other apps.** `js/pgn.js` (export with names/date/result, tolerant import, side from the player name, else ask). Imported games are flagged `imported`, never counted in your record, but feed review and mistake practice.
+- **Calm board = less chrome, not fewer features.** Coordinates are a setting (off by default), one slim row per player, icon-only dock, no board frame in a game; the eval strip and the "who is ahead" text stay as the pro layer.

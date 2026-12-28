@@ -12,6 +12,7 @@ import { faceImg, myFaceImg } from "./faces.js";
 import { moveSound, sound, haptic } from "./sound.js";
 import { confetti } from "./fx.js";
 import { hintFor } from "./review-explain.js";
+import { sharePgn, toPgn } from "./pgn.js";
 import { analyzeFen, describeEval, evalNumber, whiteShare } from "./analysis.js";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -150,6 +151,13 @@ export function createPlayView(ui) {
   ui.menuBtn.addEventListener("click", () => showMenu(true));
   document.getElementById("gameMenuClose").addEventListener("click", () => showMenu(false));
   document.getElementById("gameMenuBackdrop").addEventListener("click", () => showMenu(false));
+  document.getElementById("playPgn").addEventListener("click", async () => {
+    showMenu(false);
+    if (!game || !meta) return;
+    const how = await sharePgn(toPgn({ moves: game.history(), color: meta.playerColor, opponent: meta.botName, result: meta.result || "", player: getState().profile.name }), "Chess game");
+    if (how === "copied") toast("PGN copied");
+    else if (how === "failed") toast("Could not copy the PGN");
+  });
   ui.resign.addEventListener("click", () => {
     showMenu(false);
     if (!meta || meta.result) return;
@@ -408,6 +416,9 @@ export function createPlayView(ui) {
     const sentence = analysis.over ? "" : describeEval(analysis, meta.playerColor, meta.botName);
     const number = analysis.over ? "" : evalNumber(analysis, meta.playerColor);
     ui.evalText.textContent = sentence ? `${sentence.replace(/\.$/, "")} · ${number}` : "";
+    const mineScore = (analysis.score * (meta.playerColor === "w" ? 1 : -1)) / 100;
+    ui.evalText.classList.toggle("ahead", !analysis.over && mineScore >= 0.4);
+    ui.evalText.classList.toggle("behind", !analysis.over && mineScore <= -0.4);
   }
 
   function startGame(setup) {

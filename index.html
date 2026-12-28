@@ -334,6 +334,11 @@
       <span><b>Music</b><small class="muted">Soft background music while you play.</small></span>
       <input id="musicToggle" class="switch" type="checkbox" role="switch">
     </label>
+    <h3 class="label spaced">Board</h3>
+    <label class="switch-row">
+      <span><b>Coordinates</b><small class="muted">Show a to h and 1 to 8 on game and review boards.</small></span>
+      <input id="coordsToggle" class="switch" type="checkbox" role="switch">
+    </label>
     <h3 class="label spaced">Feel</h3>
     <label class="switch-row">
       <span><b>Haptics</b><small class="muted">A tap in your hand for moves, captures and check.</small></span>
@@ -354,6 +359,7 @@
 
   <section data-seg="history" class="card">
     <h3 class="label">History</h3>
+    <button id="pgnImportOpen" class="ghost wide" type="button">Import a game (PGN)</button>
     <ul id="historyList" class="history"></ul>
     <button id="historyMore" class="link center-link hidden" type="button">Show more</button>
     <button id="clearHistory" class="link center-link" type="button">Clear history</button>
@@ -388,6 +394,7 @@
   <div class="sheet-panel">
     <div class="sheet-grab" aria-hidden="true"></div>
     <div class="sheet-head"><div class="who"><b>This game</b></div><button id="gameMenuClose" class="round" type="button" aria-label="Close">&times;</button></div>
+    <button id="playPgn" class="ghost wide" type="button">Copy or share the game (PGN)</button>
     <button id="playResign" class="ghost wide danger" type="button">Resign this game</button>
     <p class="muted center">Leaving with the &times; keeps the game. Resigning ends it as a loss.</p>
   </div>
@@ -409,6 +416,7 @@
   <header class="review-top">
     <button id="reviewClose" class="round" type="button" aria-label="Close the review">&times;</button>
     <div class="review-title"><b id="reviewTitleText">Game review</b><small id="reviewSub">Getting ready</small></div>
+    <button id="reviewPgn" class="round" type="button" aria-label="Copy or share this game as PGN"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg></button>
     <span id="reviewAcc" class="review-acc" aria-label="Accuracy" title="Accuracy"></span>
   </header>
   <div class="review-slot">
@@ -436,6 +444,25 @@
     <button id="reviewNext" class="round" type="button" aria-label="Next move">&rsaquo;</button>
     <button id="reviewNextSlip" class="round" type="button" aria-label="Next slip">&raquo;</button>
   </nav>
+</div>
+
+<!-- Import a game: paste a PGN from Chess.com, Lichess or any chess app. -->
+<div id="pgnSheet" class="sheet hidden" role="dialog" aria-label="Import a game">
+  <div class="sheet-backdrop" id="pgnBackdrop"></div>
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head"><div class="who"><b>Import a game</b></div><button id="pgnClose" class="round" type="button" aria-label="Close">&times;</button></div>
+    <p class="muted">Copy a game as PGN in Chess.com, Lichess or any chess app, then paste it here. It opens in the review.</p>
+    <button id="pgnPaste" class="ghost wide" type="button">Paste from clipboard</button>
+    <textarea id="pgnText" class="pgn-text" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="1. e4 e5 2. Nf3 Nc6 ..."></textarea>
+    <div id="pgnSide" class="pgn-side hidden" role="group" aria-label="Which side did you play?">
+      <span class="muted">Which side were you?</span>
+      <button type="button" class="ghost" data-side="w">White</button>
+      <button type="button" class="ghost" data-side="b">Black</button>
+    </div>
+    <p id="pgnMsg" class="muted center" role="status"></p>
+    <button id="pgnGo" class="primary wide" type="button">Review this game</button>
+  </div>
 </div>
 
 <!-- Train: everything that is not solving the puzzle in front of you. -->

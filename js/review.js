@@ -8,6 +8,9 @@ import { askPromotion, bindBoard, drawBoard, legalTargets } from "./board.js";
 import { analyzeFen, describeEval, evalNumber, whiteShare } from "./analysis.js";
 import { describeGood, describeTheirs, explainMove, whyGood } from "./review-explain.js";
 import { haptic, moveSound, sound } from "./sound.js";
+import { sharePgn, toPgn } from "./pgn.js";
+import { getState } from "./store.js";
+import { toast } from "./fx.js";
 
 const $ = (id) => document.getElementById(id);
 const CLAMP = 1500;
@@ -66,7 +69,9 @@ export function createReview(hooks = {}) {
   /* ---------- open: read the game, then analyse it in the background ---------- */
 
   /** Analyse a finished game. `moves` is a list of SAN strings, `color` is the side you played. */
+  let lastOpen = null;
   async function open({ moves, color, opponent = "Opponent", result = "" }) {
+    lastOpen = { moves, color, opponent, result };
     const mine = ++token;
     mode = "browse";
     tryState = playState = null;
@@ -761,6 +766,12 @@ export function createReview(hooks = {}) {
   }
 
   $("reviewClose").addEventListener("click", close);
+  $("reviewPgn").addEventListener("click", async () => {
+    if (!lastOpen) return;
+    const how = await sharePgn(toPgn({ ...lastOpen, player: getState().profile.name }), "Chess game");
+    if (how === "copied") toast("PGN copied");
+    else if (how === "failed") toast("Could not copy the PGN");
+  });
   $("reviewPrev").addEventListener("click", () => {
     cur -= 1;
     paint();

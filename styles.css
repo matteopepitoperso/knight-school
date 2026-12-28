@@ -1326,3 +1326,28 @@ body.in-game { padding-bottom: calc(var(--safe-bottom) + 12px); }
 .review-graph { height: calc(56px * var(--ts, 1)); margin-bottom: 4px; }
 .review-card { height: calc(158px * var(--ts, 1)); }
 @media (max-height: 700px) { .review-card { height: calc(142px * var(--ts, 1)); } .review-graph { height: calc(44px * var(--ts, 1)); } }
+
+/* PGN import */
+.pgn-text { width: 100%; box-sizing: border-box; margin: 10px 0 8px; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2, var(--surface)); color: inherit; font: 13px/1.4 ui-monospace, Menlo, monospace; resize: none; }
+.pgn-side { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; }
+.pgn-side .muted { flex: 1; }
+.pgn-side .ghost { flex: 0 0 auto; }
+.pgn-side .ghost.on { border-color: var(--accent, #f0b23e); }
+#pgnImportOpen { margin-bottom: 10px; }
+.review-top #reviewPgn { order: 3; }
+
+/* Clean game board (Duolingo-calm, with a pro layer): no frame, no coordinates unless asked, one slim row per player, icon-only buttons */
+body:not(.show-coords) #playBoard .coord, body:not(.show-coords) #reviewBoard .coord { display: none; }
+body.in-game #playBoard, body.in-review #reviewBoard { box-shadow: none; border-radius: 8px; }
+body.in-game .player-strip .who small { display: none; }
+body.in-game .player-strip .avatar.small { width: 30px; height: 30px; border-width: 1.5px; }
+body.in-game .player-strip .who b { font-size: calc(14px * var(--ts, 1)); }
+body.in-game .player-strip .clock { padding: 3px 9px; font-size: calc(12.5px * var(--ts, 1)); }
+body.in-game .status-row { min-height: 0; justify-content: center; gap: 8px; }
+body.in-game .status-row .turn { padding: 6px 14px; border-radius: 14px 14px 14px 4px; font-size: calc(13.5px * var(--ts, 1)); background: var(--surface-2); border: 1px solid var(--line); }
+body.in-game .eval-text { flex: 0 1 auto; text-align: left; font-weight: 800; }
+body.in-game .eval-text.ahead { color: var(--teal); }
+body.in-game .eval-text.behind { color: var(--red); }
+body.in-game #gameDock .dock-btn span { display: none; }
+body.in-game #gameDock { justify-content: space-around; padding-block: 2px; }
+body.in-game #gameDock .dock-btn svg { width: 46px; height: 46px; padding: 12px; }
