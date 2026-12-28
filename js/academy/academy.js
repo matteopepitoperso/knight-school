@@ -16,6 +16,7 @@ const ICONS = {
   flag: '<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',
   book: '<path d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4Z"/><path d="M12 5v15"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
 };
 const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.board}</svg>`;
 
@@ -155,11 +156,12 @@ export function createAcademyView(hooks = {}) {
 
     const fix = st.gameMistakes[0];
     const tip = habit(st.gameMistakes);
+    const tile = (name, color) => `<span class="td-icon" style="--c:${color}">${icon(name)}</span>`;
     const html = [
       `<div class="today-week" aria-label="This week"><span class="tw-days">${week}</span><b>${streak ? `${streak} day${streak === 1 ? "" : "s"} in a row` : "Play today to start a streak"}</b></div>`,
-      ...rows.map((r) => `<button type="button" class="today-row ${r.tone}" data-today="${r.id}"><span><b>${r.title}</b><small>${r.text}</small></span><i aria-hidden="true">&rsaquo;</i></button>`),
-      fix ? `<button type="button" class="today-row go" data-today="fix"><span><b>Fix this from your game</b><small>${esc(fix.played)}: ${esc(String(fix.why || "a better move was there").replace(/\.$/, ""))}</small></span><i aria-hidden="true">&rsaquo;</i></button>` : "",
-      hooks.openingsCount && hooks.openingsCount() ? `<button type="button" class="today-row go" data-today="openings"><span><b>Your openings</b><small>What the engine thinks of the lines you play</small></span><i aria-hidden="true">&rsaquo;</i></button>` : "",
+      ...rows.map((r) => `<button type="button" class="today-row ${r.tone}" data-today="${r.id}">${tile("bolt", "#d98324")}<span><b>${r.title}</b><small>${r.text}</small></span><em class="cta">${r.tone === "done" ? "Done" : "Play"}</em></button>`),
+      fix ? `<button type="button" class="today-row go" data-today="fix">${tile("flag", "#b8352c")}<span><b>Fix this from your game</b><small>${esc(fix.played)}: ${esc(String(fix.why || "a better move was there").replace(/\.$/, ""))}</small></span><em class="cta">Fix</em></button>` : "",
+      hooks.openingsCount && hooks.openingsCount() ? `<button type="button" class="today-row go" data-today="openings">${tile("book", "#6b4fb0")}<span><b>Your openings</b><small>What the engine thinks of the lines you play</small></span><em class="cta">Open</em></button>` : "",
       tip ? `<div class="today-habit"><small>Habit to fix</small><b>${esc(tip)}</b></div>` : "",
     ].join("");
     $("todayRows").innerHTML = html;
@@ -219,6 +221,11 @@ export function createAcademyView(hooks = {}) {
     body.style.setProperty("--accent", chapter.color);
     const keep = body.scrollTop;
     body.innerHTML = "";
+    const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
+    const banner = document.createElement("div");
+    banner.className = "chapter-banner";
+    banner.innerHTML = `<span class="cb-icon">${icon(chapter.icon)}</span><span class="cb-text"><small>Chapter ${chapter.number}</small><b>${chapter.title}</b></span><span class="cb-pct">${pct}%</span><span class="cb-bar"><i style="width:${pct}%"></i></span>`;
+    body.appendChild(banner);
 
     // The middlegame chapter ends with positions from your own games.
     if (chapter.id === "c7") {
@@ -251,10 +258,10 @@ export function createAcademyView(hooks = {}) {
         node.style.setProperty("--x", `${offset}px`);
         node.setAttribute("aria-label", `${lesson.title}, ${earned} of 3 stars`);
         node.innerHTML = `
-          <span class="node-disc">${earned ? icon("bolt") : `<b>${nodeIndex}</b>`}</span>
+          <span class="node-disc">${earned ? icon("check") : `<b>${nodeIndex}</b>`}</span>
           <span class="node-stars">${[1, 2, 3].map((n) => `<i class="star${n <= earned ? " on" : ""}"></i>`).join("")}</span>
           <span class="node-name">${lesson.title}</span>
-          ${isNext ? '<span class="node-flag">Next</span>' : ""}`;
+          ${isNext ? `<span class="node-flag">${earned ? "Next" : "Start"}</span>` : ""}`;
         node.addEventListener("click", () => openSheet(lesson, chapter, section));
         trail.appendChild(node);
       }

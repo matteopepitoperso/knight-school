@@ -625,3 +625,8 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **League:** before round one the six-row table of zeros is replaced by the ladder.
 - **PGN export with a filter** (all, wins, losses, draws, white, black, last 10, without imported) and **habit to fix** from saved mistakes.
 - **Endgame practice** (`js/drills.js`): five positions checked with Stockfish (KQ, KR, KBB, Lucena, hold the pawn draw) against the strongest engine; no rating, no history. **Opening trainer** (`js/openings.js`): your most played lines, the engine's verdict per move, practice on the flagged ones.
+
+## Paper theme (Matteo's UI picks)
+- The whole app is Paper now: parchment, ink and oxblood, serif headings (system serif, so no font download and it works offline). Done at the CSS variable level (`:root` in styles.css; the accent keeps the name `--gold`), plus the iOS shell (light colour scheme, parchment behind the web view). There is no Night switch: it would need a native bridge.
+- **Flat hairline rows were rejected as hard to read.** Matteo wants boxed cards with a visible action: icon tile, title, one line, and a solid button (Play, Fix, Open). Boxes must be the same shape and height in a row (Import and Export buttons were not).
+- Chapter path: colour banner with progress, big chunky nodes, check on done, Start/Next flag.

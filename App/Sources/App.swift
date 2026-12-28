@@ -21,7 +21,7 @@ struct KnightSchool: App {
     var body: some Scene {
         WindowGroup {
             WebScreen()
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(.light)
                 .onOpenURL { PushBridge.shared.open(url: $0) } // knightschool://join/CODE
         }
     }
@@ -38,7 +38,7 @@ struct WebScreen: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0.055, green: 0.082, blue: 0.133).ignoresSafeArea() // #0e1522, the page background
+            Color(red: 0.953, green: 0.925, blue: 0.867).ignoresSafeArea() // #f3ecdd, the page background
             // Edge to edge: the page pads itself for the notch and the home bar, so no bars show.
             WebView(url: url, loading: $loading).ignoresSafeArea()
             if loading {

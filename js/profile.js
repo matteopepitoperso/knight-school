@@ -612,7 +612,7 @@ export function createProfileView(ui) {
         <span class="pill ${item.result}">${RESULT_LABEL[item.result] || item.result || "Game"}</span>
         <span class="history-text">
           <b>${KIND_LABEL[item.kind] || "Game"} · ${item.opponent || "bot"}</b>
-          <small>${timeAgo(item.at)}${item.reason ? " · " + item.reason : ""}${reviewable ? " · tap to review" : ""}</small>
+          <small>${timeAgo(item.at)}${item.reason ? " · " + item.reason : ""}</small>
         </span>
         <span class="history-delta ${delta >= 0 ? "up" : "down"}">${delta >= 0 ? "+" : ""}${delta || 0}</span>
       `;
