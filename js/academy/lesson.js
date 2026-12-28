@@ -131,7 +131,7 @@ export function createLessonRunner(hooks) {
     action.classList.add("hidden");
     second.classList.add("hidden");
     $("lessonFill").style.width = "0%";
-    $("lessonView").style.setProperty("--accent", chapter.color);
+    $("lessonView").style.setProperty("--accent", `var(--ch${chapter.number})`);
     const steps = await expandSteps(lesson.steps);
     run = { lesson, chapter, steps, index: 0, mistakes: 0, finished: false };
     showStep();

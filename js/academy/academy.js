@@ -156,12 +156,12 @@ export function createAcademyView(hooks = {}) {
 
     const fix = st.gameMistakes[0];
     const tip = habit(st.gameMistakes);
-    const tile = (name, color) => `<span class="td-icon" style="--c:${color}">${icon(name)}</span>`;
+    const tile = (name, kind) => `<span class="td-icon ${kind}">${icon(name)}</span>`;
     const html = [
       `<div class="today-week" aria-label="This week"><span class="tw-days">${week}</span><b>${streak ? `${streak} day${streak === 1 ? "" : "s"} in a row` : "Play today to start a streak"}</b></div>`,
-      ...rows.map((r) => `<button type="button" class="today-row ${r.tone}" data-today="${r.id}">${tile("bolt", "#d98324")}<span><b>${r.title}</b><small>${r.text}</small></span><em class="cta">${r.tone === "done" ? "Done" : "Play"}</em></button>`),
-      fix ? `<button type="button" class="today-row go" data-today="fix">${tile("flag", "#b8352c")}<span><b>Fix this from your game</b><small>${esc(fix.played)}: ${esc(String(fix.why || "a better move was there").replace(/\.$/, ""))}</small></span><em class="cta">Fix</em></button>` : "",
-      hooks.openingsCount && hooks.openingsCount() ? `<button type="button" class="today-row go" data-today="openings">${tile("book", "#6b4fb0")}<span><b>Your openings</b><small>What the engine thinks of the lines you play</small></span><em class="cta">Open</em></button>` : "",
+      ...rows.map((r) => `<button type="button" class="today-row ${r.tone}" data-today="${r.id}">${tile("bolt", "t-daily")}<span><b>${r.title}</b><small>${r.text}</small></span><em class="cta">${r.tone === "done" ? "Done" : "Play"}</em></button>`),
+      fix ? `<button type="button" class="today-row go" data-today="fix">${tile("flag", "t-fix")}<span><b>Fix this from your game</b><small>${esc(fix.played)}: ${esc(String(fix.why || "a better move was there").replace(/\.$/, ""))}</small></span><em class="cta">Fix</em></button>` : "",
+      hooks.openingsCount && hooks.openingsCount() ? `<button type="button" class="today-row go" data-today="openings">${tile("book", "t-open")}<span><b>Your openings</b><small>What the engine thinks of the lines you play</small></span><em class="cta">Open</em></button>` : "",
       tip ? `<div class="today-habit"><small>Habit to fix</small><b>${esc(tip)}</b></div>` : "",
     ].join("");
     $("todayRows").innerHTML = html;
@@ -180,7 +180,7 @@ export function createAcademyView(hooks = {}) {
     const row = document.createElement("button");
     row.type = "button";
     row.className = "chapter-row2";
-    row.style.setProperty("--accent", chapter.color);
+    row.style.setProperty("--accent", `var(--ch${chapter.number})`);
     row.innerHTML = `
       <span class="chapter-icon">${icon(chapter.icon)}</span>
       <span class="chapter-text"><small>Chapter ${chapter.number}</small><b>${chapter.title}</b></span>
@@ -218,7 +218,7 @@ export function createAcademyView(hooks = {}) {
     $("chapterTitle").textContent = `Chapter ${chapter.number}: ${chapter.title}`;
     $("chapterSub").textContent = `${done} of ${lessons.length} lessons done · ${chapter.subtitle}`;
     const body = $("chapterBody");
-    body.style.setProperty("--accent", chapter.color);
+    body.style.setProperty("--accent", `var(--ch${chapter.number})`);
     const keep = body.scrollTop;
     body.innerHTML = "";
     const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
@@ -277,7 +277,7 @@ export function createAcademyView(hooks = {}) {
     sound.tap();
     const earned = stars(lesson.id);
     $("startIcon").innerHTML = icon(chapter.icon);
-    $("startIcon").style.setProperty("--accent", chapter.color);
+    $("startIcon").style.setProperty("--accent", `var(--ch${chapter.number})`);
     $("startTitle").textContent = lesson.title;
     $("startMeta").textContent = `${chapter.title} - ${section.title} - ${lesson.steps.length} steps`;
     $("startGoal").textContent = lesson.goal;
