@@ -3,7 +3,7 @@
 
 import { BOARD_THEMES } from "../themes.js";
 import { getState, todayKey } from "../store.js";
-import { toast } from "../fx.js";
+import { moment } from "../moments.js";
 
 export const LEVELS = [
   { id: "pawn", name: "Pawn", piece: "P", xp: 0, tagline: "Every master started here." },
@@ -84,6 +84,10 @@ export function awardXp(amount, { toastLevelUp = true } = {}) {
   academy.xp = before + amount;
   state.xpToday = { date: todayKey(), xp: todayBefore + amount };
   const levelUp = levelUpMessage(before, academy.xp);
-  if (levelUp && toastLevelUp) toast(levelUp, { duration: 4200 });
+  if (levelUp && toastLevelUp) {
+    const level = LEVELS[levelFor(academy.xp).index];
+    const unlocked = unlockText(levelFor(academy.xp).index);
+    moment({ art: `<img src="${pieceSrc(level)}" alt="" draggable="false">`, title: `You are now a ${level.name}`, text: unlocked ? `Unlocked: ${unlocked}.` : "Level up!", big: true, beats: ["medium", "success", "heavy"] });
+  }
   return { amount, levelUp };
 }

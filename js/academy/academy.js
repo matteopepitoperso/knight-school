@@ -3,7 +3,7 @@
 
 import { CHAPTERS } from "./content/index.js";
 import { createLessonRunner } from "./lesson.js";
-import { getState, saveState } from "../store.js";
+import { currentStreak, getState, saveState, todayKey } from "../store.js";
 import { sound } from "../sound.js";
 
 const $ = (id) => document.getElementById(id);
@@ -101,11 +101,73 @@ export function createAcademyView(hooks = {}) {
     fromGames.innerHTML = `<small>Practise</small><b>${mistakes} game mistake${mistakes === 1 ? "" : "s"}</b>`;
     fromGames.onclick = () => hooks.onPracticeMistakes?.();
 
+    renderToday();
+    $("courseCount").textContent = `${CHAPTERS.length} chapters`;
+    $("courseToggle").onclick = () => {
+      const open = $("learnPath").classList.toggle("hidden") === false;
+      $("courseToggle").setAttribute("aria-expanded", String(open));
+      $("courseToggle").classList.toggle("open", open);
+    };
+
     // The course is a short list of chapters; a chapter opens as its own full-screen list of lessons.
     const path = $("learnPath");
     path.innerHTML = "";
     for (const chapter of CHAPTERS) path.appendChild(chapterRow(chapter));
     if (currentChapter && !$("chapterView").classList.contains("hidden")) renderChapter(currentChapter, next);
+  }
+
+  /* ---------- today: the daily puzzle, this week, one thing to fix from your own games ---------- */
+
+  const DAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
+  const esc = (text) => String(text ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  /** The one habit your saved mistakes point at most, in a sentence, or "" when there is not enough to say. */
+  function habit(mistakes) {
+    const kinds = { hang: 0, tactic: 0, threat: 0, mate: 0 };
+    for (const m of mistakes) {
+      const why = String(m.why || "");
+      if (/checkmate/i.test(why)) kinds.mate += 1;
+      else if (/passed up|missed|could have captured/i.test(why)) kinds.tactic += 1;
+      else if (/was threatening/i.test(why)) kinds.threat += 1;
+      else if (/can be taken|wins your|takes your|cost you/i.test(why)) kinds.hang += 1;
+    }
+    const [kind, count] = Object.entries(kinds).sort((a, b) => b[1] - a[1])[0];
+    if (count < 2) return "";
+    return { hang: "You leave pieces where they can be taken.", tactic: "You walk past winning tactics.", threat: "You miss what your opponent is threatening.", mate: "You allow checkmates you could see coming." }[kind];
+  }
+
+  function renderToday() {
+    const st = getState();
+    const rows = [];
+    const dailyDone = ((st.puzzle || {}).dailyPuzzle || {}).date === todayKey();
+    rows.push({ id: "daily", title: "Daily puzzle", text: dailyDone ? "Done today. A new one tomorrow." : "The same puzzle for everyone. A bonus for solving it.", tone: dailyDone ? "done" : "go" });
+
+    // This week, Monday to Sunday.
+    const now = new Date();
+    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+    const played = new Set(st.daily.days);
+    const today = todayKey();
+    const week = DAY_LETTERS.map((letter, i) => {
+      const key = todayKey(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i));
+      return `<i class="wd${played.has(key) ? " on" : ""}${key === today ? " today" : ""}">${letter}</i>`;
+    }).join("");
+    const streak = currentStreak(st);
+
+    const fix = st.gameMistakes[0];
+    const tip = habit(st.gameMistakes);
+    const html = [
+      `<div class="today-week" aria-label="This week"><span class="tw-days">${week}</span><b>${streak ? `${streak} day${streak === 1 ? "" : "s"} in a row` : "Play today to start a streak"}</b></div>`,
+      ...rows.map((r) => `<button type="button" class="today-row ${r.tone}" data-today="${r.id}"><span><b>${r.title}</b><small>${r.text}</small></span><i aria-hidden="true">&rsaquo;</i></button>`),
+      fix ? `<button type="button" class="today-row go" data-today="fix"><span><b>Fix this from your game</b><small>${esc(fix.played)}: ${esc(String(fix.why || "a better move was there").replace(/\.$/, ""))}</small></span><i aria-hidden="true">&rsaquo;</i></button>` : "",
+      tip ? `<div class="today-habit"><small>Habit to fix</small><b>${esc(tip)}</b></div>` : "",
+    ].join("");
+    $("todayRows").innerHTML = html;
+    $("todayRows").onclick = (event) => {
+      const row = event.target.closest("[data-today]");
+      if (!row) return;
+      if (row.dataset.today === "daily") hooks.onDaily?.();
+      if (row.dataset.today === "fix") hooks.onPracticeMistakes?.();
+    };
   }
 
   function chapterRow(chapter) {

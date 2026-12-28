@@ -90,7 +90,9 @@
         <button id="learnMistakes" class="learn-practice hidden" type="button">Practise your game mistakes</button>
       </div>
     </div>
-    <div id="learnPath" class="chapter-list"></div>
+    <div id="todayRows" class="today-rows"></div>
+    <button id="courseToggle" class="course-toggle" type="button" aria-expanded="false"><span>The full course</span><small id="courseCount">7 chapters</small><i aria-hidden="true">&rsaquo;</i></button>
+    <div id="learnPath" class="chapter-list hidden"></div>
     <button id="learnLevelBtn" class="link center-link learn-level-link" type="button">Change my starting level</button>
   </section>
 </main>
@@ -109,6 +111,7 @@
       <span id="reviewBadge" class="badge review hidden">Review</span>
       <span id="turnText" class="turn">-</span>
     </div>
+    <div class="pz-session" aria-label="This session"><div class="pz-bar"><i id="pzFill"></i></div><span id="pzCount">0 of 10</span><span id="pzYou">You 1200</span></div>
     <div class="board-wrap">
       <div id="board" class="board" role="grid" aria-label="Puzzle position"></div>
       <div id="promo" class="promo hidden" role="dialog" aria-label="Choose a piece to promote to"></div>
@@ -538,6 +541,7 @@
     </div>
   </footer>
   <section id="lessonDone" class="lesson-done hidden">
+    <img id="doneProf" class="done-prof" src="assets/master/aurelius-good.svg" alt="" draggable="false">
     <div class="done-stars" id="doneStars" aria-label="Stars earned"></div>
     <h2 id="doneTitle">Lesson complete</h2>
     <p id="doneLesson" class="muted"></p>

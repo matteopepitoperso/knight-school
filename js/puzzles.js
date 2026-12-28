@@ -7,6 +7,7 @@ import { awardXp } from "./academy/levels.js";
 import { puzzleWhy } from "./review-explain.js";
 import { moveSound, sound, haptic } from "./sound.js";
 import { confetti } from "./fx.js";
+import { moment } from "./moments.js";
 import { analyzeFen } from "./analysis.js";
 import { puzzlesBetween, themeCounts, totalPuzzles } from "./puzzle-data.js";
 import { homeworkThemes } from "./academy/homework.js";
@@ -216,13 +217,15 @@ export function createPuzzlesView(ui) {
 
     const info = themeInfo(puzzle);
     ui.puzzleRating.textContent = `puzzle ${puzzle.rating}`;
-    ui.puzzleTheme.textContent = info ? info.title : "tactics";
+    ui.puzzleTheme.textContent = `${info ? info.title : "tactics"} · ${puzzle.rating}`;
     ui.reviewBadge.classList.toggle("hidden", !review);
     ui.prompt.textContent = `Find the best move for ${colorName(current.solver)}.`;
     feedback(
       review
         ? "This one came back from your review list. You missed it before - take your time."
-        : "Tap or drag a piece, then pick the square you want."
+        : (state().attempts || 0) < 3
+          ? "Tap or drag a piece, then pick the square you want." // the how-to shows for the first few puzzles only
+          : ""
     );
     ui.next.className = "ghost";
     ui.next.textContent = "Skip puzzle";
@@ -369,6 +372,7 @@ export function createPuzzlesView(ui) {
     s.solved += 1;
     s.attempts += 1;
     s.today.count += 1;
+    if (s.today.count % 10 === 0) setTimeout(() => moment({ art: "<span>10</span>", title: "Ten puzzles done", text: `${s.clean} first-try solves so far. Nice session.`, beats: ["medium", "success", "heavy"] }), 1200);
     const before = s.rating;
     ratePuzzle(clean);
 
@@ -483,7 +487,12 @@ export function createPuzzlesView(ui) {
     const s = state();
     const pending = s.review.length;
     ui.rating.textContent = `You ${s.rating}`;
+    document.getElementById("pzYou").textContent = `You ${s.rating}`;
     renderDaily();
+    // A session is ten puzzles: the bar fills, and the tenth is a small celebration.
+    const inSession = (getState().puzzles.today.count || 0) % 10;
+    document.getElementById("pzFill").style.width = `${inSession * 10}%`;
+    document.getElementById("pzCount").textContent = `${inSession} of 10`;
     const today = getState().puzzles.today.count || 0;
     ui.todayLine.textContent = `${today} puzzle${today === 1 ? "" : "s"} solved today`;
     ui.todayBar.style.width = `${Math.min(100, (today / 5) * 100)}%`;

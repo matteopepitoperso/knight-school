@@ -592,7 +592,10 @@ export function createLessonRunner(hooks) {
     confetti({ count: milestone ? (milestone.big ? 220 : 150) : levelUp ? 120 : stars === 3 ? 90 : 50, duration: milestone ? 2400 : 1600 });
     if (levelUp || milestone) setTimeout(() => sound.streak?.(), 500);
     if (milestone?.big) setTimeout(() => confetti({ count: 120, duration: 2000 }), 900);
-    haptic("success");
+    // The stars land one by one, each with a tap, then the finish.
+    for (let n = 1; n <= stars; n += 1) setTimeout(() => haptic("medium"), 180 * n);
+    setTimeout(() => haptic(stars === 3 ? "heavy" : "success"), 180 * stars + 200);
+    $("doneProf").src = stars === 3 ? "assets/master/aurelius-good.svg" : "assets/master/aurelius-ask.svg";
     if (stars === 3) maybeAskForRating();
     hooks.onComplete?.(lesson, chapter);
   }

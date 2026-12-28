@@ -10,7 +10,9 @@ import { currentStreak, defaultState, getState, loadState, mergeStates, replaceS
 import { applyBoardTheme, DEFAULT_BOARD } from "./js/themes.js";
 import { audioReady, setHaptics, setMusic, setSfx, sound, unlockAudio } from "./js/sound.js";
 import { awardXp, levelFor, pieceSrc } from "./js/academy/levels.js";
-import { confetti, toast } from "./js/fx.js";
+import { toast } from "./js/fx.js";
+import { moment } from "./js/moments.js";
+import { haptic } from "./js/sound.js";
 import { deleteOnlineIfAny, initOnline } from "./js/online/online.js";
 
 const $ = (id) => document.getElementById(id);
@@ -145,6 +147,10 @@ function practiseMistakes() {
 
 const academyView = createAcademyView({
   onPracticeMistakes: practiseMistakes,
+  onDaily: () => {
+    setView("puzzles");
+    $("dailyGo").click();
+  },
   refresh: () => updateAll(),
 });
 
@@ -291,8 +297,10 @@ function updateMeters() {
   const info = levelFor((state.academy && state.academy.xp) || 0);
   $("hdrBadge").innerHTML = `<img src="${pieceSrc(info.level)}" alt="" draggable="false">`;
   $("hdrBadge").classList.toggle("gold", !!info.level.gold);
-  $("hdrLevel").textContent = info.level.name;
-  $("hdrXp").textContent = info.next ? `Next: ${info.next.name}` : "Top level"; // levels stay, the XP numbers do not show
+  // One identity chip: your name, your level, and the way to the next level as a ring around the piece.
+  $("hdrLevel").textContent = state.profile.name || info.level.name;
+  $("hdrXp").textContent = info.level.name;
+  $("hdrBadge").style.setProperty("--p", String(info.next ? Math.round((info.into / info.span) * 100) : 100));
   // The ring in the header is your game rating (Elo), the one bots and the league move.
   $("ringCount").textContent = String(state.play.rating);
   $("dailyRing").setAttribute("aria-label", `Your rating: ${state.play.rating}`);
@@ -471,6 +479,13 @@ function tryUnlock() {
 }
 for (const name of UNLOCK_EVENTS) window.addEventListener(name, tryUnlock, true);
 
+// A tap you can feel: tabs, buttons and rows answer with a light haptic (board moves have their own).
+document.addEventListener("click", (event) => {
+  const target = event.target.closest(".tab");
+  if (target) return haptic("selection");
+  if (event.target.closest(".primary, .choice, .today-row, .bot-card, .chapter-row2, .course-toggle, .dock-btn, .grade-chip, .round, .ghost")) haptic("light");
+}, true);
+
 const applyCoords = () => document.body.classList.toggle("show-coords", getState().profile.coords === true);
 $("coordsToggle").addEventListener("change", (event) => {
   getState().profile.coords = event.target.checked;
@@ -507,10 +522,7 @@ function celebrateStreak() {
   seenActivity = activity;
   if (!justPlayed || !raised) return;
   setTimeout(() => {
-    sound.streak();
-    confetti({ count: 90, duration: 2200 });
-    toast(`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FLAME_PATH}"/></svg>${streak}-day streak!`);
-    window.webkit?.messageHandlers?.haptic?.postMessage("success");
+    moment({ art: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FLAME_PATH}"/></svg>`, title: `${streak}-day streak`, text: streak === 1 ? "The flame is lit. Come back tomorrow." : "You showed up again. Keep it burning.", beats: ["medium", "success"] });
   }, 1400);
 }
 

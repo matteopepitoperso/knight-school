@@ -10,6 +10,9 @@ enum Haptics {
         case "medium": UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         case "rigid": UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
         case "selection": UISelectionFeedbackGenerator().selectionChanged()
+        case "heavy": UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+        case "soft": UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        case "warning": UINotificationFeedbackGenerator().notificationOccurred(.warning)
         default: UIImpactFeedbackGenerator(style: .light).impactOccurred()
         }
     }
