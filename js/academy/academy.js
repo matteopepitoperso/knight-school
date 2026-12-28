@@ -16,8 +16,26 @@ const ICONS = {
   flag: '<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',
   book: '<path d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4Z"/><path d="M12 5v15"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/>',
-  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  whiteflag: '<path d="M5 21V4"/><path d="M5 5c4-2 6 2 10 0 2-1 3-1 4 0v8c-1-1-2-1-4 0-4 2-6-2-10 0"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+  calendar: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  wrench: '<path d="M14.700 6.300a1 1 0 0 0 0 1.400l1.600 1.600a1 1 0 0 0 1.400 0l3.770-3.770a6 6 0 0 1-7.940 7.940l-6.910 6.910a2.120 2.120 0 0 1-3-3l6.910-6.910a6 6 0 0 1 7.940-7.940l-3.760 3.760z"/>',
+  branch: '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-6 3-12 6"/>',
+  userplus: '<circle cx="9" cy="8" r="4"/><path d="M2 21c1-5 3-7 7-7s5 1 6 3"/><path d="M19 8v6M16 11h6"/>',
+  finish: '<path d="M5 21V4"/><path d="M5 4h14v9H5"/><path d="M5 8.500h14M10 4v9M15 4v9"/>',
+  checkc: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  swords: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4"/><path d="M7 17l-3 3"/><path d="M3 19l2 2"/>',
+  pawn: '<circle cx="12" cy="7" r="3"/><path d="M9.500 20c0-4 1-6 2.500-7.500 1.500 1.500 2.500 3.500 2.500 7.500"/><path d="M7 20h10"/>',
+  rook: '<path d="M6 20h12"/><path d="M8 20v-9M16 20v-9"/><path d="M7 11V5h3v2h4V5h3v6z"/>',
+  bishop: '<path d="M12 2.500v2"/><path d="M12 4.500c3 2 4 5 4 7 0 1.500-1.500 2.500-4 2.500s-4-1-4-2.500c0-2 1-5 4-7z"/><path d="M12 7v4M10 9h4"/><path d="M9.500 14c0 3-1 4.500-2.500 6h10c-1.500-1.500-2.500-3-2.500-6"/>',
+  knight: '<path d="M7 20h11"/><path d="M9 20c0-4 1-6 3-8-3 .5-6-.5-6-3l4-5.500 1 1.500c4 0 8 3 8 9 0 2.500-.5 4-.5 6"/><circle cx="11.500" cy="8" r=".7"/>',
+  queen: '<path d="M5 20h14"/><path d="M6 20 4 9l4 4 4-7 4 7 4-4-2 11"/><circle cx="4" cy="8" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="20" cy="8" r="1"/>',
+  king: '<path d="M12 2v5M9.500 4.500h5"/><path d="M6 20h12"/><path d="M7 20 5 11c0-3 3-4 7-4s7 1 7 4l-2 9"/>',
+
 };
+// One piece (or crossed swords) for each chapter.
+const CHAPTER_ICONS = ["pawn", "king", "knight", "rook", "bishop", "queen", "swords"];
 const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.board}</svg>`;
 
 export function createAcademyView(hooks = {}) {
@@ -159,9 +177,9 @@ export function createAcademyView(hooks = {}) {
     const tile = (name, kind) => `<span class="td-icon ${kind}">${icon(name)}</span>`;
     const html = [
       `<div class="today-week" aria-label="This week"><span class="tw-days">${week}</span><b>${streak ? `${streak} day${streak === 1 ? "" : "s"} in a row` : "Play today to start a streak"}</b></div>`,
-      ...rows.map((r) => `<button type="button" class="today-row ${r.tone}" data-today="${r.id}">${tile("bolt", "t-daily")}<span><b>${r.title}</b><small>${r.text}</small></span><em class="cta">${r.tone === "done" ? "Done" : "Play"}</em></button>`),
-      fix ? `<button type="button" class="today-row go" data-today="fix">${tile("flag", "t-fix")}<span><b>Fix this from your game</b><small>${esc(fix.played)}: ${esc(String(fix.why || "a better move was there").replace(/\.$/, ""))}</small></span><em class="cta">Fix</em></button>` : "",
-      hooks.openingsCount && hooks.openingsCount() ? `<button type="button" class="today-row go" data-today="openings">${tile("book", "t-open")}<span><b>Your openings</b><small>What the engine thinks of the lines you play</small></span><em class="cta">Open</em></button>` : "",
+      ...rows.map((r) => `<button type="button" class="today-row ${r.tone}" data-today="${r.id}">${tile("calendar", "t-daily")}<span><b>${r.title}</b><small>${r.text}</small></span><em class="cta">${r.tone === "done" ? "Done" : "Play"}</em></button>`),
+      fix ? `<button type="button" class="today-row go" data-today="fix">${tile("wrench", "t-fix")}<span><b>Fix this from your game</b><small>${esc(fix.played)}: ${esc(String(fix.why || "a better move was there").replace(/\.$/, ""))}</small></span><em class="cta">Fix</em></button>` : "",
+      hooks.openingsCount && hooks.openingsCount() ? `<button type="button" class="today-row go" data-today="openings">${tile("branch", "t-open")}<span><b>Your openings</b><small>What the engine thinks of the lines you play</small></span><em class="cta">Open</em></button>` : "",
       tip ? `<div class="today-habit"><small>Habit to fix</small><b>${esc(tip)}</b></div>` : "",
     ].join("");
     $("todayRows").innerHTML = html;
@@ -182,7 +200,7 @@ export function createAcademyView(hooks = {}) {
     row.className = "chapter-row2";
     row.style.setProperty("--accent", `var(--ch${chapter.number})`);
     row.innerHTML = `
-      <span class="chapter-icon">${icon(chapter.icon)}</span>
+      <span class="chapter-icon">${icon(CHAPTER_ICONS[chapter.number - 1])}</span>
       <span class="chapter-text"><small>Chapter ${chapter.number}</small><b>${chapter.title}</b></span>
       <span class="chapter-count">${done}/${lessons.length}</span>
       <span class="chapter-meter"><i style="width:${lessons.length ? Math.round((done / lessons.length) * 100) : 0}%"></i></span>`;
@@ -224,7 +242,7 @@ export function createAcademyView(hooks = {}) {
     const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
     const banner = document.createElement("div");
     banner.className = "chapter-banner";
-    banner.innerHTML = `<span class="cb-icon">${icon(chapter.icon)}</span><span class="cb-text"><small>Chapter ${chapter.number}</small><b>${chapter.title}</b></span><span class="cb-pct">${pct}%</span><span class="cb-bar"><i style="width:${pct}%"></i></span>`;
+    banner.innerHTML = `<span class="cb-icon">${icon(CHAPTER_ICONS[chapter.number - 1])}</span><span class="cb-text"><small>Chapter ${chapter.number}</small><b>${chapter.title}</b></span><span class="cb-pct">${pct}%</span><span class="cb-bar"><i style="width:${pct}%"></i></span>`;
     body.appendChild(banner);
 
     // The middlegame chapter ends with positions from your own games.
@@ -276,7 +294,7 @@ export function createAcademyView(hooks = {}) {
     sheetLesson = { lesson, chapter };
     sound.tap();
     const earned = stars(lesson.id);
-    $("startIcon").innerHTML = icon(chapter.icon);
+    $("startIcon").innerHTML = icon(CHAPTER_ICONS[chapter.number - 1]);
     $("startIcon").style.setProperty("--accent", `var(--ch${chapter.number})`);
     $("startTitle").textContent = lesson.title;
     $("startMeta").textContent = `${chapter.title} - ${section.title} - ${lesson.steps.length} steps`;

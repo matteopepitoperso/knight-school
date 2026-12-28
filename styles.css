@@ -1543,3 +1543,8 @@ h1, h2, h3, .rank-text b, .chapter-text b, .today-row b, .lesson-done h2, .revie
 #coachCard { min-height: 0; }
 #view-puzzles { padding-bottom: 0; }
 body:has(#view-puzzles:not(.hidden)) { padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 6px); }
+
+/* small line icons inside text buttons */
+.btn-ic { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; margin-right: 6px; }
+.rc-deeper { display: inline-flex; align-items: center; }
+.chapter-icon svg, .lesson-icon svg { stroke: var(--gold-ink); }

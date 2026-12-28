@@ -426,7 +426,7 @@ export function createReview(hooks = {}) {
   function say(entry, tone, lines, { deeper = true } = {}) {
     const status = statusFor(data.evals[cur], data.color);
     const num = data.evals[cur] ? evalNumber(data.evals[cur], data.color) : "";
-    const top = `<div class="rc-top">${status ? `<span class="rc-status ${status.tone}">${status.arrow} ${status.text}<small>${esc(num)}</small></span>` : "<span></span>"}${deeper ? `<button type="button" class="rc-deeper" data-act="deeper" aria-pressed="${deeperPly === cur}">${deeperPly === cur ? "Back" : "Go deeper"} <span aria-hidden="true">&rsaquo;</span></button>` : ""}</div>`;
+    const top = `<div class="rc-top">${status ? `<span class="rc-status ${status.tone}">${status.arrow} ${status.text}<small>${esc(num)}</small></span>` : "<span></span>"}${deeper ? `<button type="button" class="rc-deeper" data-act="deeper" aria-pressed="${deeperPly === cur}"><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>${deeperPly === cur ? "Back" : "Go deeper"}</button>` : ""}</div>`;
     const inner = deeperPly === cur && deeper ? deeperHtml(entry) : lines;
     return setCard(`${top}<div class="rc-say"><img class="rc-face" src="${FACE[tone]}" alt="" draggable="false"><div class="rc-lines">${inner}</div></div>`, "", tone);
   }
