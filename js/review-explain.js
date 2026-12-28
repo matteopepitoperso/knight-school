@@ -287,7 +287,8 @@ export function whyGood({ fen, move, analysis, sign, ply = 30 }) {
   if (detail.captured) {
     const recapture = after.moves({ verbose: true }).some((reply) => reply.to === detail.to && reply.captured);
     if (swing >= 2) return `it starts a sequence that wins ${phraseForValue(swing)}${idea}.`;
-    return `it takes ${aOrAn(nameOf(detail.captured))} ${nameOf(detail.captured)} and the trade comes out in your favour.`;
+    // Only call it favourable when the trade really is: you take as much as you can lose.
+    if (VALUE[detail.captured] >= VALUE[detail.piece]) return `it takes ${aOrAn(nameOf(detail.captured))} ${nameOf(detail.captured)} and the trade comes out in your favour.`;
   }
 
   // 7. The engine's line wins material by force (a quiet move, a deflection, a sacrifice that pays).
@@ -299,8 +300,10 @@ export function whyGood({ fen, move, analysis, sign, ply = 30 }) {
   // A move that puts its own piece where it can be taken, and works because of what follows.
   const offered = after.moves({ verbose: true }).some((reply) => reply.to === detail.to && reply.captured);
   if (offered && line.includes(" ") && !detail.captured) {
-    const strong = analysis && analysis.score * sign >= 300;
-    return `it offers the ${nameOf(detail.piece)} on ${detail.to} on purpose, and the line works (${line}): ${strong ? "you keep a winning attack" : "you keep the better position"}.`;
+    // Say what the engine's score says, not what would be nice: a sacrifice only "works" when you end up fine.
+    const mine = analysis ? analysis.score * sign : 0;
+    const outcome = mine >= 300 ? "you keep a winning attack" : mine >= 100 ? "you keep the better position" : mine > -100 ? "the game stays level" : "you are already behind here, and this loses less than any other move";
+    return `it gives up the ${nameOf(detail.piece)} on ${detail.to} on purpose (${line}): ${outcome}.`;
   }
 
   // 8. Castling, saving a piece, a threat, check, development.

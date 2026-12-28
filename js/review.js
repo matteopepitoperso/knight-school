@@ -676,7 +676,9 @@ export function createReview(hooks = {}) {
     state.suggest = null;
     state.engineMove = null;
     const started = performance.now();
-    const result = await analyzeFen(game.fen(), { sfDepth: 16, sfTime: 450, depth: 3, budget: 220 });
+    // The opponent here plays the engine's best move, never a weakened one: the whole point is to learn against the truth.
+    // It searches for the full beat of thinking time (0.9 s), which costs nothing extra.
+    const result = await analyzeFen(game.fen(), { sfDepth: 20, sfTime: 900, depth: 3, budget: 220 });
     if (mine !== token || playState !== state) return;
     if (result) state.score = result.score;
     // A beat of thinking time, so the reply is not a blink you miss.

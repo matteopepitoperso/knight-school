@@ -33,11 +33,33 @@ function ensure() {
 
 /** Browsers only start audio after a tap. Call this from the first user gesture. */
 export function unlockAudio() {
+  // On iOS the web view's audio can be "interrupted" (a call, Siri, another app) as well as "suspended": resume both.
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = "playback"; // sound even with the ringer switch on silent
+  } catch {
+    /* not supported */
+  }
   const audio = ensure();
   if (!audio) return;
-  if (audio.state === "suspended") audio.resume();
+  if (audio.state !== "running") {
+    const done = audio.resume();
+    if (done && done.catch) done.catch(() => {});
+    // A one-sample silent buffer started inside the gesture wakes iOS audio up.
+    try {
+      const src = audio.createBufferSource();
+      src.buffer = audio.createBuffer(1, 1, 22050);
+      src.connect(audio.destination);
+      src.start(0);
+    } catch {
+      /* ignore */
+    }
+  }
+  if (!audio.onstatechange) audio.onstatechange = () => { if (document.visibilityState === "visible" && audio.state !== "running") audio.resume().catch(() => {}); };
   if (musicOn) startMusic();
 }
+
+/** "running", "suspended", "interrupted" or "none": for the Settings test button. */
+export const audioState = () => (ctx ? ctx.state : "none");
 
 /** True once the browser lets us make noise (the first tap or touch can still leave it suspended on iOS). */
 export const audioReady = () => !!ctx && ctx.state === "running";

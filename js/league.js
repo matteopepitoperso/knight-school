@@ -222,7 +222,7 @@ export function createLeagueView(ui, hooks) {
       const pos = document.createElement("td");
       pos.textContent = String(index + 1);
       const name = document.createElement("td");
-      name.innerHTML = `<span class="table-face">${faceImg(row.name)}</span> ${row.name}`;
+      name.innerHTML = `<span class="table-face">${row.id === 0 ? myFaceImg() : faceImg(row.name)}</span> ${row.name}`;
       const played = document.createElement("td");
       played.textContent = String(row.played);
       const points = document.createElement("td");

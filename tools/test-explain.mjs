@@ -76,7 +76,7 @@ assert.match(describeGood({ fen: "4k3/5b2/8/3Q4/8/8/R7/4K3 b - - 0 1", move: { s
   const g = new Chess(fen11);
   const mv = g.move("d5+");
   const text = describeGood({ fen: fen11, move: { san: "d5+", from: "d4", to: "d5" }, analysis: { score: 900, mate: null, pv: ["d4d5", "c6d5", "a1d1", "d5e6"] }, color: "w", ply: 40 });
-  assert.match(text, /offers the pawn on d5 on purpose/i, text);
+  assert.match(text, /gives up the pawn on d5 on purpose/i, text);
 }
 
 // 12. A claim the engine's line contradicts is not made: a "fork" whose line ends a piece down.

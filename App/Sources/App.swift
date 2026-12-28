@@ -40,6 +40,12 @@ struct KnightSchool: App {
         // switch is on silent. Mixing keeps the player's own music playing underneath.
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
+        // After a call, Siri or another app's audio the session can be left inactive: switch it back on.
+        let wake = { _ = try? AVAudioSession.sharedInstance().setActive(true) }
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in wake() }
+        NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { note in
+            if let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt, AVAudioSession.InterruptionType(rawValue: raw) == .ended { wake() }
+        }
     }
 
     var body: some Scene {

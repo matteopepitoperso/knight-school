@@ -8,7 +8,7 @@ import { createLeagueView, DIVISIONS } from "./js/league.js";
 import { createProfileView, fetchSession, pullCloud, pushCloud } from "./js/profile.js";
 import { currentStreak, defaultState, getState, loadState, mergeStates, replaceState, saveState, setCloudPush, subscribe, todayKey } from "./js/store.js";
 import { applyBoardTheme, DEFAULT_BOARD } from "./js/themes.js";
-import { audioReady, setHaptics, setMusic, setSfx, sound, unlockAudio } from "./js/sound.js";
+import { audioReady, audioState, setHaptics, setMusic, setSfx, sound, unlockAudio } from "./js/sound.js";
 import { awardXp, levelFor, pieceSrc } from "./js/academy/levels.js";
 import { toast } from "./js/fx.js";
 import { moment } from "./js/moments.js";
@@ -506,6 +506,17 @@ function tryUnlock() {
   if (!audioReady()) unlockAudio();
 }
 for (const name of UNLOCK_EVENTS) window.addEventListener(name, tryUnlock, true);
+// Coming back to the app (after a call, another app, the lock screen): wake the audio on the next touch.
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") tryUnlock(); });
+
+// Settings: a button that plays a note and says what the audio is doing, so a silent phone can be diagnosed.
+$("soundTest").addEventListener("click", () => {
+  unlockAudio();
+  setTimeout(() => {
+    sound.win();
+    $("soundTestMsg").textContent = `Audio is ${audioState()}. Sound effects are ${getState().profile.sfx === false ? "off in Settings" : "on"}. If you heard nothing, check the ringer switch and the volume, then tell me this line.`;
+  }, 120);
+});
 
 // A tap you can feel: tabs, buttons and rows answer with a light haptic (board moves have their own).
 document.addEventListener("click", (event) => {
