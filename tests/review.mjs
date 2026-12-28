@@ -63,7 +63,26 @@ main(suite("review", async (t) => {
   await page.evaluate(() => document.querySelector('#reviewChips [data-jump="blunder"]').click());
   assert.match(await page.textContent("#reviewCard"), /Better:/, "the better move is named on the slip");
   assert.ok((await page.$$eval("#reviewBoard .board-arrows line, #reviewBoard .board-arrows path", (n) => n.length)) >= 2, "both arrows are drawn: your move and the better one");
-  assert.equal(await page.$$eval("#reviewCard button", (n) => n.length), 0, "a mistake card has no buttons");
+  assert.deepEqual(await page.$$eval("#reviewCard button", (n) => n.map((b) => b.dataset.act)), ["deeper"], "a mistake card has only Go deeper: the board is the way to fix it");
+  assert.match(await page.textContent("#reviewCard .rc-status"), /ahead|behind|even|mat/i, "one status word says who is ahead");
+  assert.equal(await page.$eval("#reviewCard", (c) => ["warn", "bad"].includes(c.dataset.tone)), true, "the panel is tinted by how bad the slip was");
+
+  // Go deeper: the numbers and the engine line, and back.
+  await page.evaluate(() => document.querySelector('#reviewCard [data-act="deeper"]').click());
+  const deep = await page.textContent("#reviewCard");
+  assert.match(deep, /Evaluation/); assert.match(deep, /Best/); assert.match(deep, /Engine line/);
+  await page.evaluate(() => document.querySelector('#reviewCard [data-act="deeper"]').click());
+  assert.match(await page.textContent("#reviewCard"), /Better:/, "Back returns to the explanation");
+
+  // The big button walks the highlights, then ends the game, then closes.
+  const label = () => page.textContent("#reviewCursor");
+  assert.match(await label(), /Next highlight|Finish/);
+  for (let i = 0; i < 12 && /Next highlight/.test(await label()); i += 1) await page.evaluate(() => document.getElementById("reviewCursor").click());
+  assert.match(await label(), /Finish/);
+  await page.evaluate(() => document.getElementById("reviewCursor").click());
+  assert.match(await page.textContent("#reviewCard"), /That one got away|Nice win|Game over/);
+  assert.match(await label(), /Done/);
+  await page.evaluate(() => document.querySelector('#reviewChips [data-jump="blunder"]').click());
 
   // Move a piece on the board: the game carries on from there against the engine.
   const sq = (q) => t.tap(page, `#reviewBoard [data-square="${q}"]`);

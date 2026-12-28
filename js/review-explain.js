@@ -172,7 +172,7 @@ function lineThrough(game, square) {
 }
 
 // What the engine's line looks like in words: "Nxe6+ Kh8 Qxg8+".
-function lineSan(fen, ucis, n = 3) {
+export function lineSan(fen, ucis, n = 3) {
   const game = load(fen);
   if (!game) return "";
   const out = [];

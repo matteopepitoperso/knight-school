@@ -1351,3 +1351,27 @@ body.in-game .eval-text.behind { color: var(--red); }
 body.in-game #gameDock .dock-btn span { display: none; }
 body.in-game #gameDock { justify-content: space-around; padding-block: 2px; }
 body.in-game #gameDock .dock-btn svg { width: 46px; height: 46px; padding: 12px; }
+
+/* Review as highlights: status word, the professor, a tinted panel, one big button */
+.review-nav { grid-template-columns: 48px minmax(0, 1fr) 48px; }
+.review-nav .review-cursor { height: 48px; border-radius: 16px; border: 0; background: var(--surface-2); color: var(--muted); font-weight: 800; font-size: calc(15px * var(--ts, 1)); letter-spacing: 0.02em; text-transform: uppercase; }
+.review-nav .review-cursor.primary { background: var(--gold); color: #3a2600; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25); }
+.review-nav .review-cursor:disabled:not(.primary) { opacity: 0.6; }
+.review-card { transition: background 0.2s, border-color 0.2s; height: calc(188px * var(--ts, 1)); }
+@media (max-height: 700px) { .review-card { height: calc(160px * var(--ts, 1)); } }
+.review-card[data-tone="good"] { background: rgba(88, 204, 2, 0.1); border-color: rgba(88, 204, 2, 0.45); }
+.review-card[data-tone="warn"] { background: rgba(240, 160, 75, 0.1); border-color: rgba(240, 160, 75, 0.5); }
+.review-card[data-tone="bad"] { background: rgba(240, 106, 95, 0.1); border-color: rgba(240, 106, 95, 0.5); }
+.rc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; margin-bottom: 4px; }
+.rc-status { font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; font-size: calc(11.5px * var(--ts, 1)); color: var(--muted); }
+.rc-status small { margin-left: 6px; font-weight: 800; letter-spacing: 0; opacity: 0.85; font-variant-numeric: tabular-nums; }
+.rc-status.good { color: #58cc02; } .rc-status.warn { color: #f0a04b; } .rc-status.bad { color: #f06a5f; }
+.rc-deeper { background: none; border: 0; padding: 4px 0 4px 8px; margin: 0; color: var(--blue, #6aa8ff); font-weight: 800; font-size: calc(12.5px * var(--ts, 1)); cursor: pointer; }
+.rc-say { display: flex; gap: 10px; align-items: flex-start; }
+.rc-face { width: 38px; height: 38px; flex: 0 0 auto; border-radius: 50%; background: var(--surface-3); }
+.rc-lines { min-width: 0; flex: 1; }
+.rc-head-line { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; flex-wrap: wrap; font-size: calc(13px * var(--ts, 1)); }
+.rc-chip { display: inline-block; font-family: ui-monospace, Menlo, monospace; font-size: 0.92em; padding: 1px 7px; border-radius: 8px; background: rgba(60, 207, 180, 0.12); border: 1px solid rgba(60, 207, 180, 0.35); color: var(--teal); }
+.rc-lines .rc-text, .rc-lines .rc-better { font-size: calc(13.5px * var(--ts, 1)); line-height: 1.35; }
+.rc-lines .rc-hint-soft { margin-top: 3px; }
+@media (max-height: 700px) { .rc-lines .rc-hint-soft { display: none; } }

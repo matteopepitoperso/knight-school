@@ -6,7 +6,7 @@
 import { Chess } from "../vendor/chess.js";
 import { askPromotion, bindBoard, drawBoard, legalTargets } from "./board.js";
 import { analyzeFen, describeEval, evalNumber, whiteShare } from "./analysis.js";
-import { describeGood, describeTheirs, explainMove, whyGood } from "./review-explain.js";
+import { describeGood, describeTheirs, explainMove, lineSan, whyGood } from "./review-explain.js";
 import { haptic, moveSound, sound } from "./sound.js";
 import { sharePgn, toPgn } from "./pgn.js";
 import { getState } from "./store.js";
@@ -41,6 +41,22 @@ function gradeFor(loss, playedBest) {
 
 const uciOf = (move) => move.from + move.to + (move.promotion || "");
 const isSlip = (entry) => entry.yours && entry.grade && SLIPS.includes(entry.grade.id);
+// The highlights of a game: your slips, and up to two tactics you found.
+const isHL = (entry) => isSlip(entry) || !!entry.great;
+const FACE = { good: "assets/master/aurelius-good.svg", warn: "assets/master/aurelius-ask.svg", bad: "assets/master/aurelius-bad.svg", info: "assets/master/aurelius-ask.svg" };
+
+/** One word about who is ahead at a position, from your side: Even, Slightly ahead, Way behind ... */
+function statusFor(analysis, color) {
+  if (!analysis) return null;
+  const sign = color === "w" ? 1 : -1;
+  if (analysis.mate) return analysis.mate * sign > 0 ? { text: "Mating", tone: "good", arrow: "\u25B2" } : { text: "Getting mated", tone: "bad", arrow: "\u25BC" };
+  const mine = (analysis.score * sign) / 100;
+  const size = Math.abs(mine);
+  if (size < 0.4) return { text: "Even", tone: "info", arrow: "\u25C6" };
+  const word = size < 1.2 ? "Slightly" : size < 3 ? "" : "Way";
+  const side = mine > 0 ? "ahead" : "behind";
+  return { text: `${word ? `${word} ` : ""}${side}`.replace(/^./, (c) => c.toUpperCase()), tone: mine > 0 ? "good" : size < 1.2 ? "warn" : "bad", arrow: mine > 0 ? "\u25B2" : "\u25BC" };
+}
 
 export function createReview(hooks = {}) {
   const view = $("reviewView");
@@ -144,6 +160,16 @@ export function createReview(hooks = {}) {
       return { ply, move, yours, loss, grade, before, after };
     });
     const mineEntries = entries.filter((entry) => entry.yours);
+    // Tactics you found (the best move, and a named idea: fork, pin, mate, a free piece ...): up to two highlights.
+    let greats = 0;
+    for (const entry of mineEntries) {
+      if (greats >= 2 || entry.grade.id !== "best" || !entry.before) continue;
+      const idea = whyGood({ fen: fens[entry.ply], move: entry.move, analysis: entry.before, sign: color === "w" ? 1 : -1, ply: entry.ply });
+      if (/fork|pins|skewer|uncovers|checkmate|mate in|for free|sacrifice|promot|at once/i.test(idea)) {
+        entry.great = true;
+        greats += 1;
+      }
+    }
     const accuracy = mineEntries.length ? Math.round(mineEntries.reduce((sum, entry) => sum + 100 * Math.exp(-entry.loss / 350), 0) / mineEntries.length) : 100;
     const counts = Object.fromEntries(GRADES.map((grade) => [grade.id, 0]));
     for (const entry of mineEntries) counts[entry.grade.id] += 1;
@@ -182,8 +208,8 @@ export function createReview(hooks = {}) {
     $("reviewAcc").textContent = String(accuracy);
     renderChips();
     renderGraph();
-    const firstBig = mineEntries.find((entry) => ["mistake", "blunder"].includes(entry.grade.id)) || mineEntries.find((entry) => entry.grade.id === "inaccuracy");
-    cur = firstBig ? firstBig.ply : 0;
+    const firstHL = entries.find(isHL);
+    cur = firstHL ? firstHL.ply : 0;
     paint();
   }
 
@@ -288,11 +314,23 @@ export function createReview(hooks = {}) {
     const browsing = mode === "browse";
     $("reviewPrev").disabled = !browsing || cur === 0;
     $("reviewNext").disabled = !browsing || cur >= n;
-    const slips = data.entries.filter(isSlip);
-    $("reviewPrevSlip").disabled = !browsing || data.pending || !slips.some((entry) => entry.ply < cur);
-    $("reviewNextSlip").disabled = !browsing || data.pending || !slips.some((entry) => entry.ply > cur);
-    const entry = data.entries[cur];
-    $("reviewCursor").textContent = practiceState ? `Mistake ${practiceState.index + 1} of ${practiceState.items.length}` : mode === "try" ? "Your try" : mode === "play" ? "Playing on" : cur === 0 ? "Start" : cur >= n ? "End of the game" : `Move ${Math.floor(cur / 2) + 1}${entry.move.color === "b" ? "..." : "."} ${entry.move.san}`;
+    const hl = data.pending ? [] : data.entries.filter(isHL);
+    const more = hl.some((entry) => entry.ply > cur);
+    const big = $("reviewCursor");
+    big.disabled = !browsing || !!data.pending;
+    big.textContent = practiceState ? `Mistake ${practiceState.index + 1} of ${practiceState.items.length}` : mode === "try" ? "Your turn" : mode === "play" ? "Playing on" : data.pending ? "Checking..." : more ? "Next highlight" : cur < n ? "Finish" : "Done";
+    big.classList.toggle("primary", browsing && !data.pending);
+  }
+
+  // The big button walks through the highlights, then the end of the game, then closes.
+  function nextHighlight() {
+    if (!data || data.pending || mode !== "browse") return;
+    const n = data.fens.length - 1;
+    const target = data.entries.filter(isHL).find((entry) => entry.ply > cur);
+    if (target) cur = target.ply;
+    else if (cur < n) cur = n;
+    else return close();
+    paint();
   }
 
   // You can play on the board where it is your move in the game: a mistake becomes a try, a good move a "what if".
@@ -331,7 +369,7 @@ export function createReview(hooks = {}) {
   }
 
   function setNavDisabled(off) {
-    for (const id of ["reviewPrev", "reviewNext", "reviewPrevSlip", "reviewNextSlip"]) $(id).disabled = off;
+    for (const id of ["reviewPrev", "reviewNext", "reviewCursor"]) $(id).disabled = off;
     $("reviewCursor").textContent = "";
   }
 
@@ -350,10 +388,45 @@ export function createReview(hooks = {}) {
 
   /* ---------- the card under the board ---------- */
 
-  function setCard(body, actions = "") {
+  function setCard(body, actions = "", tone = "info") {
+    card.dataset.tone = tone;
     card.innerHTML = `<div class="rc-body">${body}</div><div class="rc-actions">${actions}</div>`;
   }
   const button = (act, label, kind = "ghost") => `<button class="${kind}" type="button" data-act="${act}">${label}</button>`;
+  let deeperPly = -1; // the position whose "Go deeper" view is open
+
+  /** The status word, then the coach and what to learn. `deeper` swaps the text for the engine's numbers and line. */
+  function say(entry, tone, lines, { deeper = true } = {}) {
+    const status = statusFor(data.evals[cur], data.color);
+    const num = data.evals[cur] ? evalNumber(data.evals[cur], data.color) : "";
+    const top = `<div class="rc-top">${status ? `<span class="rc-status ${status.tone}">${status.arrow} ${status.text}<small>${esc(num)}</small></span>` : "<span></span>"}${deeper ? `<button type="button" class="rc-deeper" data-act="deeper" aria-pressed="${deeperPly === cur}">${deeperPly === cur ? "Back" : "Go deeper"} <span aria-hidden="true">&rsaquo;</span></button>` : ""}</div>`;
+    const inner = deeperPly === cur && deeper ? deeperHtml(entry) : lines;
+    return setCard(`${top}<div class="rc-say"><img class="rc-face" src="${FACE[tone]}" alt="" draggable="false"><div class="rc-lines">${inner}</div></div>`, "", tone);
+  }
+
+  // "+0.6", or "mate in 2" / "mated in 2" when the engine sees a forced mate.
+  function evalWords(analysis) {
+    if (analysis && analysis.mate) return analysis.mate * (data.color === "w" ? 1 : -1) > 0 ? `mate in ${Math.abs(analysis.mate)}` : `mated in ${Math.abs(analysis.mate)}`;
+    return evalNumber(analysis, data.color);
+  }
+
+  /** The pro layer: your numbers before and after, the engine's best move and its line. */
+  function deeperHtml(entry) {
+    const fen = data.fens[cur];
+    const before = data.evals[cur];
+    const after = data.evals[cur + 1];
+    const rows = [];
+    if (before && after && entry && entry.yours) rows.push(`<p class="rc-text"><b>Evaluation</b> ${esc(evalWords(before))} before your move, ${esc(evalWords(after))} after it.</p>`);
+    else if (before) rows.push(`<p class="rc-text"><b>Evaluation</b> ${esc(evalWords(before))} for you here.</p>`);
+    if (entry && entry.yours && entry.before && entry.before.best) {
+      const same = entry.before.best.san === entry.move.san;
+      rows.push(`<p class="rc-text"><b>Best</b> ${esc(entry.before.best.san)}${same ? " (you played it)" : ` (you played ${esc(entry.move.san)})`}</p>`);
+    }
+    const pv = (entry && entry.yours && entry.before && entry.before.pv && entry.before.pv.length ? entry.before.pv : before && before.pv) || [];
+    const line = pv.length ? lineSan(fen, pv, 5) : "";
+    if (line) rows.push(`<p class="rc-text"><b>Engine line</b> <span class="rc-chip">${esc(line)}</span></p>`);
+    return rows.join("") || `<p class="rc-text muted">No more detail for this position.</p>`;
+  }
 
   function renderCard() {
     if (mode === "try") return renderTryCard();
@@ -367,27 +440,28 @@ export function createReview(hooks = {}) {
       const text = slips
         ? `You made ${data.counts.blunder} blunder${data.counts.blunder === 1 ? "" : "s"}, ${data.counts.mistake} mistake${data.counts.mistake === 1 ? "" : "s"} and ${data.counts.inaccuracy} small slip${data.counts.inaccuracy === 1 ? "" : "s"}. The fastest way to improve is to fix them.`
         : "No slips at all. Play a stronger opponent next.";
-      const act = slips ? `${button("nextslip", "Fix my first mistake", "primary")}${hooks.practiceCount && hooks.practiceCount() ? button("practise", "Practise them now") : ""}` : "";
-      return setCard(`<p class="rc-title">${lead}</p><p class="rc-text">${text}</p>`, act);
+      const act = slips && hooks.practiceCount && hooks.practiceCount() ? button("practise", "Practise my mistakes", "primary") : "";
+      return setCard(`<p class="rc-title">${lead}</p><p class="rc-text">${text}</p>`, act, slips ? "warn" : "good");
     }
     if (data.pending) {
       return setCard(`<div class="rc-head"><b>${moveLabel(entry)}</b></div><p class="rc-text muted">I am still checking your moves. Step through the game meanwhile.</p>`);
     }
     if (!entry.yours) {
       const note = describeTheirs({ fen: data.fens[cur], move: entry.move, color: data.color });
-      return setCard(`<div class="rc-head"><b>${moveLabel(entry)}</b></div><p class="rc-text">${esc(note) || "Nothing to learn here. Keep going."}</p>`);
+      return say(entry, "info", `<p class="rc-head-line"><b>${moveLabel(entry)}</b></p><p class="rc-text">${esc(note) || "Nothing to learn here. Keep going."}</p>`);
     }
     if (!isSlip(entry)) {
       const line = describeGood({ fen: data.fens[cur], move: entry.move, analysis: entry.before, color: data.color, ply: cur });
-      return setCard(`<div class="rc-head">${chip(entry.grade)}<b>${moveLabel(entry)}</b></div><p class="rc-text">${esc(entry.grade.id === "best" ? "Best move. " : "Good move. ")}${esc(line.replace(/^\S+:\s*/, "").replace(/^./, (c) => c.toUpperCase()))}</p><p class="rc-hint-soft">Want to see what else could happen? Move a piece on the board.</p>`);
+      const lead = entry.great ? "Excellent move! " : entry.grade.id === "best" ? "Best move. " : "Good move. ";
+      return say(entry, "good", `<p class="rc-head-line">${chip(entry.grade)}<b>${moveLabel(entry)}</b></p><p class="rc-text">${esc(lead)}${esc(line.replace(/^\S+:\s*/, "").replace(/^./, (c) => c.toUpperCase()))}</p><p class="rc-hint-soft">Want to see what else could happen? Move a piece on the board.</p>`);
     }
-    // A slip: what happened, what to play instead and why, and two ways to go on: play that line, or find it yourself.
+    // A slip: what happened, what to play instead and why. The board itself is the way to fix it.
     const exp = explain(entry);
     const text = exp.why.slice(0, 2).map((line) => esc(line)).join(" ");
     const [betterSan, ...betterRest] = exp.better.split(": ");
     const reason = betterRest.join(": ");
     const better = `<p class="rc-better"><b>Better: ${esc(betterSan)}.</b> ${esc(reason.charAt(0).toUpperCase() + reason.slice(1))}</p>`;
-    return setCard(`<div class="rc-head">${chip(entry.grade)}<b>${moveLabel(entry)}</b></div><p class="rc-text">${text}</p>${better}<p class="rc-hint-soft">Your turn: play the green move or your own idea.</p>`);
+    return say(entry, entry.grade.id === "blunder" ? "bad" : "warn", `<p class="rc-head-line">${chip(entry.grade)}<b>${moveLabel(entry)}</b></p><p class="rc-text">${text}</p>${better}<p class="rc-hint-soft">Your turn: play the green move or your own idea.</p>`);
   }
 
   function renderTryCard() {
@@ -676,14 +750,6 @@ export function createReview(hooks = {}) {
     paint();
   }
 
-  function slipStep(direction) {
-    const slips = data.entries.filter(isSlip);
-    const target = direction > 0 ? slips.find((entry) => entry.ply > cur) : [...slips].reverse().find((entry) => entry.ply < cur);
-    if (!target) return;
-    cur = target.ply;
-    paint();
-  }
-
   function leaveModes() {
     mode = "browse";
     tryState = playState = null;
@@ -780,8 +846,7 @@ export function createReview(hooks = {}) {
     cur += 1;
     paint();
   });
-  $("reviewPrevSlip").addEventListener("click", () => slipStep(-1));
-  $("reviewNextSlip").addEventListener("click", () => slipStep(1));
+  $("reviewCursor").addEventListener("click", nextHighlight);
   $("reviewChips").addEventListener("click", (event) => {
     const target = event.target.closest("[data-jump]");
     if (target && data && !data.pending) jumpTo(target.dataset.jump);
@@ -816,12 +881,9 @@ export function createReview(hooks = {}) {
       if (hooks.onPractice) hooks.onPractice();
       return;
     }
-    if (act === "nextslip") {
-      const first = data.entries.find(isSlip);
-      if (first) {
-        cur = first.ply;
-        paint();
-      }
+    if (act === "deeper") {
+      deeperPly = deeperPly === cur ? -1 : cur;
+      paint();
     }
   });
 
