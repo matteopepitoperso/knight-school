@@ -1,7 +1,7 @@
 1. SCREEN RECORDING
-This is update 1.4 of the approved app. It reworks game review and the Play screen: a full-screen game review that explains
-mistakes and lets the player try a better move against the engine, a focus mode while playing, richer profile stats, and a new
-Academy chapter on the middlegame. Nothing else changed since 1.3. No new recording is attached: the one attached to 1.0 still
+This is update 1.5 of the approved app. It adds PGN import and export (copy, share, or paste a game from another chess app into the
+review), turns the game review into a guided walk through the key moments with a deeper engine check, and makes the in-game board
+calmer (optional coordinates). Nothing else changed since 1.4. No new recording is attached: the one attached to 1.0 still
 shows everything that existed (puzzles, bot games, league, Learn tab, Profile, account deletion). Optional online play (section 3, added in
 1.1) needs two players, so we provide a demo account and a computer opponent, KnightBot, that is always available. We can send a recording of the online flow from a physical iPhone if you want one.
 
