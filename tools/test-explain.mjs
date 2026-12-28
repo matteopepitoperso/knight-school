@@ -52,7 +52,9 @@ assert.match(fork, /check and attacks the queen/i, fork);
     before: { score: 1734, mate: null, best: { san: "Nxe6+", from: "g5", to: "e6" }, pv: ["g5e6", "g7h8", "g4g8", "h8g8", "e6c7"] },
     after: { score: 80, mate: null, best: { san: "Nxe6", from: "f6", to: "e6" }, pv: [] },
   });
-  assert.match(out.why[0], /missed a winning tactic: Nxe6\+ gives check and attacks the queen/i, out.why[0]);
+  assert.match(out.why[0], /passed up a winning tactic/i, out.why[0]);
+  assert.match(out.better, /Nxe6\+: it gives check and attacks the queen/i, out.better);
+  assert.doesNotMatch(out.why.join(" "), /gives check and attacks/i, "the tactic is not said twice");
 }
 
 // 8. Hints name the idea without giving the move; the opponent's moves say what they do to you.
@@ -67,5 +69,14 @@ assert.match(describeGood({ fen: "4k2r/8/8/8/8/8/8/R3K3 w - - 0 1", move: { san:
 // 10. A "skewer" that wins a defended pawn for a bishop is not a skewer (Matteo's Be6 position); a loose rook behind is.
 assert.doesNotMatch(describeGood({ fen: "4k3/5b2/8/3N4/8/8/P7/R3K3 b - - 0 1", move: { san: "Be6" }, analysis: null, color: "b", ply: 14 }), /skewer/i);
 assert.match(describeGood({ fen: "4k3/5b2/8/3Q4/8/8/R7/4K3 b - - 0 1", move: { san: "Be6" }, analysis: null, color: "b", ply: 14 }), /skewer/i);
+
+// 11. A move that gives up a pawn on purpose says so and shows the line (Matteo's d5+ position, simplified).
+{
+  const fen11 = "8/8/2k5/8/3P4/8/8/R3K3 w - - 0 1";
+  const g = new Chess(fen11);
+  const mv = g.move("d5+");
+  const text = describeGood({ fen: fen11, move: { san: "d5+", from: "d4", to: "d5" }, analysis: { score: 900, mate: null, pv: ["d4d5", "c6d5", "a1d1", "d5e6"] }, color: "w", ply: 40 });
+  assert.match(text, /offers the pawn on d5 on purpose/i, text);
+}
 
 console.log("PASS explain");

@@ -154,7 +154,9 @@ export function createReview(hooks = {}) {
       let loss = 0;
       let grade = null;
       if (yours) {
-        loss = Math.max(0, (clamp(before.score) - clamp(after.score)) * sign);
+        // Measured in win chances, not raw pawns: once the game is won, a small slip no longer counts.
+        const wp = (cp) => whiteShare(clamp(cp) * sign);
+        loss = Math.max(0, wp(before.score) - wp(after.score)) * 1600;
         grade = gradeFor(loss, before.best && before.best.san === move.san);
       }
       return { ply, move, yours, loss, grade, before, after };
@@ -453,7 +455,7 @@ export function createReview(hooks = {}) {
     if (!isSlip(entry)) {
       const line = describeGood({ fen: data.fens[cur], move: entry.move, analysis: entry.before, color: data.color, ply: cur });
       const lead = entry.great ? "Excellent move! " : entry.grade.id === "best" ? "Best move. " : "Good move. ";
-      return say(entry, "good", `<p class="rc-head-line">${chip(entry.grade)}<b>${moveLabel(entry)}</b></p><p class="rc-text">${esc(lead)}${esc(line.replace(/^\S+:\s*/, "").replace(/^./, (c) => c.toUpperCase()))}</p><p class="rc-hint-soft">Want to see what else could happen? Move a piece on the board.</p>`);
+      return say(entry, "good", `<p class="rc-head-line">${chip(entry.grade)}<b>${moveLabel(entry)}</b></p><p class="rc-text">${esc(lead)}${esc(line.replace(/^\S+:\s*/, "").replace(/^./, (c) => c.toUpperCase()))}</p><p class="rc-hint-soft">Move a piece to try another line.</p>`);
     }
     // A slip: what happened, what to play instead and why. The board itself is the way to fix it.
     const exp = explain(entry);
@@ -461,7 +463,7 @@ export function createReview(hooks = {}) {
     const [betterSan, ...betterRest] = exp.better.split(": ");
     const reason = betterRest.join(": ");
     const better = `<p class="rc-better"><b>Better: ${esc(betterSan)}.</b> ${esc(reason.charAt(0).toUpperCase() + reason.slice(1))}</p>`;
-    return say(entry, entry.grade.id === "blunder" ? "bad" : "warn", `<p class="rc-head-line">${chip(entry.grade)}<b>${moveLabel(entry)}</b></p><p class="rc-text">${text}</p>${better}<p class="rc-hint-soft">Your turn: play the green move or your own idea.</p>`);
+    return say(entry, entry.grade.id === "blunder" ? "bad" : "warn", `<p class="rc-head-line">${chip(entry.grade)}<b>${moveLabel(entry)}</b></p><p class="rc-text">${text}</p>${better}`);
   }
 
   function renderTryCard() {

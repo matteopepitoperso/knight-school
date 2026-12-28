@@ -293,6 +293,13 @@ export function whyGood({ fen, move, analysis, sign, ply = 30 }) {
     return gaveUp ? `it is a sacrifice: you give up material first, then win ${phraseForValue(swing)}${idea}.` : `it wins ${phraseForValue(swing)} by force${idea}.`;
   }
 
+  // A move that puts its own piece where it can be taken, and works because of what follows.
+  const offered = after.moves({ verbose: true }).some((reply) => reply.to === detail.to && reply.captured);
+  if (offered && line.includes(" ") && !detail.captured) {
+    const strong = analysis && analysis.score * sign >= 300;
+    return `it offers the ${nameOf(detail.piece)} on ${detail.to} on purpose, and the line works (${line}): ${strong ? "you keep a winning attack" : "you keep the better position"}.`;
+  }
+
   // 8. Castling, saving a piece, a threat, check, development.
   if (after.inCheck() && pv.length >= 3 && (swing >= 1 || mateFor)) return `it gives check to start a forcing line${idea}.`;
   if (detail.flags.includes("k") || detail.flags.includes("q")) return "it tucks your king away safely and brings a rook into play.";
@@ -364,8 +371,8 @@ export function explainMove({ fen, move, before, after, color, ply = 30 }) {
   const playedSwing = afterFen && after ? materialSwing(afterFen, after.pv && after.pv.length ? after.pv : [], color) : 0;
   const missed = best && best.san !== move.san && !mateAgainst && (mateMissed || bestSwing >= 3) && bestSwing - playedSwing >= 3;
   if (missed) {
-    const reason = whyGood({ fen, move: best, analysis: before, sign, ply });
-    why.push(`You missed a winning tactic: ${best.san} ${reason.replace(/^it /, "")}`.replace(/\.$/, ".") );
+    // Short on purpose: the "Better:" line right after says what the tactic is.
+    why.push(mateMissed ? `You had checkmate in ${mateMissed}.` : "You passed up a winning tactic.");
   } else if (mateAgainst) {
     why.push(mateAgainst === 1 ? `After ${move.san}, ${reply ? reply.san : "the reply"} is checkmate.` : `After ${move.san}, ${opponent} can force checkmate in ${mateAgainst}, starting with ${reply ? reply.san : "a check"}.`);
   } else if (replyMove && replyMove.captured && threatsBefore.some((t) => t.square === replyMove.to)) {
@@ -395,8 +402,6 @@ export function explainMove({ fen, move, before, after, color, ply = 30 }) {
     const now = soft(describeEval(after, color, Opponent));
     if (was && now && was !== now) why.push(`Before your move: ${was}. After it: ${now}.`);
   }
-  if (!why.length) why.push(`${best ? best.san : "Another move"} was clearly stronger here.`);
-
   const better = best ? `${best.san}: ${whyGood({ fen, move: best, analysis: before, sign, ply })}` : "";
 
   // The biggest thing on offer: a capture for you, or a threat against you.
