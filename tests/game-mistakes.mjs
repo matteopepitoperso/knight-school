@@ -20,10 +20,10 @@ main(suite("game-mistakes", async (t) => {
   await t.tap(page, '[data-view="profile"]');
   await page.waitForSelector("#gsPractise", { timeout: 10000 });
   await t.tap(page, '[data-view="learn"]');
-  await page.waitForSelector("#learnMistakes:not(.hidden)", { timeout: 10000 });
-  assert.match(await page.textContent("#learnMistakes"), /1 game mistake/);
+  await page.waitForSelector('[data-today="fix"]', { timeout: 10000 });
+  assert.match(await page.textContent('[data-today="fix"]'), /Fix this from your game/);
 
-  await t.tap(page, "#learnMistakes");
+  await t.tap(page, '[data-today="fix"]');
   await page.waitForSelector("#reviewView:not(.hidden)", { timeout: 10000 });
   assert.match(await page.textContent("#reviewTitleText"), /Practise your mistakes/);
   await page.waitForFunction(() => /Find a better move than Nf6/i.test(document.getElementById("reviewCard").textContent));
@@ -41,5 +41,5 @@ main(suite("game-mistakes", async (t) => {
   assert.equal(left, 0, "a fixed mistake leaves the list");
   const remembered = await page.evaluate(() => JSON.parse(localStorage.getItem("knight-school-v2")).fixedMistakes.length);
   assert.equal(remembered, 1, "a fixed mistake is remembered, so reviewing the game again cannot bring it back or pay twice");
-  assert.equal(await page.evaluate(() => document.getElementById("learnMistakes").classList.contains("hidden")), true, "the practice row disappears when the list is empty");
+  assert.equal(await page.evaluate(() => !document.querySelector('[data-today="fix"]')), true, "the practice row disappears when the list is empty");
 }));
