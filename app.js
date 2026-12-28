@@ -13,6 +13,7 @@ import { awardXp, levelFor, pieceSrc } from "./js/academy/levels.js";
 import { toast } from "./js/fx.js";
 import { moment } from "./js/moments.js";
 import { createOpenings } from "./js/openings.js";
+import { applyPalette } from "./js/palettes.js";
 import { haptic } from "./js/sound.js";
 import { deleteOnlineIfAny, initOnline } from "./js/online/online.js";
 
@@ -328,6 +329,7 @@ subscribe(updateAll);
 async function boot() {
   loadState();
   applyBoardTheme(getState().profile.board || DEFAULT_BOARD);
+  applyPalette(getState().profile.palette || "6", getState().profile.action || "");
   applyCoords();
   applySound();
   renderTips();

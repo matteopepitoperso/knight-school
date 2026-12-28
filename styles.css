@@ -2,27 +2,27 @@
 
 :root {
   /* Paper: parchment, ink and oxblood. (The accent keeps its old variable names: gold is the action colour.) */
-  --bg: #f3ecdd;
-  --surface: #faf5e9;
-  --surface-2: #efe6d2;
-  --surface-3: #e3d7bd;
-  --line: rgba(42, 33, 24, 0.13);
-  --line-strong: rgba(42, 33, 24, 0.24);
-  --text: #2a2118;
-  --muted: #6f604c;
-  --faint: #85755f;
+  --bg: #f4f1ea;
+  --surface: #fbf9f3;
+  --surface-2: color-mix(in srgb, var(--bg) 93%, var(--text));
+  --surface-3: color-mix(in srgb, var(--bg) 84%, var(--text));
+  --line: color-mix(in srgb, var(--text) 13%, transparent);
+  --line-strong: color-mix(in srgb, var(--text) 24%, transparent);
+  --text: #1c1a17;
+  --muted: #615c53;
+  --faint: #615c53;
 
-  --gold: #5a1a22;
-  --gold-light: #6e2430;
-  --gold-deep: #35090f;
-  --gold-ink: #faf3e6;
-  --teal: #2e6b4f;
-  --blue: #2b4a6f;
-  --red: #8f1f1f;
-  --orange: #9a5a14;
+  --gold: #2f4254;
+  --gold-light: color-mix(in srgb, var(--gold) 86%, #fff);
+  --gold-deep: color-mix(in srgb, var(--gold) 55%, #000);
+  --gold-ink: #f6f3ec;
+  --teal: #3c5a46;
+  --blue: #4a4a48;
+  --red: #8a2a2a;
+  --orange: #8a6a1a;
   /* Chapter and tile colours: earthy, dark enough for white icons and text. */
-  --ch1: #2f6b57; --ch2: #9a4a1d; --ch3: #345b86; --ch4: #5d3a63; --ch5: #8a6414; --ch6: #7a2a33; --ch7: #2d5d66;
-  --tile-a: #9a5a14; --tile-b: #8f1f1f; --tile-c: #5d3a63;
+  --ch1: #2b2a26; --ch2: #4a4640; --ch3: #3a3a3a; --ch4: #55504a; --ch5: #6a645b; --ch6: #2b2a26; --ch7: #4a4640;
+  --tile-a: #8a6a1a; --tile-b: #8a2a2a; --tile-c: #55504a;
   --display: ui-serif, "New York", Georgia, "Times New Roman", serif;
 
   --tier-bronze: #cf8d52;
@@ -1519,3 +1519,17 @@ h1, h2, h3, .rank-text b, .chapter-text b, .today-row b, .lesson-done h2, .revie
 .oc-icon { background: var(--blue); }
 .online-card { background: var(--surface); border: 1px solid var(--line-strong); border-bottom-width: 3px; }
 .online-card:active { transform: translateY(2px); border-bottom-width: 1px; }
+
+/* Colour picker (Settings) */
+.palette-list { display: grid; gap: 8px; margin: 6px 0 12px; }
+.pal-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line-strong); border-bottom-width: 3px; color: inherit; text-align: left; cursor: pointer; }
+.pal-opt.on { border-color: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 35%, transparent); }
+.pal-dots { display: inline-flex; }
+.pal-dots i { width: 22px; height: 22px; border-radius: 50%; margin-left: -6px; border: 2px solid var(--surface); }
+.pal-dots i:first-child { margin-left: 0; }
+.pal-opt b { font-size: calc(14.5px * var(--ts, 1)); }
+.action-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 12px; }
+.act-opt { width: 44px; height: 44px; border-radius: 50%; padding: 4px; background: var(--surface); border: 2px solid var(--line-strong); cursor: pointer; display: grid; place-items: center; }
+.act-opt.on { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent); }
+.act-opt i { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.act-auto { display: grid !important; place-items: center; font-style: normal; font-size: 10px; font-weight: 800; color: var(--muted); }
