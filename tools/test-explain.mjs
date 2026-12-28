@@ -99,4 +99,12 @@ assert.match(describeGood({ fen: "4k3/5b2/8/3Q4/8/8/R7/4K3 b - - 0 1", move: { s
   assert.doesNotMatch(out13.why.join(" "), /nothing protects it/i, out13.why.join(" "));
 }
 
+// 14. A rook that takes a recapturable pawn is not "a favourable trade" and not "a quiet move" (Matteo's Rxh2).
+{
+  const fen14 = "r6r/ppp1kp2/4bn2/2q1p3/Q7/3B4/PPPP1PPP/R1BR2K1 b - - 0 18";
+  const text14 = describeGood({ fen: fen14, move: { san: "Rxh2" }, analysis: { score: -547, mate: null, pv: ["h8h2", "a4b5", "c5b5", "d3b5"] }, color: "b", ply: 35 });
+  assert.doesNotMatch(text14, /favour|quiet move/i, text14);
+  assert.match(text14, /takes a pawn/i, text14);
+}
+
 console.log("PASS explain");

@@ -289,6 +289,8 @@ export function whyGood({ fen, move, analysis, sign, ply = 30 }) {
     if (swing >= 2) return `it starts a sequence that wins ${phraseForValue(swing)}${idea}.`;
     // Only call it favourable when the trade really is: you take as much as you can lose.
     if (VALUE[detail.captured] >= VALUE[detail.piece]) return `it takes ${aOrAn(nameOf(detail.captured))} ${nameOf(detail.captured)} and the trade comes out in your favour.`;
+    // A capture that is not an even trade: do not call it quiet or favourable, just show the line that makes it work.
+    if (line && line.includes(" ")) return `it takes ${aOrAn(nameOf(detail.captured))} ${nameOf(detail.captured)} on ${detail.to}, and the engine's line (${line}) is the best way to use it.`;
   }
 
   // 7. The engine's line wins material by force (a quiet move, a deflection, a sacrifice that pays).
