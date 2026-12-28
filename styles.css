@@ -914,7 +914,7 @@ body.in-lesson .tabbar { display: none; }
 .mv-chip { flex: 0 0 auto; padding: 7px 10px; border-radius: 10px; background: var(--surface-3); font-size: calc(14px * var(--ts, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
 .mv-chip.current { background: var(--gold); color: var(--gold-ink); }
 .move-empty { color: var(--muted); font-size: calc(13px * var(--ts, 1)); }
-.live-pill { display: block; width: 100%; margin: 2px 0 6px; padding: 10px; border-radius: 12px; background: color-mix(in srgb, var(--blue) 20%, transparent); color: #b8ccff; font-weight: 800; font-size: calc(14px * var(--ts, 1)); }
+.live-pill { display: block; width: 100%; margin: 2px 0 6px; padding: 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line-strong); border-bottom-width: 3px; color: var(--text); font-weight: 800; font-size: calc(14px * var(--ts, 1)); }
 .live-pill.fresh { background: var(--gold); color: var(--gold-ink); }
 .status-line { display: block; text-align: right; font-size: calc(12px * var(--ts, 1)); }
 

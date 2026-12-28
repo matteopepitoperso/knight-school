@@ -398,10 +398,21 @@ export function createPlayView(ui) {
     const mine = ++evalToken;
     const session = meta;
     if (document.hidden) return; // battery: no analysis in the background
+    // The bar follows the position on the board: the live one, or the move you stepped back to.
+    const shownFen = () => (meta.view == null || meta.view >= game.history().length ? game.fen() : positionAt(meta.view).fen());
+    const fen = shownFen();
+    const key = fen.split(" ").slice(0, 4).join(" ");
+    meta.evalCache = meta.evalCache || {};
+    if (meta.evalCache[key]) {
+      meta.lastEval = meta.evalCache[key];
+      return paintEval();
+    }
     // Low Power Mode keeps the bar, with a lighter search.
     const light = !!window.__lowPower;
-    const analysis = await analyzeFen(game.fen(), light ? { sfDepth: 7, sfTime: 60, depth: 2, budget: 80 } : { sfDepth: 10, sfTime: 110, depth: 3, budget: 160 });
-    if (mine !== evalToken || session !== meta || !analysis) return;
+    const analysis = await analyzeFen(fen, light ? { sfDepth: 7, sfTime: 60, depth: 2, budget: 80 } : { sfDepth: 10, sfTime: 110, depth: 3, budget: 160 });
+    if (session !== meta || !analysis) return;
+    meta.evalCache[key] = analysis;
+    if (mine !== evalToken || shownFen() !== fen) return; // you moved on while it was thinking
     meta.lastEval = analysis;
     paintEval();
   }
@@ -769,6 +780,7 @@ export function createPlayView(ui) {
     meta.view = next >= total ? null : next;
     if (meta.view == null) meta.unseen = false;
     render();
+    if (meta.evalBar) updateEval();
     // stepping forward replays the move with its sound
     if (next === before + 1) {
       const move = game.history({ verbose: true })[next - 1];
