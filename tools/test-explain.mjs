@@ -79,4 +79,11 @@ assert.match(describeGood({ fen: "4k3/5b2/8/3Q4/8/8/R7/4K3 b - - 0 1", move: { s
   assert.match(text, /offers the pawn on d5 on purpose/i, text);
 }
 
+// 12. A claim the engine's line contradicts is not made: a "fork" whose line ends a piece down.
+{
+  const fen12 = "r1b3r1/1pq1npkp/4p3/PBnp2N1/4P1Q1/2N5/PP1B1PPP/2R2RK1 w - - 0 1";
+  const text = describeGood({ fen: fen12, move: { san: "Nxe6+" }, analysis: { score: 100, mate: null, pv: ["g5e6", "g7h8", "c7e6", "g4e6"] }, color: "w", ply: 40 });
+  assert.doesNotMatch(text, /attacks the queen at the same time/i, text);
+}
+
 console.log("PASS explain");

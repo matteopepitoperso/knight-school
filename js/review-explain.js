@@ -226,6 +226,9 @@ export function whyGood({ fen, move, analysis, sign, ply = 30 }) {
   const enemy = mine === "w" ? "b" : "w";
   const afterFen = after.fen();
   const swing = pv.length ? materialSwing(fen, pv, mine) : 0;
+  // A claim the engine's own line contradicts is not made: if the line ends with you down material, no "fork", "pin",
+  // "skewer" or "free piece" story is told, and the explanation falls through to the line itself.
+  const contradicted = pv.length >= 3 && swing < 0;
   const line = pv.length > 1 ? lineSan(fen, pv, 3) : "";
   const idea = line && line.includes(" ") ? ` (${line})` : "";
 
@@ -248,11 +251,11 @@ export function whyGood({ fen, move, analysis, sign, ply = 30 }) {
   const targets = attackedFrom(after, detail.to).filter((t) => VALUE[t.piece] >= 3);
   targets.sort((a, b2) => VALUE[b2.piece] - VALUE[a.piece]);
   const forkerSafe = !after.moves({ verbose: true }).some((m) => m.to === detail.to && m.captured) && !threatsAgainst(afterFen, mine).some((t) => t.square === detail.to);
-  if (forkerSafe && after.inCheck() && targets.length) return `it gives check and attacks the ${nameOf(targets[0].piece)} on ${targets[0].square} at the same time, so you win it next.`;
-  if (forkerSafe && targets.length >= 2) return `it attacks the ${nameOf(targets[0].piece)} on ${targets[0].square} and the ${nameOf(targets[1].piece)} on ${targets[1].square} at once, so one of them falls.`;
+  if (!contradicted && forkerSafe && after.inCheck() && targets.length) return `it gives check and attacks the ${nameOf(targets[0].piece)} on ${targets[0].square} at the same time, so you win it next.`;
+  if (!contradicted && forkerSafe && targets.length >= 2) return `it attacks the ${nameOf(targets[0].piece)} on ${targets[0].square} and the ${nameOf(targets[1].piece)} on ${targets[1].square} at once, so one of them falls.`;
 
   // A clean win of material is the headline, whatever else the move does.
-  if (detail.captured) {
+  if (detail.captured && !contradicted) {
     const recaptured = after.moves({ verbose: true }).some((reply) => reply.to === detail.to && reply.captured);
     if (!recaptured) return `it wins ${aOrAn(nameOf(detail.captured))} ${nameOf(detail.captured)} for free, because nothing protects it.`;
     if (VALUE[detail.captured] > VALUE[detail.piece]) return `it takes ${aOrAn(nameOf(detail.captured))} ${nameOf(detail.captured)} with a cheaper piece, so even after the recapture you are ahead.`;
@@ -260,8 +263,8 @@ export function whyGood({ fen, move, analysis, sign, ply = 30 }) {
 
   // 4. A pin or a skewer on the line the moved piece now controls.
   const lined = lineThrough(after, detail.to);
-  if (lined && lined.kind === "pin") return `it pins the ${nameOf(lined.front.piece)} on ${lined.front.square} to the ${nameOf(lined.back.piece)} behind it: that piece cannot move without losing the ${nameOf(lined.back.piece)}.`;
-  if (lined && lined.kind === "skewer") return `it skewers the ${nameOf(lined.front.piece)} on ${lined.front.square}: when it moves away, the ${nameOf(lined.back.piece)} behind it is taken.`;
+  if (!contradicted && lined && lined.kind === "pin") return `it pins the ${nameOf(lined.front.piece)} on ${lined.front.square} to the ${nameOf(lined.back.piece)} behind it: that piece cannot move without losing the ${nameOf(lined.back.piece)}.`;
+  if (!contradicted && lined && lined.kind === "skewer") return `it skewers the ${nameOf(lined.front.piece)} on ${lined.front.square}: when it moves away, the ${nameOf(lined.back.piece)} behind it is taken.`;
 
   // 5. A discovered attack: moving this piece uncovers a line of another piece of yours.
   const uncovered = [];
@@ -273,7 +276,7 @@ export function whyGood({ fen, move, analysis, sign, ply = 30 }) {
       for (const t of now) if (!was.has(t.square)) uncovered.push({ by: piece, target: t });
     }
   }
-  if (uncovered.length) {
+  if (!contradicted && uncovered.length) {
     const u = uncovered.sort((a, b2) => (b2.target.piece === "k") - (a.target.piece === "k") || VALUE[b2.target.piece] - VALUE[a.target.piece])[0];
     return u.target.piece === "k"
       ? `it uncovers a check from your ${nameOf(u.by.type)}: a discovered check, so your opponent must answer it while the moved piece does more.`
