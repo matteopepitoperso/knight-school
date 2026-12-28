@@ -1548,3 +1548,15 @@ body:has(#view-puzzles:not(.hidden)) { padding-bottom: calc(var(--tabbar-h) + va
 .btn-ic { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; margin-right: 6px; }
 .rc-deeper { display: inline-flex; align-items: center; }
 .chapter-icon svg, .lesson-icon svg { stroke: var(--gold-ink); }
+
+/* Review header: even breathing room between the title, the progress bar, its text and the board.
+   Tall phones have the room; short ones keep the compact version. */
+.review-progress { gap: 5px; }
+.review-progress .bar { margin: 0; }
+@media (min-height: 760px) {
+  .review-top { padding-bottom: 12px; }
+  .review-slot { height: calc(60px * var(--ts, 1)); padding: 4px 16px 0; align-items: flex-start; }
+  .review-progress { gap: 12px; padding-top: 6px; }
+  .review-chips { padding-top: 2px; }
+  .review-graph { margin: 10px 16px 8px; }
+}

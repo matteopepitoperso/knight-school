@@ -381,7 +381,8 @@ export function explainMove({ fen, move, before, after, color, ply = 30 }) {
   } else if (replyMove && replyMove.captured && threatsBefore.some((t) => t.square === replyMove.to)) {
     const t = threatsBefore.find((x) => x.square === replyMove.to);
     why.push(`${Opponent} was threatening to take your ${nameOf(t.piece)} on ${t.square}. ${move.san} did not deal with that, so ${replyMove.san} wins it.`);
-  } else if (replyMove && replyMove.captured && replyMove.to === move.to) {
+  } else if (replyMove && replyMove.captured && replyMove.to === move.to && (!recapture || VALUE[replyMove.captured] > VALUE[replyMove.piece])) {
+    // Only a real loss: nothing recaptures, or the trade costs you a bigger piece. An even trade is not a mistake in itself.
     why.push(
       recapture && VALUE[replyMove.captured] > VALUE[replyMove.piece]
         ? `After ${move.san}, ${replyMove.san} takes your ${nameOf(replyMove.captured)} and you only get ${aOrAn(nameOf(replyMove.piece))} ${nameOf(replyMove.piece)} back.`

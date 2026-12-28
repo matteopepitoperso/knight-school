@@ -86,4 +86,17 @@ assert.match(describeGood({ fen: "4k3/5b2/8/3Q4/8/8/R7/4K3 b - - 0 1", move: { s
   assert.doesNotMatch(text, /attacks the queen at the same time/i, text);
 }
 
+// 13. A pawn that is protected is not "unprotected" (Matteo: e4 is covered by the knight on c3; dxe4 Nxe4 is an even trade).
+{
+  const fen13 = "r1bqkb1r/ppp1n2p/2n1pp2/3p2p1/3P4/2N2NB1/PPP1PPPP/R2QKB1R w KQkq - 0 7";
+  const g = new Chess(fen13);
+  const mv = g.move("e4");
+  const out13 = explainMove({
+    fen: fen13, move: mv, color: "w", ply: 12,
+    before: { score: 110, mate: null, best: { san: "Nb5", from: "c3", to: "b5" }, pv: ["c3b5", "e6e5"] },
+    after: { score: 10, mate: null, best: { san: "dxe4", from: "d5", to: "e4" }, pv: ["d5e4", "c3e4"] },
+  });
+  assert.doesNotMatch(out13.why.join(" "), /nothing protects it/i, out13.why.join(" "));
+}
+
 console.log("PASS explain");
