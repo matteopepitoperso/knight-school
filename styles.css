@@ -1534,3 +1534,12 @@ h1, h2, h3, .rank-text b, .chapter-text b, .today-row b, .lesson-done h2, .revie
 .act-opt.on { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent); }
 .act-opt i { display: block; width: 100%; height: 100%; border-radius: 50%; }
 .act-auto { display: grid !important; place-items: center; font-style: normal; font-size: 10px; font-weight: 800; color: var(--muted); }
+
+/* Puzzles: tighter rows above the board so it can be bigger */
+#view-puzzles .puzzle-meta { gap: 6px; }
+#view-puzzles .pz-session { margin: 0 2px 4px; }
+#view-puzzles .stage { gap: 6px; }
+/* Puzzles: no spare space under the last card, so the board gets all of it */
+#coachCard { min-height: 0; }
+#view-puzzles { padding-bottom: 0; }
+body:has(#view-puzzles:not(.hidden)) { padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 6px); }

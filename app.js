@@ -221,6 +221,14 @@ function setView(name) {
 
 // Give each board a width that is a multiple of 8 pixels, so every square is a whole number of pixels.
 function fitBoards() {
+  // The sizes depend on text that settles a moment later (the coach line, web fonts): measure once more next frame.
+  if (!fitBoards.again && !$("view-puzzles").classList.contains("hidden")) {
+    fitBoards.again = true;
+    requestAnimationFrame(() => {
+      fitBoards.again = false;
+      fitBoards();
+    });
+  }
   for (const wrap of document.querySelectorAll(".board-wrap")) {
     if (wrap.id === "lessonWrap") continue; // the lesson sizes its own board (it must leave room for the footer)
     const board = wrap.querySelector(".board");
@@ -243,6 +251,19 @@ function fitBoards() {
       size = Math.min(inner, window.innerHeight - (document.querySelector(".tabbar")?.offsetHeight || 0) - top - below);
     }
     if (inner > 0) board.style.width = `${Math.floor(Math.max(160, size) / 8) * 8}px`;
+    // The puzzle screen: use every spare pixel. The estimate above is cautious, so grow the board a square-width at a
+    // time while the page still fits (no scrolling), up to the full width.
+    if (inner > 0 && board.id === "board" && !$("view-puzzles").classList.contains("hidden")) {
+      let width = board.offsetWidth;
+      for (let i = 0; i < 12 && width + 8 <= inner; i += 1) {
+        board.style.width = `${width + 8}px`;
+        if (document.documentElement.scrollHeight - window.innerHeight > 0) {
+          board.style.width = `${width}px`;
+          break;
+        }
+        width += 8;
+      }
+    }
     // These two screens are one screen: if the page still scrolls, give the overflow back to the board.
     if (inner > 0 && (board.id === "playBoard" ? document.body.classList.contains("in-game") : board.id === "board" && !$("view-puzzles").classList.contains("hidden"))) {
       const over = document.documentElement.scrollHeight - window.innerHeight;
