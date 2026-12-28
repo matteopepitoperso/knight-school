@@ -159,6 +159,7 @@ export function createAcademyView(hooks = {}) {
       `<div class="today-week" aria-label="This week"><span class="tw-days">${week}</span><b>${streak ? `${streak} day${streak === 1 ? "" : "s"} in a row` : "Play today to start a streak"}</b></div>`,
       ...rows.map((r) => `<button type="button" class="today-row ${r.tone}" data-today="${r.id}"><span><b>${r.title}</b><small>${r.text}</small></span><i aria-hidden="true">&rsaquo;</i></button>`),
       fix ? `<button type="button" class="today-row go" data-today="fix"><span><b>Fix this from your game</b><small>${esc(fix.played)}: ${esc(String(fix.why || "a better move was there").replace(/\.$/, ""))}</small></span><i aria-hidden="true">&rsaquo;</i></button>` : "",
+      hooks.openingsCount && hooks.openingsCount() ? `<button type="button" class="today-row go" data-today="openings"><span><b>Your openings</b><small>What the engine thinks of the lines you play</small></span><i aria-hidden="true">&rsaquo;</i></button>` : "",
       tip ? `<div class="today-habit"><small>Habit to fix</small><b>${esc(tip)}</b></div>` : "",
     ].join("");
     $("todayRows").innerHTML = html;
@@ -167,6 +168,7 @@ export function createAcademyView(hooks = {}) {
       if (!row) return;
       if (row.dataset.today === "daily") hooks.onDaily?.();
       if (row.dataset.today === "fix") hooks.onPracticeMistakes?.();
+      if (row.dataset.today === "openings") hooks.onOpenings?.();
     };
   }
 

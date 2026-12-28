@@ -17,6 +17,8 @@ const jobs = [
   { name: "lessons", cmd: full ? ["tests/lessons.mjs", "--all"] : ["tests/lessons.mjs"] },
   { name: "explain", cmd: ["tools/test-explain.mjs"] },
   { name: "pgn", cmd: ["tests/pgn.mjs"] },
+  { name: "drills", cmd: ["tests/drills.mjs"] },
+  { name: "openings", cmd: ["tests/openings.mjs"] },
   { name: "review", cmd: ["tests/review.mjs"] },
   { name: "game-mistakes", cmd: ["tests/game-mistakes.mjs"] },
   { name: "layout", cmd: ["tests/layout.mjs"] },

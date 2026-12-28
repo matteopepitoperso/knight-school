@@ -207,6 +207,14 @@ export function createLeagueView(ui, hooks) {
     ui.blurb.textContent = division.blurb;
     ui.seasonLine.textContent = `Season ${league.season || 1} · Round ${Math.min(league.round, ROUNDS.length)} of ${ROUNDS.length}`;
 
+    // Before the first round the table is six rows of zeros: show the ladder you are about to climb instead.
+    const fresh = league.round === 0 && !seasonOver;
+    document.getElementById("leagueTableCard").classList.toggle("hidden", fresh);
+    const ladder = document.getElementById("leagueLadder");
+    ladder.classList.toggle("hidden", !fresh);
+    if (fresh) {
+      document.getElementById("ladderList").innerHTML = DIVISIONS.map((d, i) => `<li class="${i === (league.division || 0) ? "here" : i < (league.division || 0) ? "past" : ""}"><span class="crest tier-${d.name.toLowerCase()}"><b>${d.name[0]}</b></span><span><b>${d.name}</b><small>${i === (league.division || 0) ? "You are here" : i < (league.division || 0) ? "Done" : "Ahead"}</small></span></li>`).join("");
+    }
     ui.table.innerHTML = "";
     rows.forEach((row, index) => {
       const tr = document.createElement("tr");

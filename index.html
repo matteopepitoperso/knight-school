@@ -182,6 +182,10 @@
         <span class="oc-text"><b>Play a friend online</b><small>Take your time: a few days per move</small></span>
         <span id="onlineBadge" class="oc-badge hidden" aria-label="Games waiting for your move">0</span>
       </button>
+      <button id="drillCard" class="online-card" type="button">
+        <span class="oc-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20V10l5-6 5 6v10"/><path d="M10 20v-5h4v5"/></svg></span>
+        <span class="oc-text"><b>Endgame practice</b><small>Win the endings every player must know</small></span>
+      </button>
       <div class="setup-head">
         <h2>Play a game</h2>
         <p class="muted">Coach Ada plays at your level. Or pick someone else.</p>
@@ -235,7 +239,13 @@
   <button id="leaguePlay" class="primary big" type="button">Play round 1</button>
   <button id="leagueNext" class="ghost wide hidden" type="button">Start next season</button>
 
-  <section class="card flush">
+  <section id="leagueLadder" class="ladder hidden" aria-label="The divisions">
+    <h3 class="label">The ladder</h3>
+    <ol id="ladderList"></ol>
+    <p class="muted small">Five rounds a season against five opponents. The top two move up.</p>
+  </section>
+
+  <section id="leagueTableCard" class="card flush">
     <table class="table">
       <thead>
         <tr><th>#</th><th>Player</th><th>Games</th><th>Points</th></tr>
@@ -362,7 +372,7 @@
 
   <section data-seg="history" class="card">
     <h3 class="label">History</h3>
-    <button id="pgnImportOpen" class="ghost wide" type="button">Import a game (PGN)</button>
+    <div class="pgn-actions"><button id="pgnImportOpen" class="ghost" type="button">Import a game</button><button id="pgnExportOpen" class="ghost" type="button">Export games</button></div>
     <ul id="historyList" class="history"></ul>
     <button id="historyMore" class="link center-link hidden" type="button">Show more</button>
     <button id="clearHistory" class="link center-link" type="button">Clear history</button>
@@ -463,6 +473,50 @@
     </div>
     <p id="pgnMsg" class="muted center" role="status"></p>
     <button id="pgnGo" class="primary wide" type="button">Review this game</button>
+  </div>
+</div>
+
+<!-- Opening trainer: your own lines and what the engine thinks of them. -->
+<div id="openSheet" class="sheet hidden" role="dialog" aria-label="Your openings">
+  <div class="sheet-backdrop" id="openBackdrop"></div>
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head"><div class="who"><b>Your openings</b></div><button id="openClose" class="round" type="button" aria-label="Close">&times;</button></div>
+    <div id="openList" class="drill-list"></div>
+    <div id="openDetail" class="hidden"></div>
+  </div>
+</div>
+
+<!-- Endgame practice: pick a position. -->
+<div id="drillSheet" class="sheet hidden" role="dialog" aria-label="Endgame practice">
+  <div class="sheet-backdrop" id="drillBackdrop"></div>
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head"><div class="who"><b>Endgame practice</b></div><button id="drillClose" class="round" type="button" aria-label="Close">&times;</button></div>
+    <p class="muted">Play each position against the strongest engine. No rating changes, and you can try again as often as you like.</p>
+    <div id="drillList" class="drill-list"></div>
+  </div>
+</div>
+
+<!-- Export games as PGN, with a filter. -->
+<div id="pgnOutSheet" class="sheet hidden" role="dialog" aria-label="Export games">
+  <div class="sheet-backdrop" id="pgnOutBackdrop"></div>
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head"><div class="who"><b>Export games</b></div><button id="pgnOutClose" class="round" type="button" aria-label="Close">&times;</button></div>
+    <p class="muted">Pick which games to include, then copy or share them as one PGN file.</p>
+    <div id="pgnFilters" class="chips" role="group" aria-label="Which games">
+      <button type="button" class="chip on" data-f="all">All</button>
+      <button type="button" class="chip" data-f="win">Wins</button>
+      <button type="button" class="chip" data-f="loss">Losses</button>
+      <button type="button" class="chip" data-f="draw">Draws</button>
+      <button type="button" class="chip" data-f="w">As White</button>
+      <button type="button" class="chip" data-f="b">As Black</button>
+      <button type="button" class="chip" data-f="last10">Last 10</button>
+      <button type="button" class="chip" data-f="mine">Without imported</button>
+    </div>
+    <p id="pgnOutCount" class="muted center" role="status"></p>
+    <button id="pgnOutShare" class="primary wide" type="button">Share or copy</button>
   </div>
 </div>
 

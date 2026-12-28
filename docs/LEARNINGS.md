@@ -616,3 +616,12 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - **A version in App Review closes its TestFlight train.** After submitting 1.4, new builds must be 1.5 (App/project.yml MARKETING_VERSION); build numbers keep going up.
 - **Never say a thing twice in the card.** "You missed X: it wins a bishop" followed by "Better: X. It wins a bishop" was the same sentence twice; the first line now only names the miss, the Better line carries the reason, and filler ("was clearly stronger", "Your turn: play the green move") is gone. Grade slips in win chances, not pawns, so a winning side is not told it blundered at +12. A move that gives material on purpose must say so and show the line, or it looks like a mistake.
 - **Judge by the longer line.** A "better move" or a "threat" that looks good for one move can lose a trade two moves later. The review now searches every position deeper (depth 16, 400 ms), then re-searches the 8 worst-looking slips much deeper (depth 20, about 1.1 s; a slip that disappears is dropped), the green arrow and your "try" are checked at depth 16, and tactical or threat wording is dropped when the engine line ends with you down material.
+
+## 1.6 round (Matteo's ticked picks)
+- **Today, not a list.** Learn opens on the next lesson, then flat rows (daily puzzle, a fix from your own game, your openings, a habit to fix) and this week's streak. The seven chapters sit behind "The full course". Flat rows with hairlines instead of boxes: Matteo does not like the boxes, UI options for each page come next.
+- **Header = one identity chip:** your name, your level as a ring around the piece, two quiet chips (streak, Elo).
+- **Puzzles:** one meta line, a ten-puzzle session bar (the tenth is a moment), the how-to line only for the first three puzzles.
+- **Moments and haptics:** `js/moments.js` (level up, streak day, ten puzzles), stars land with a tap each, professor on the lesson-complete screen, a light haptic on tabs and buttons, new native kinds (heavy, soft, warning).
+- **League:** before round one the six-row table of zeros is replaced by the ladder.
+- **PGN export with a filter** (all, wins, losses, draws, white, black, last 10, without imported) and **habit to fix** from saved mistakes.
+- **Endgame practice** (`js/drills.js`): five positions checked with Stockfish (KQ, KR, KBB, Lucena, hold the pawn draw) against the strongest engine; no rating, no history. **Opening trainer** (`js/openings.js`): your most played lines, the engine's verdict per move, practice on the flagged ones.

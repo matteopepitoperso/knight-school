@@ -13,6 +13,7 @@ import { moveSound, sound, haptic } from "./sound.js";
 import { confetti } from "./fx.js";
 import { hintFor } from "./review-explain.js";
 import { sharePgn, toPgn } from "./pgn.js";
+import { DRILLS, drillResult } from "./drills.js";
 import { analyzeFen, describeEval, evalNumber, whiteShare } from "./analysis.js";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -176,6 +177,7 @@ export function createPlayView(ui) {
   // Rematch: same opponent and rules, colours swapped.
   ui.again.addEventListener("click", () => {
     if (!lastSetup) return;
+    if (lastSetup.mode === "drill") return startGame({ ...lastSetup }); // a drill keeps your side
     const swapped = meta && meta.playerColor ? (meta.playerColor === "w" ? "b" : "w") : lastSetup.color;
     startGame({ ...lastSetup, color: swapped });
   });
@@ -423,7 +425,7 @@ export function createPlayView(ui) {
 
   function startGame(setup) {
     lastSetup = { ...setup, resume: null };
-    game = new Chess();
+    game = setup.fen ? new Chess(setup.fen) : new Chess();
     const resume = setup.resume || null;
     if (resume) for (const san of resume.moves) game.move(san);
     const playerColor = resume ? resume.color : setup.color === "w" || setup.color === "b" ? setup.color : Math.random() < 0.5 ? "w" : "b";
@@ -438,6 +440,7 @@ export function createPlayView(ui) {
       evalBar: resume ? resume.evalBar !== false : setup.evalBar !== false,
       casual: resume ? !!resume.casual : false,
       mode: setup.mode || "play",
+      drill: setup.drill || null,
       level: setup.level,
       adaptive: !!setup.adaptive,
       botRating: setup.botRating,
@@ -489,7 +492,7 @@ export function createPlayView(ui) {
   /* ---------- ongoing games: saved after every move, so you can leave and come back ---------- */
 
   function saveOngoing() {
-    if (!meta || meta.result || !game.history().length) return; // nothing to come back to yet
+    if (!meta || meta.result || meta.mode === "drill" || !game.history().length) return; // nothing to come back to yet
     const list = getState().ongoing;
     const entry = {
       id: meta.id,
@@ -896,6 +899,7 @@ export function createPlayView(ui) {
     stopClock();
     selected = null;
     dropOngoing(meta.id);
+    if (meta.mode === "drill") return finishDrill(result, reason);
 
     const play = getState().play;
     const score = result === "win" ? 1 : result === "draw" ? 0.5 : 0;
@@ -960,6 +964,56 @@ export function createPlayView(ui) {
 
     if (meta.onEnd) meta.onEnd({ result, reason, moves: game.history() });
   }
+
+  // A drill ends with a verdict on its goal, never with a rating change or a history entry.
+  function finishDrill(result, reason) {
+    const done = drillResult(meta.drill, result);
+    if (done) getState().profile.drills = { ...(getState().profile.drills || {}), [meta.drill.id]: true };
+    saveState();
+    ui.again.classList.remove("hidden");
+    ui.again.textContent = done ? "Play it again" : "Try again";
+    ui.resign.classList.add("hidden");
+    ui.panel.classList.add("over");
+    ui.sheet.classList.remove("tucked");
+    ui.sheet.classList.remove("hidden");
+    ui.reviewBtn.classList.add("hidden");
+    ui.newBtn.textContent = "Back to play";
+    ui.result.className = `result ${done ? "win" : "loss"}`;
+    ui.result.innerHTML = `<b>${done ? "Well done" : "Not this time"}</b><span>${meta.drill.title}: ${esc(reason)}. ${done ? "" : esc(meta.drill.tip)}</span>`;
+    ui.status.textContent = done ? "Well done" : "Not this time";
+    setTimeout(() => {
+      if (done) {
+        confetti();
+        haptic("success");
+        sound.win();
+      } else {
+        haptic("error");
+        sound.loss();
+      }
+    }, 300);
+    render();
+  }
+
+  // The drill picker.
+  const drillSheet = document.getElementById("drillSheet");
+  const showDrills = (on) => {
+    drillSheet.classList.toggle("hidden", !on);
+    if (!on) return;
+    const done = getState().profile.drills || {};
+    document.getElementById("drillList").innerHTML = DRILLS.map((d) => `<button type="button" class="drill-row${done[d.id] ? " done" : ""}" data-drill="${d.id}"><span><b>${esc(d.title)}</b><small>${d.goal === "win" ? "Win it" : "Hold the draw"} · you play ${d.color === "w" ? "White" : "Black"}</small></span><i aria-hidden="true">${done[d.id] ? "&#10003;" : "&rsaquo;"}</i></button>`).join("");
+  };
+  document.getElementById("drillCard").addEventListener("click", () => showDrills(true));
+  document.getElementById("drillClose").addEventListener("click", () => showDrills(false));
+  document.getElementById("drillBackdrop").addEventListener("click", () => showDrills(false));
+  document.getElementById("drillList").addEventListener("click", (event) => {
+    const row = event.target.closest("[data-drill]");
+    const drill = row && DRILLS.find((d) => d.id === row.dataset.drill);
+    if (!drill) return;
+    showDrills(false);
+    const level = levelById("sf2550");
+    startGame({ mode: "drill", drill, fen: drill.fen, color: drill.color, level, botName: "Nyx", botRating: level.rating, face: "Nyx", help: true, evalBar: true });
+    toast(drill.tip, { duration: 6000 });
+  });
 
   async function giveHint() {
     if (!isPlayerTurn() || !meta.help) return;

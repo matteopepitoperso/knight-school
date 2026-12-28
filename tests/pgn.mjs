@@ -48,6 +48,13 @@ main(suite("pgn", async (t) => {
   await page.waitForFunction(() => !document.getElementById("reviewView").classList.contains("hidden"), null, { timeout: 10000 });
   assert.match(await page.textContent("#reviewSub"), /Someone Else/);
 
+  // Export with a filter: wins only.
+  await page.evaluate(() => document.querySelector('[data-seg="history"]').click());
+  await t.tap(page, "#pgnExportOpen");
+  await page.evaluate(() => document.querySelector('#pgnFilters [data-f="win"]').click());
+  assert.match(await page.textContent("#pgnOutCount"), /\d+ games? selected|No games/);
+  await page.evaluate(() => document.getElementById("pgnOutClose").click());
+
   // Export and import agree.
   const round = await page.evaluate(async () => {
     const { toPgn, parsePgn } = await import("/js/pgn.js");

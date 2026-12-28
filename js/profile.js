@@ -6,7 +6,7 @@ import { faceImg, myFaceImg, PRESET_FACES } from "./faces.js";
 import { applyBoardTheme, boardTheme, DEFAULT_BOARD, renderBoardPicker } from "./themes.js";
 import { BOARD_LEVEL, isBoardUnlocked, LEVELS, levelFor, pieceSrc, unlockText } from "./academy/levels.js";
 import { toast } from "./fx.js";
-import { outcomeFor, parsePgn, sideFor } from "./pgn.js";
+import { gamesToPgn, outcomeFor, parsePgn, sharePgn, sideFor } from "./pgn.js";
 
 /* ---------- server ---------- */
 
@@ -285,6 +285,50 @@ export function createProfileView(ui) {
     pgnText.value = "";
     render();
     if (ui.onReview) ui.onReview({ moves: parsed.moves, color, opponent, result: outcomeFor(parsed, color) });
+  });
+
+  /* ---------- export games as PGN, with a filter ---------- */
+
+  const outSheet = $("pgnOutSheet");
+  let outFilter = "all";
+  const outGames = () => {
+    const games = getState().history.filter((item) => item.kind !== "puzzle" && item.moves && item.color);
+    const by = {
+      all: () => games,
+      win: () => games.filter((g) => g.result === "win"),
+      loss: () => games.filter((g) => g.result === "loss"),
+      draw: () => games.filter((g) => g.result === "draw"),
+      w: () => games.filter((g) => g.color === "w"),
+      b: () => games.filter((g) => g.color === "b"),
+      last10: () => games.slice(0, 10),
+      mine: () => games.filter((g) => !g.imported),
+    };
+    return (by[outFilter] || by.all)();
+  };
+  const showOut = (on) => {
+    outSheet.classList.toggle("hidden", !on);
+    if (!on) return;
+    $("pgnFilters").querySelectorAll("[data-f]").forEach((c) => c.classList.toggle("on", c.dataset.f === outFilter));
+    const n = outGames().length;
+    $("pgnOutCount").textContent = n ? `${n} game${n === 1 ? "" : "s"} selected.` : "No games match this filter.";
+    $("pgnOutShare").disabled = !n;
+  };
+  $("pgnExportOpen").addEventListener("click", () => showOut(true));
+  $("pgnOutClose").addEventListener("click", () => showOut(false));
+  $("pgnOutBackdrop").addEventListener("click", () => showOut(false));
+  $("pgnFilters").addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-f]");
+    if (!chip) return;
+    outFilter = chip.dataset.f;
+    showOut(true);
+  });
+  $("pgnOutShare").addEventListener("click", async () => {
+    const list = outGames();
+    if (!list.length) return;
+    const how = await sharePgn(gamesToPgn(list, getState().profile.name), "My chess games");
+    if (how === "copied") toast(`${list.length} game${list.length === 1 ? "" : "s"} copied as PGN`);
+    else if (how === "failed") toast("Could not copy the games");
+    showOut(false);
   });
 
   ui.clearHistory.addEventListener("click", () => {

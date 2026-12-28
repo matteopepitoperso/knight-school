@@ -1431,3 +1431,27 @@ body.in-game #gameDock .dock-btn svg { width: 46px; height: 46px; padding: 12px;
 @keyframes momentPop { 0% { transform: scale(0.4) rotate(-8deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .moment-card, .moment-art img, .moment-art svg, .moment-art span { transition: none; animation: none; } }
 .done-prof { width: 96px; height: 96px; margin: 0 auto 6px; display: block; border-radius: 50%; background: var(--surface-3); }
+
+/* League ladder, before round one */
+.ladder { margin: 10px 0 0; }
+.ladder ol { list-style: none; margin: 8px 0; padding: 0; display: grid; }
+.ladder li { display: flex; align-items: center; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--line); }
+.ladder li span:last-child { display: grid; }
+.ladder li small { color: var(--muted); font-size: calc(12.5px * var(--ts, 1)); }
+.ladder li.here b { color: var(--gold-light); }
+.ladder li.past { opacity: 0.55; }
+.ladder .crest { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; font-size: 15px; }
+
+.pgn-actions { display: flex; gap: 10px; margin-bottom: 10px; }
+.pgn-actions .ghost { flex: 1; }
+#pgnFilters { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.chip.on { background: rgba(242, 180, 65, 0.14); border-color: rgba(242, 180, 65, 0.6); color: var(--gold-light); }
+
+.drill-list { display: grid; margin-top: 6px; }
+.drill-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; text-align: left; cursor: pointer; }
+.drill-row span { flex: 1; display: grid; gap: 1px; }
+.drill-row small { color: var(--muted); font-size: calc(12.5px * var(--ts, 1)); }
+.drill-row i { font-style: normal; font-size: 22px; color: var(--muted); }
+.drill-row.done i { color: var(--teal); }
+.ladder .crest b { color: var(--text); }
+#learnMistakes { display: none !important; }

@@ -30,6 +30,14 @@ export function toPgn({ moves, color, opponent = "Opponent", result = "", at = D
   return game.pgn();
 }
 
+/** Many games as one PGN file (a blank line between games). `items` are history entries. */
+export function gamesToPgn(items, player = "Me") {
+  return items
+    .filter((item) => item.kind !== "puzzle" && item.moves && item.color)
+    .map((item) => toPgn({ moves: item.moves.split(" "), color: item.color, opponent: item.opponent || "Opponent", result: item.result || "", at: item.at, player }))
+    .join("\n\n");
+}
+
 /**
  * Read pasted text. Returns { moves, white, black, result, date, fen } or { error }.
  * Comments, variations, clock tags and numbers in the text are ignored by chess.js.

@@ -12,6 +12,7 @@ import { audioReady, setHaptics, setMusic, setSfx, sound, unlockAudio } from "./
 import { awardXp, levelFor, pieceSrc } from "./js/academy/levels.js";
 import { toast } from "./js/fx.js";
 import { moment } from "./js/moments.js";
+import { createOpenings } from "./js/openings.js";
 import { haptic } from "./js/sound.js";
 import { deleteOnlineIfAny, initOnline } from "./js/online/online.js";
 
@@ -145,8 +146,12 @@ function practiseMistakes() {
   review.practice(getState().gameMistakes);
 }
 
+const openings = createOpenings({ practice: (items) => review.practice(items) });
+
 const academyView = createAcademyView({
   onPracticeMistakes: practiseMistakes,
+  onOpenings: () => openings.open(),
+  openingsCount: () => openings.count(),
   onDaily: () => {
     setView("puzzles");
     $("dailyGo").click();
