@@ -14,7 +14,7 @@ import { homeworkThemes } from "./academy/homework.js";
 
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
-const REVIEW_STEPS = [10 * MINUTE, DAY, 3 * DAY, 7 * DAY, 14 * DAY];
+const REVIEW_STEPS = [30 * MINUTE, DAY, 3 * DAY, 7 * DAY, 14 * DAY];
 
 export const THEMES = {
   mateIn2: { chip: "Mate in 2", title: "Mate in 2", text: "Give a check the king must answer, then deliver mate." },
@@ -181,10 +181,16 @@ export function createPuzzlesView(ui) {
   }
 
   function choosePuzzle(forceFresh = false) {
-    if (!forceFresh) {
+    // Review puzzles are a seasoning, not the meal: at most one in four, so the rest are always new.
+    const s = state();
+    if (!forceFresh && (s.sinceReview ?? 3) >= 3) {
       const due = dueReview();
-      if (due) return { puzzle: due, review: true };
+      if (due) {
+        s.sinceReview = 0;
+        return { puzzle: due, review: true };
+      }
     }
+    s.sinceReview = (s.sinceReview ?? 3) + 1;
     return { puzzle: pickFresh(), review: false };
   }
 
@@ -518,13 +524,10 @@ export function createPuzzlesView(ui) {
     ui.statBest.textContent = s.bestStreak;
     ui.statReview.textContent = pending;
     const gm = getState().gameMistakes.length;
-    const gmBtn = document.getElementById("gameMistakesBtn");
-    gmBtn.classList.toggle("hidden", gm === 0);
-    gmBtn.textContent = `Practise blunders from my games (${gm})`;
+    document.getElementById("gameMistakesRow").classList.toggle("hidden", gm === 0);
+    document.getElementById("gmText").textContent = `${gm} position${gm === 1 ? "" : "s"} from your own games, by kind`;
     ui.reviewBtn.disabled = pending === 0;
-    ui.reviewBtn.textContent = pending
-      ? `Practice ${pending} mistake${pending === 1 ? "" : "s"} now`
-      : "Nothing to review";
+    document.getElementById("reviewText").textContent = pending ? `${pending} puzzle${pending === 1 ? "" : "s"} you missed, to get right this time` : "Nothing to review yet";
   }
 
   // One "Focus" button shows what you are practising; it opens a sheet with the themes in groups.

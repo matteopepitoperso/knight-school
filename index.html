@@ -543,15 +543,27 @@
   <div class="sheet-panel">
     <div class="sheet-grab" aria-hidden="true"></div>
     <div class="sheet-head"><div class="who"><b>Train</b></div><button id="trainClose" class="round" type="button" aria-label="Close">&times;</button></div>
-    <section id="dailyCard" class="card daily">
-      <div class="daily-head"><span class="daily-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span><div><h3>Daily puzzle</h3><p id="dailyText" class="muted">The same puzzle for everyone today.</p></div></div>
-      <button id="dailyGo" class="primary wide" type="button">Play today's puzzle</button>
-    </section>
-
-    <section id="homeworkCard" class="card homework hidden">
-      <div class="homework-head"><span class="homework-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2.4 9 2.4 12 0v-5"/></svg></span><div><h3>Homework</h3><p id="homeworkText" class="muted"></p></div></div>
-      <button id="homeworkGo" class="primary wide" type="button">Practise what you learned</button>
-    </section>
+    <h3 class="label spaced-top">Practise</h3>
+    <div id="dailyCard" class="train-row">
+      <span class="td-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
+      <div class="tr-text"><b>Daily puzzle</b><small id="dailyText">The same puzzle for everyone today.</small></div>
+      <button id="dailyGo" class="cta" type="button">Play</button>
+    </div>
+    <div id="homeworkCard" class="train-row hidden">
+      <span class="td-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2.400 9 2.400 12 0v-5"/></svg></span>
+      <div class="tr-text"><b>Homework</b><small id="homeworkText"></small></div>
+      <button id="homeworkGo" class="cta" type="button">Play</button>
+    </div>
+    <div id="reviewRow" class="train-row">
+      <span class="td-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.200"/><path d="M20 4v4h-4"/></svg></span>
+      <div class="tr-text"><b>Missed puzzles</b><small id="reviewText">Nothing to review yet</small></div>
+      <button id="reviewBtn" class="cta" type="button" disabled>Play</button>
+    </div>
+    <div id="gameMistakesRow" class="train-row hidden">
+      <span class="td-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-6 3-12 6"/></svg></span>
+      <div class="tr-text"><b>Your game mistakes</b><small id="gmText"></small></div>
+      <button id="gameMistakesBtn" class="cta" type="button">Choose</button>
+    </div>
 
     <section class="card flush">
       <h3 class="label">Train a theme</h3>
@@ -570,8 +582,6 @@
         <div><dt>Best run</dt><dd id="statBest">0</dd></div>
         <div><dt>Review</dt><dd id="statReview">0</dd></div>
       </dl>
-      <button id="reviewBtn" class="ghost wide" type="button" disabled>Practise mistakes</button>
-      <button id="gameMistakesBtn" class="ghost wide hidden" type="button">Practise blunders from my games</button>
       <button id="resetBtn" class="link center-link" type="button">Reset puzzle progress</button>
     </section>
 

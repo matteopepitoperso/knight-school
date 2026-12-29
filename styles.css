@@ -1586,3 +1586,15 @@ body.mac .switch-row:has(#remindToggle) { display: none !important; }
 .filter-chips { margin: 4px 0 10px; padding-inline: 0; }
 .opp-elo { font-style: normal; font-weight: 700; font-size: 0.85em; color: var(--muted); margin-left: 4px; }
 .drill-row:disabled { opacity: 0.45; }
+
+/* Train sheet: every way to practise is the same row, with the same button */
+.spaced-top { margin: 10px 2px 8px; }
+.train-row { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 10px; background: var(--surface); border: 1px solid var(--line-strong); border-bottom-width: 3px; border-radius: 18px; }
+.train-row.hidden { display: none; }
+.train-row .td-icon { background: var(--surface-3); }
+.train-row .td-icon svg { stroke: var(--text); }
+.tr-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.tr-text b { font-family: var(--display); font-size: calc(15.5px * var(--ts, 1)); }
+.tr-text small { color: var(--muted); font-size: calc(13px * var(--ts, 1)); }
+.train-row .cta { flex: 0 0 auto; border: 0; cursor: pointer; }
+.train-row .cta:disabled { background: var(--surface-3); color: var(--muted); box-shadow: none; cursor: default; }
