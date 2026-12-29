@@ -352,6 +352,7 @@ async function boot() {
   applyBoardTheme(getState().profile.board || DEFAULT_BOARD);
   applyPalette(getState().profile.theme || "sober");
   applyCoords();
+  if (window.__isMac) document.body.classList.add("mac"); // the Mac app: no reminders
   applySound();
   renderTips();
   celebrateStreak(); // sets the baseline before anything is played

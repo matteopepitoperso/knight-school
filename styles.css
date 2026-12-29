@@ -1578,3 +1578,6 @@ body:has(#view-puzzles:not(.hidden)) { padding-bottom: calc(var(--tabbar-h) + va
   .game-over { max-width: 720px; }
   .sheet-panel { max-width: 640px; }
 }
+
+/* The Mac app: reminders belong to the iPhone and iPad shell. */
+body.mac .switch-row:has(#remindToggle) { display: none !important; }
