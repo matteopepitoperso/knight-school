@@ -134,13 +134,15 @@ export function createReview(hooks = {}) {
     cur = 0;
     paint();
 
+    // A long game gets less time per position so the wait stays about half a minute (short games keep the full 0.4 s).
+    const perPosition = Math.max(150, Math.min(400, Math.round(26000 / fens.length)));
     const startedAt = performance.now();
     for (let i = 0; i < fens.length; i += 1) {
       if (mine !== token) return;
       const left = i >= 3 ? Math.max(1, Math.round(((performance.now() - startedAt) / i) * (fens.length - i) / 1000)) : null;
       $("reviewProgressText").textContent = `Checking move ${Math.ceil(i / 2)} of ${Math.ceil(played.length / 2)}${left ? ` · about ${left} s left` : ""}`;
       $("reviewProgressBar").style.width = `${Math.round((i / fens.length) * 100)}%`;
-      const got = await analyzeFen(fens[i], { sfDepth: 16, sfTime: 400, depth: 4, budget: 320 });
+      const got = await analyzeFen(fens[i], { sfDepth: 16, sfTime: perPosition, depth: 4, budget: 320 });
       if (mine !== token) return;
       evals.push(got);
       if (i === cur && mode === "browse") paint();
