@@ -1,7 +1,6 @@
 1. SCREEN RECORDING
-This is update 1.6 of the approved app. It adds a Today home on the Learn tab, three colour themes (including a dark mode),
-endgame practice against the engine, an opening trainer built from the player's own games, PGN export with filters,
-and clearer game review explanations. Nothing else changed since 1.4. No new recording is attached: the one attached to 1.0 still
+This is update 1.6.1 of the app. It adds a games/puzzles filter and opponent levels to the history, a restart button for puzzles, and
+practice of your own game mistakes by kind. Nothing else changed since 1.6. No new recording is attached: the one attached to 1.0 still
 shows everything that existed (puzzles, bot games, league, Learn tab, Profile, account deletion). Optional online play (section 3, added in
 1.1) needs two players, so we provide a demo account and a computer opponent, KnightBot, that is always available. We can send a recording of the online flow from a physical iPhone if you want one.
 

@@ -9,7 +9,7 @@
     "supportUrl": "https://matteomajnoni.com/knightschool",
     "marketingUrl": "https://matteomajnoni.com/knightschool",
     "privacyPolicyUrl": "https://matteomajnoni.com/knightschool/privacy",
-    "whatsNew": "A fresh look and a smarter coach. Learn opens on a Today screen with your next lesson, the daily puzzle and a fix from your own games. Choose a theme: Sober, Rust or a new dark Night mode. New endgame practice against the engine, an opening trainer built from your own games, PGN export with filters, a bigger puzzle board and celebrations when you level up. Game review explanations are sharper and checked against the engine."
+    "whatsNew": "Your history now shows how strong each opponent was at the time, and you can filter it to games or puzzles. Restart any puzzle from the beginning without touching your rating. Practise the blunders, mistakes and slips from your own games, by kind, from the Learn tab or the Train menu."
   },
   "fr-FR": {
     "name": "Knight School Académie échecs",
@@ -20,6 +20,6 @@
     "supportUrl": "https://matteomajnoni.com/knightschool",
     "marketingUrl": "https://matteomajnoni.com/knightschool",
     "privacyPolicyUrl": "https://matteomajnoni.com/knightschool/privacy",
-    "whatsNew": "Un nouveau look et un coach plus malin. Apprendre s'ouvre sur un écran du jour avec votre prochaine leçon, le puzzle quotidien et une correction tirée de vos parties. Choisissez un thème : Sobre, Rouille ou un nouveau mode sombre Nuit. Nouveaux exercices de finales contre le moteur, un entraîneur d'ouvertures construit à partir de vos parties, export PGN avec filtres, un échiquier de puzzles plus grand et des célébrations à chaque niveau. Les explications de la revue de partie sont plus précises et vérifiées par le moteur."
+    "whatsNew": "Votre historique indique le niveau de chaque adversaire à l'époque, et se filtre par parties ou par puzzles. Recommencez n'importe quel puzzle depuis le début sans toucher à votre classement. Travaillez les gaffes, erreurs et imprécisions de vos parties, par type, depuis l'onglet Apprendre ou le menu Entraînement."
   }
 }

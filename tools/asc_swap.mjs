@@ -11,8 +11,9 @@ if (!version || !build) throw new Error('usage: node tools/asc_swap.mjs <version
 const builds = (await api('GET', `/v1/builds?filter[app]=${APP_ID}&filter[version]=${build}&fields[builds]=version,processingState`)).data;
 if (builds[0]?.attributes?.processingState !== 'VALID') throw new Error(`build ${build} is not VALID yet (run tools/asc_wait.mjs ${build})`);
 
-const ver = await versionFor(version);
-const state = () => versionFor(version).then((v) => v.attributes.appStoreState);
+const PLATFORM = process.env.PLATFORM || 'IOS';
+const ver = await versionFor(version, PLATFORM);
+const state = () => versionFor(version, PLATFORM).then((v) => v.attributes.appStoreState);
 const current = await state();
 log('version', version, 'is', current);
 if (current === 'IN_REVIEW') throw new Error('Apple is reviewing this version right now. Do not swap; wait for the result.');
