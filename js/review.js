@@ -72,6 +72,7 @@ export function createReview(hooks = {}) {
   let marks = null;
   let fixed = 0;
   let practiceState = null; // { items, index } while practising saved mistakes
+  let follow = false; // while the game is being checked, the board replays it at the pace of the check
   let browseSel = null; // { ply, square }: a piece picked on the board while looking at your own move
 
   bindBoard(board, (square) => onSquare(square));
@@ -89,6 +90,7 @@ export function createReview(hooks = {}) {
   async function open({ moves, color, opponent = "Opponent", result = "" }) {
     lastOpen = { moves, color, opponent, result };
     const mine = ++token;
+    follow = true;
     mode = "browse";
     tryState = playState = null;
     practiceState = null;
@@ -136,6 +138,18 @@ export function createReview(hooks = {}) {
 
     // A long game gets less time per position so the wait stays about half a minute (short games keep the full 0.4 s).
     const perPosition = Math.max(150, Math.min(400, Math.round(26000 / fens.length)));
+    const liveAccuracy = () => {
+      const s = color === "w" ? 1 : -1;
+      let sum = 0;
+      let count = 0;
+      for (let p = 0; p < played.length; p += 1) {
+        if (played[p].color !== color || !evals[p] || !evals[p + 1]) continue;
+        const wp = (cp) => whiteShare(clamp(cp) * s);
+        sum += 100 * Math.exp(-(Math.max(0, wp(evals[p].score) - wp(evals[p + 1].score)) * 1600) / 350);
+        count += 1;
+      }
+      return count ? Math.round(sum / count) : null;
+    };
     const startedAt = performance.now();
     for (let i = 0; i < fens.length; i += 1) {
       if (mine !== token) return;
@@ -145,7 +159,11 @@ export function createReview(hooks = {}) {
       const got = await analyzeFen(fens[i], { sfDepth: 16, sfTime: perPosition, depth: 4, budget: 320 });
       if (mine !== token) return;
       evals.push(got);
-      if (i === cur && mode === "browse") paint();
+      // The replay: the board shows the position that was just checked, the bar swings, the accuracy builds up.
+      if (follow && mode === "browse") cur = i;
+      const running = liveAccuracy();
+      if (running !== null) $("reviewAcc").textContent = String(running);
+      if (mode === "browse" && (follow || i === cur)) paint();
     }
 
     const sign = color === "w" ? 1 : -1;
@@ -172,8 +190,13 @@ export function createReview(hooks = {}) {
       const deep = await analyzeFen(fens[index], { sfDepth: 20, sfTime: 1100, depth: 4, budget: 320 });
       if (mine !== token) return;
       if (deep && deep.engine === "stockfish") evals[index] = deep;
+      if (follow && mode === "browse") {
+        cur = Math.min(index, fens.length - 1); // the replay jumps to each key moment as it is double-checked
+        paint();
+      }
     }
 
+    follow = false;
     const entries = played.map((move, ply) => {
       const before = evals[ply];
       const after = evals[ply + 1];
@@ -279,8 +302,14 @@ export function createReview(hooks = {}) {
     let targets = new Map();
     let hint = null;
 
+    const replaying = mode === "browse" && data.pending && follow;
     if (mode === "browse") {
       game = new Chess(data.fens[cur]);
+      // Replaying: build the position move by move, so the pieces slide from one position to the next.
+      if (replaying) {
+        game = new Chess();
+        for (let k = 0; k < cur; k += 1) game.move(data.entries[k].move.san);
+      }
       const previous = cur > 0 ? data.entries[cur - 1].move : null;
       last = previous ? { from: previous.from, to: previous.to } : null;
       const entry = data.entries[cur];
@@ -329,7 +358,7 @@ export function createReview(hooks = {}) {
     }
 
     const slow = mode === "play" && !!playState.engineMove && !!last && last.from === playState.engineMove.from && last.to === playState.engineMove.to;
-    drawBoard(board, { game, orientation: data.color, selected, targets, lastMove: last, hint, locked, animate: mode !== "browse", slow, marks: arrows.length ? { arrows } : null });
+    drawBoard(board, { game, orientation: data.color, selected, targets, lastMove: last, hint, locked, animate: mode !== "browse" || replaying, slow, marks: arrows.length ? { arrows } : null });
     renderCard();
     renderNav();
     fitBoard();
@@ -883,10 +912,12 @@ export function createReview(hooks = {}) {
     else if (how === "failed") toast("Could not copy the PGN");
   });
   $("reviewPrev").addEventListener("click", () => {
+    follow = false;
     cur -= 1;
     paint();
   });
   $("reviewNext").addEventListener("click", () => {
+    follow = false;
     cur += 1;
     paint();
   });
