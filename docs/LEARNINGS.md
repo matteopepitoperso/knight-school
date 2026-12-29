@@ -649,3 +649,7 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - `scripts/testflight-mac.sh <build>`: archive for `generic/platform=macOS` and upload with the API key; automatic signing created the Mac distribution certificate and profiles. Do not add `git checkout -- App/project.yml` to such a script: it wipes uncommitted target edits (it did once).
 - ASC: the Mac version is its own `appStoreVersion` (platform MAC_OS) with its own localizations, screenshots and review submission. `tools/asc_mac.mjs <version> <mac-build> <notes>` creates it, copies the listing and review contact from the iOS version, attaches the Mac build. First Mac version cannot have "What's new". Mac shots: `MAC=1 node tools/store/capture.mjs` (2880x1800, slot APP_DESKTOP), upload with `PLATFORM=MAC_OS node tools/asc_screenshots.mjs`, submit with `PLATFORM=MAC_OS node tools/asc_submit.mjs`.
 - Not verified on a Mac screen: the archive and upload work, but the window itself was not opened from a build in this session.
+
+## Pending submission (2026-12-29)
+- iOS 1.6 (build 47) is IN_REVIEW; Apple refuses to create a new iOS version while it is. The follow-up is ready: iOS 1.6.1 = build 51 (TestFlight, VALID) with the history filter and opponent levels, puzzle restart, and game-mistake practice by kind. As soon as 1.6 is approved or rejected run `scripts/submit.sh 51 1.6.1` (listing text and notes are already in `appstore/`).
+- Mac 1.6 was swapped to build 50 (same features) and is WAITING_FOR_REVIEW.
