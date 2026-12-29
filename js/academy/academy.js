@@ -131,6 +131,19 @@ export function createAcademyView(hooks = {}) {
     // The course is a short list of chapters; a chapter opens as its own full-screen list of lessons.
     const path = $("learnPath");
     path.innerHTML = "";
+    // Your own games are part of the course: a row like a chapter, for the blunders, mistakes and slips you have made.
+    const mine = getState().gameMistakes;
+    if (mine.length) {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "chapter-row2 own-games";
+      row.style.setProperty("--accent", "var(--ch6)");
+      const kinds = ["blunder", "mistake", "inaccuracy"].map((g) => [g, mine.filter((m) => m.grade === g).length]);
+      row.innerHTML = `<span class="chapter-icon">${icon("flag")}</span><span class="chapter-text"><small>Your own games</small><b>Your game mistakes</b></span><span class="chapter-count">${mine.length}</span><span class="chapter-meter"><i style="width:100%"></i></span>`;
+      row.title = kinds.map(([g, n]) => `${n} ${g === "inaccuracy" ? "slips" : g + "s"}`).join(", ");
+      row.addEventListener("click", () => hooks.onOpenMistakes?.());
+      path.appendChild(row);
+    }
     for (const chapter of CHAPTERS) path.appendChild(chapterRow(chapter));
     if (currentChapter && !$("chapterView").classList.contains("hidden")) renderChapter(currentChapter, next);
   }

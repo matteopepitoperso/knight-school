@@ -98,6 +98,14 @@ export function createPuzzlesView(ui) {
 
   ui.next.addEventListener("click", () => startPuzzle());
   ui.reveal.addEventListener("click", () => revealSolution());
+  // Start the same puzzle again from the beginning. It never changes your rating or your stats.
+  ui.retry.addEventListener("click", () => {
+    if (!current) return;
+    const { puzzle, review } = current;
+    showPuzzle({ puzzle, review });
+    current.retry = true;
+    feedback("<strong>Again, from the start.</strong> This try does not change your rating.", "");
+  });
   ui.reviewBtn.addEventListener("click", () => startReview());
   ui.flip.addEventListener("click", () => {
     orientation = orientation === "w" ? "b" : "w";
@@ -256,7 +264,7 @@ export function createPuzzlesView(ui) {
   // answers, then both are taken back and the puzzle is as before. After a miss, the piece to move glows.
   async function wrongMove(from, to, promotion) {
     current.wrong += 1;
-    markMiss(current.puzzle);
+    if (!current.retry) markMiss(current.puzzle);
     const puzzle = current;
     selected = null;
     busy = true;
@@ -348,6 +356,13 @@ export function createPuzzlesView(ui) {
     if (!current || current.done) return;
     current.done = true;
     selected = null;
+    if (current.retry) {
+      ui.next.className = "primary";
+      ui.next.textContent = "Next puzzle";
+      feedback(solved && !revealed ? "<strong>Solved again.</strong> Nothing changes in your rating." : "<strong>That is the solution.</strong> Nothing changes in your rating.", solved && !revealed ? "good" : "warn");
+      render();
+      return;
+    }
 
     const puzzle = current.puzzle;
     const s = state();
@@ -421,16 +436,18 @@ export function createPuzzlesView(ui) {
     if (!current || current.done || busy) return;
     busy = true;
     selected = null;
+    const mine = current; // a restart or a new puzzle in the middle of the replay stops it
     if (current.wrong === 0) {
       current.wrong = 1;
-      markMiss(current.puzzle);
+      if (!current.retry) markMiss(current.puzzle);
     }
-    while (current.cursor < current.moves.length) {
+    while (mine === current && current.cursor < current.moves.length) {
       game.move(uciToMove(current.moves[current.cursor]));
       current.cursor += 1;
       render();
       await sleep(560);
     }
+    if (mine !== current) return;
     busy = false;
     finish(true, true);
   }
@@ -500,6 +517,10 @@ export function createPuzzlesView(ui) {
     ui.statClean.textContent = s.attempts ? `${Math.round((s.clean / s.attempts) * 100)}%` : "-";
     ui.statBest.textContent = s.bestStreak;
     ui.statReview.textContent = pending;
+    const gm = getState().gameMistakes.length;
+    const gmBtn = document.getElementById("gameMistakesBtn");
+    gmBtn.classList.toggle("hidden", gm === 0);
+    gmBtn.textContent = `Practise blunders from my games (${gm})`;
     ui.reviewBtn.disabled = pending === 0;
     ui.reviewBtn.textContent = pending
       ? `Practice ${pending} mistake${pending === 1 ? "" : "s"} now`

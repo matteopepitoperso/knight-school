@@ -260,6 +260,7 @@ export function createProfileView(ui) {
   let user = null;
   let pickerBoard = null;
   let historyShown = 20;
+  let historyKind = "all"; // all | game | puzzle
 
   document.getElementById("historyMore").addEventListener("click", () => {
     historyShown += 20;
@@ -383,6 +384,14 @@ export function createProfileView(ui) {
     if (how === "copied") toast(`${list.length} game${list.length === 1 ? "" : "s"} copied as PGN`);
     else if (how === "failed") toast("Could not copy the games");
     showOut(false);
+  });
+
+  $("historyFilter").addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-k]");
+    if (!chip) return;
+    historyKind = chip.dataset.k;
+    historyShown = 20;
+    render();
   });
 
   ui.clearHistory.addEventListener("click", () => {
@@ -655,7 +664,16 @@ export function createProfileView(ui) {
       return;
     }
 
-    const shown = state.history.slice(0, historyShown);
+    const kindOk = (item) => historyKind === "all" || (historyKind === "puzzle" ? item.kind === "puzzle" : item.kind !== "puzzle");
+    const filtered = state.history.filter(kindOk);
+    $("historyFilter").querySelectorAll("[data-k]").forEach((c) => c.classList.toggle("on", c.dataset.k === historyKind));
+    if (!filtered.length) {
+      const none = document.createElement("li");
+      none.className = "history-empty";
+      none.textContent = historyKind === "puzzle" ? "No puzzles yet." : "No games yet.";
+      ui.historyList.appendChild(none);
+    }
+    const shown = filtered.slice(0, historyShown);
     for (const item of shown) {
       const row = document.createElement("li");
       row.className = "history-item";
@@ -666,15 +684,15 @@ export function createProfileView(ui) {
       row.innerHTML = `
         <span class="pill ${item.result}">${RESULT_LABEL[item.result] || item.result || "Game"}</span>
         <span class="history-text">
-          <b>${KIND_LABEL[item.kind] || "Game"} · ${item.opponent || "bot"}</b>
-          <small>${timeAgo(item.at)}${item.reason ? " · " + item.reason : ""}</small>
+          <b>${KIND_LABEL[item.kind] || "Game"} · ${item.opponent || "bot"}${item.kind !== "puzzle" && item.opponentRating ? ` <i class="opp-elo">${item.level === "adaptive" ? "~" : ""}${item.opponentRating}</i>` : ""}</b>
+          <small>${timeAgo(item.at)}${item.reason ? " · " + item.reason : ""}${item.kind !== "puzzle" && item.ratingBefore && !item.imported ? ` · you ${item.ratingBefore}` : ""}</small>
         </span>
         <span class="history-delta ${delta >= 0 ? "up" : "down"}">${delta >= 0 ? "+" : ""}${delta || 0}</span>
       `;
       ui.historyList.appendChild(row);
     }
     const more = document.getElementById("historyMore");
-    const left = state.history.length - shown.length;
+    const left = filtered.length - shown.length;
     more.classList.toggle("hidden", left <= 0);
     more.textContent = `Show ${Math.min(left, 20)} more (${left} older)`;
   }

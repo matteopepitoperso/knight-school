@@ -25,6 +25,7 @@ const puzzleView = createPuzzlesView({
   turn: $("turnText"),
   flip: $("flipBtn"),
   reveal: $("revealBtn"),
+  retry: $("retryBtn"),
   puzzleRating: $("puzzleRating"),
   puzzleTheme: $("puzzleTheme"),
   reviewBadge: $("reviewBadge"),
@@ -51,7 +52,7 @@ const review = createReview({
   onMistakes: (list) => {
     const state = getState();
     const have = new Set([...state.gameMistakes.map((m) => m.id), ...state.fixedMistakes]);
-    state.gameMistakes = [...list.filter((m) => !have.has(m.id)), ...state.gameMistakes].slice(0, 40);
+    state.gameMistakes = [...list.filter((m) => !have.has(m.id)), ...state.gameMistakes].slice(0, 60);
     saveState();
     updateAll();
   },
@@ -149,7 +150,30 @@ function practiseMistakes() {
 
 const openings = createOpenings({ practice: (items) => review.practice(items) });
 
+// Your game mistakes, by kind: blunders, mistakes, slips, or all of them.
+const mistakesSheet = $("mistakesSheet");
+function openMistakes() {
+  const list = getState().gameMistakes;
+  const by = (grade) => list.filter((m) => m.grade === grade);
+  const rows = [["all", "All of them", list], ["blunder", "Blunders", by("blunder")], ["mistake", "Mistakes", by("mistake")], ["inaccuracy", "Slips", by("inaccuracy")]];
+  $("mistakesList").innerHTML = rows.map(([id, name, items]) => `<button type="button" class="drill-row" data-kind="${id}" ${items.length ? "" : "disabled"}><span><b>${name}</b><small>${items.length ? `${items.length} position${items.length === 1 ? "" : "s"} from your games` : "None right now"}</small></span><i aria-hidden="true">&rsaquo;</i></button>`).join("");
+  mistakesSheet.classList.remove("hidden");
+}
+$("mistakesList").addEventListener("click", (event) => {
+  const row = event.target.closest("[data-kind]");
+  if (!row || row.disabled) return;
+  const all = getState().gameMistakes;
+  const order = { blunder: 0, mistake: 1, inaccuracy: 2 };
+  const picked = row.dataset.kind === "all" ? [...all].sort((a, b) => (order[a.grade] ?? 3) - (order[b.grade] ?? 3)) : all.filter((m) => m.grade === row.dataset.kind);
+  mistakesSheet.classList.add("hidden");
+  review.practice(picked);
+});
+$("mistakesClose").addEventListener("click", () => mistakesSheet.classList.add("hidden"));
+$("mistakesBackdrop").addEventListener("click", () => mistakesSheet.classList.add("hidden"));
+$("gameMistakesBtn").addEventListener("click", () => { showTrain(false); openMistakes(); });
+
 const academyView = createAcademyView({
+  onOpenMistakes: openMistakes,
   onPracticeMistakes: practiseMistakes,
   onOpenings: () => openings.open(),
   openingsCount: () => openings.count(),

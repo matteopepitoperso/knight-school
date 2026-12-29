@@ -230,7 +230,10 @@ export function createReview(hooks = {}) {
     data = { fens, evals, entries, color, opponent, result, accuracy, counts, sign, unread, played: played.length };
 
     // The slips worth practising later: your biggest mistakes and blunders.
-    const worst = mineEntries.filter((entry) => ["mistake", "blunder"].includes(entry.grade.id)).sort((a, b) => b.loss - a.loss).slice(0, 5);
+    // The biggest mistakes and blunders first, then a few slips, so "practise my mistakes" has all three kinds.
+    const bm = mineEntries.filter((entry) => ["mistake", "blunder"].includes(entry.grade.id)).sort((a, b) => b.loss - a.loss).slice(0, 5);
+    const slips = mineEntries.filter((entry) => entry.grade.id === "inaccuracy").sort((a, b) => b.loss - a.loss).slice(0, 3);
+    const worst = [...bm, ...slips];
     if (hooks.onMistakes && worst.length) {
       hooks.onMistakes(
         worst.map((entry) => {

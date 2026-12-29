@@ -321,7 +321,7 @@ export function mergeStates(local, remote) {
   out.ratingLog = byNewest([...(local.ratingLog || []), ...(remote.ratingLog || [])], (p) => `${p.kind}:${p.at}`, (p) => p.at, MAX_RATING_LOG).reverse();
   out.onlineDone = [...new Set([...(local.onlineDone || []), ...(remote.onlineDone || [])])].slice(-300);
   out.fixedMistakes = [...new Set([...(local.fixedMistakes || []), ...(remote.fixedMistakes || [])])].slice(-200);
-  out.gameMistakes = byNewest([...(local.gameMistakes || []), ...(remote.gameMistakes || [])], (m) => m.id, (m) => m.at, 40).filter((m) => !out.fixedMistakes.includes(m.id));
+  out.gameMistakes = byNewest([...(local.gameMistakes || []), ...(remote.gameMistakes || [])], (m) => m.id, (m) => m.at, 60).filter((m) => !out.fixedMistakes.includes(m.id));
   out.ongoing = byNewest([...(local.ongoing || []), ...(remote.ongoing || [])], (g) => g.id, (g) => g.at, 12);
 
   // League: the furthest season and round.
