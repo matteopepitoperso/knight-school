@@ -9,7 +9,7 @@ import { api, log, versionFor } from './asc_lib.mjs';
 const [version, notesFile, ...attachments] = process.argv.slice(2);
 if (!version || !notesFile) throw new Error('usage: node tools/asc_review.mjs <version> <notes.txt> [attachment]');
 
-const ver = await versionFor(version);
+const ver = await versionFor(version, process.env.PLATFORM || "IOS");
 const detail = (await api('GET', `/v1/appStoreVersions/${ver.id}/appStoreReviewDetail`)).data;
 const notes = readFileSync(notesFile, 'utf8').trim();
 if (notes.length > 4000) throw new Error(`notes too long: ${notes.length}/4000`);

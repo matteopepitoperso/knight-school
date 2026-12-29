@@ -4,12 +4,13 @@ import { chromium } from "playwright-core";
 import { globSync, mkdirSync, rmSync } from "node:fs";
 const ROOT = process.cwd();
 const IPAD = process.env.IPAD === "1"; // iPad shots: 2048x2732, written to raw-ipad
-const DIR = `${ROOT}/build/store/${IPAD ? "raw-ipad" : "raw"}`;
+const MAC = process.env.MAC === "1"; // Mac shots: 2880x1800, written to raw-mac
+const DIR = `${ROOT}/build/store/${MAC ? "raw-mac" : IPAD ? "raw-ipad" : "raw"}`;
 rmSync(DIR, { recursive: true, force: true });
 mkdirSync(DIR, { recursive: true });
 const exe = globSync(`${process.env.HOME}/Library/Caches/ms-playwright/chromium_headless_shell-*/*/headless_shell`)[0];
 const browser = await chromium.launch({ executablePath: exe });
-const ctx = await browser.newContext(IPAD ? { viewport: { width: 1024, height: 1366 }, deviceScaleFactor: 2, hasTouch: true } : { viewport: { width: 440, height: 956 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+const ctx = await browser.newContext(MAC ? { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 } : IPAD ? { viewport: { width: 1024, height: 1366 }, deviceScaleFactor: 2, hasTouch: true } : { viewport: { width: 440, height: 956 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
 const page = await ctx.newPage();
 const wait = (ms) => page.waitForTimeout(ms);
 page.on("dialog", (d) => d.accept()); // Resign asks to confirm

@@ -8,13 +8,14 @@ import { api, APP_ID, log, versionFor } from './asc_lib.mjs';
 
 const [version, ...iapIds] = process.argv.slice(2);
 if (!version) throw new Error('usage: node tools/asc_submit.mjs <version> [iapId ...]');
-const ver = await versionFor(version);
+const PLATFORM = process.env.PLATFORM || "IOS";
+const ver = await versionFor(version, PLATFORM);
 
 // Reuse an open draft submission if one exists, so a second run does not create a second draft.
-const open = (await api('GET', `/v1/reviewSubmissions?filter[app]=${APP_ID}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW`)).data;
+const open = (await api('GET', `/v1/reviewSubmissions?filter[app]=${APP_ID}&filter[platform]=${PLATFORM}&filter[state]=READY_FOR_REVIEW`)).data;
 let sub = open[0];
 if (!sub) {
-  sub = (await api('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' },
+  sub = (await api('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: PLATFORM },
     relationships: { app: { data: { type: 'apps', id: APP_ID } } } } })).data;
   log('review submission created', sub.id);
 } else log('reusing draft submission', sub.id);
