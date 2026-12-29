@@ -14,6 +14,8 @@ import { api, log, versionFor } from './asc_lib.mjs';
 const SLOTS = {
   '1320x2868': 'APP_IPHONE_67',       // 6.9 inch iPhone
   '1290x2796': 'APP_IPHONE_67',       // 6.7 inch iPhone
+  '2048x2732': 'APP_IPAD_PRO_3GEN_129', // 12.9 / 13 inch iPad
+  '2064x2752': 'APP_IPAD_PRO_3GEN_129',
   '2064x2752': 'APP_IPAD_PRO_3GEN_129', // 13 inch iPad
   '2048x2732': 'APP_IPAD_PRO_3GEN_129', // 12.9 inch iPad
   '2880x1800': 'APP_DESKTOP',         // Mac

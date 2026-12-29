@@ -151,7 +151,7 @@ function renderStreak(state) {
 
 /* ---------- rating chart ---------- */
 
-const SERIES = { puzzle: { color: "#35d3b0" }, play: { color: "#4f8cff" } };
+const SERIES = { puzzle: { color: "var(--teal)", label: "Puzzle" }, play: { color: "var(--blue)", label: "Play" } };
 const shown = { puzzle: true, play: true };
 
 function renderChart(state) {
@@ -179,8 +179,8 @@ function renderChart(state) {
   let grid = "";
   for (let i = 0; i <= 3; i += 1) {
     const value = Math.round(min + ((max - min) * i) / 3);
-    grid += `<line x1="${L}" x2="${W - R}" y1="${y(value)}" y2="${y(value)}" stroke="rgba(255,255,255,0.09)" stroke-dasharray="3 5"/>`;
-    grid += `<text x="${L - 6}" y="${y(value) + 4}" text-anchor="end" font-size="10" fill="#8a94a0">${value}</text>`;
+    grid += `<line x1="${L}" x2="${W - R}" y1="${y(value)}" y2="${y(value)}" style="stroke:var(--line)" stroke-dasharray="3 5"/>`;
+    grid += `<text x="${L - 6}" y="${y(value) + 4}" text-anchor="end" font-size="10" style="fill:var(--muted)">${value}</text>`;
   }
 
   let lines = "";
@@ -190,22 +190,59 @@ function renderChart(state) {
     if (!own.length) continue;
     const path = own.map((point, i) => `${i ? "L" : "M"}${x(point.index).toFixed(1)} ${y(point.rating).toFixed(1)}`).join(" ");
     if (own.length > 1) {
-      lines += `<path d="${path}" fill="none" stroke="${series.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      lines += `<path d="${path}" fill="none" style="stroke:${series.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
     }
     const end = own[own.length - 1];
-    lines += `<circle cx="${x(end.index)}" cy="${y(end.rating)}" r="5" fill="${series.color}" stroke="#172033" stroke-width="2.5"/>`;
+    lines += `<circle class="end-dot" data-kind="${kind}" cx="${x(end.index)}" cy="${y(end.rating)}" r="5" style="fill:${series.color};stroke:var(--surface)" stroke-width="2.5"/>`;
     const anchor = x(end.index) > W - 50 ? "end" : "start";
     const dx = anchor === "end" ? -8 : 8;
-    lines += `<text x="${x(end.index) + dx}" y="${y(end.rating) - 9}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="${series.color}">${end.rating}</text>`;
+    lines += `<text x="${x(end.index) + dx}" y="${y(end.rating) - 9}" text-anchor="${anchor}" font-size="11" font-weight="700" style="fill:${series.color}">${end.rating}</text>`;
   }
 
   const dateText = (at) => new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short" });
   // Same day at both ends: say "Start" and "Now" instead of the same date twice.
   const sameDay = dateText(points[0].at) === dateText(points[last].at);
-  const axis = `<text x="${L}" y="${H - 6}" font-size="10" fill="#8a94a0">${sameDay ? "Start" : dateText(points[0].at)}</text>` +
-    `<text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="10" fill="#8a94a0">${sameDay ? "Now" : dateText(points[last].at)}</text>`;
+  const axis = `<text x="${L}" y="${H - 6}" font-size="10" style="fill:var(--muted)">${sameDay ? "Start" : dateText(points[0].at)}</text>` +
+    `<text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="10" style="fill:var(--muted)">${sameDay ? "Now" : dateText(points[last].at)}</text>`;
 
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Your rating over time">${grid}${axis}${lines}</svg>`;
+  box.innerHTML = `<div class="chart-readout" id="chartReadout" aria-live="polite">Drag a finger across the chart to see your rating on any day.</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Your rating over time" class="chart-svg">${grid}${axis}${lines}<g id="chartScrub" class="hidden"><line id="scrubLine" y1="${T}" y2="${H - B}" style="stroke:var(--text)" stroke-width="1" opacity="0.5"/><circle id="scrubPuzzle" r="5" style="fill:var(--teal);stroke:var(--surface)" stroke-width="2.5"/><circle id="scrubPlay" r="5" style="fill:var(--blue);stroke:var(--surface)" stroke-width="2.5"/></g></svg>`;
+
+  // Scrub: put a finger on the chart and slide it. The line follows, and the readout gives the date and each rating then.
+  const svg = box.querySelector("svg");
+  const readout = box.querySelector("#chartReadout");
+  const scrub = box.querySelector("#chartScrub");
+  const fullDate = (at) => new Date(at).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const at = (kind, index) => {
+    const own = points.filter((point) => point.kind === kind);
+    if (!own.length) return null;
+    let found = own[0];
+    for (const point of own) if (point.index <= index) found = point;
+    return found;
+  };
+  const show = (event) => {
+    const rect = svg.getBoundingClientRect();
+    const px = ((event.clientX - rect.left) / rect.width) * W;
+    const index = Math.max(0, Math.min(last, Math.round(((px - L) / (W - L - R)) * last)));
+    scrub.classList.remove("hidden");
+    const line = scrub.querySelector("#scrubLine");
+    line.setAttribute("x1", x(index));
+    line.setAttribute("x2", x(index));
+    const parts = [];
+    for (const kind of ["puzzle", "play"]) {
+      const dot = scrub.querySelector(kind === "puzzle" ? "#scrubPuzzle" : "#scrubPlay");
+      const point = shown[kind] ? at(kind, index) : null;
+      dot.classList.toggle("hidden", !point);
+      if (point) {
+        dot.setAttribute("cx", x(index));
+        dot.setAttribute("cy", y(point.rating));
+        parts.push(`<b style="color:${SERIES[kind].color}">${SERIES[kind].label} ${point.rating}</b>`);
+      }
+    }
+    readout.innerHTML = `${fullDate(points[index].at)} · ${parts.join(" · ")}`;
+  };
+  svg.addEventListener("pointerdown", (event) => { svg.setPointerCapture(event.pointerId); show(event); });
+  svg.addEventListener("pointermove", (event) => { if (event.buttons || event.pointerType === "touch") show(event); });
+  svg.addEventListener("pointerleave", () => {});
 }
 
 for (const button of document.querySelectorAll(".legend-btn")) {

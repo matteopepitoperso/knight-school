@@ -1560,3 +1560,21 @@ body:has(#view-puzzles:not(.hidden)) { padding-bottom: calc(var(--tabbar-h) + va
   .review-chips { padding-top: 2px; }
   .review-graph { margin: 10px 16px 8px; }
 }
+
+/* Rating chart: scrub with a finger */
+.chart-svg { touch-action: pan-y; cursor: crosshair; display: block; width: 100%; }
+.chart-readout { min-height: 22px; margin: 0 0 6px; font-size: calc(13px * var(--ts, 1)); color: var(--muted); }
+.chart-readout b { font-weight: 800; }
+#chartScrub.hidden { display: none; }
+#chartScrub .hidden { display: none; }
+
+/* iPad and big windows (width 700px and up only: no iPhone is this wide, so nothing here touches the phone layout).
+   The app stays one clean column, a little wider, centred; the bars and full-screen views line up with it. */
+@media (min-width: 700px) {
+  main { max-width: 720px; }
+  .topbar { padding-left: max(16px, calc((100% - 720px) / 2 + 16px)); padding-right: max(16px, calc((100% - 720px) / 2 + 16px)); }
+  .tabbar { left: max(12px, calc((100vw - 720px) / 2)); right: max(12px, calc((100vw - 720px) / 2)); }
+  .lesson, .review-screen, .chapter-view { left: max(0px, calc((100vw - 720px) / 2)); right: max(0px, calc((100vw - 720px) / 2)); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  .game-over { max-width: 720px; }
+  .sheet-panel { max-width: 640px; }
+}

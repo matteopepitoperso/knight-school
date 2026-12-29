@@ -205,7 +205,7 @@ export function createLeagueView(ui, hooks) {
     document.getElementById("leagueCrest").className = `crest big tier-${division.name.toLowerCase()}`;
     document.getElementById("leagueLetter").textContent = division.name[0];
     ui.blurb.textContent = division.blurb;
-    ui.seasonLine.textContent = `Season ${league.season || 1} · Round ${Math.min(league.round, ROUNDS.length)} of ${ROUNDS.length}`;
+    ui.seasonLine.textContent = `Season ${league.season || 1} · Round ${seasonOver ? ROUNDS.length : league.round + 1} of ${ROUNDS.length}`; // the round you are about to play, like the card below
 
     // Before the first round the table is six rows of zeros: show the ladder you are about to climb instead.
     const fresh = league.round === 0 && !seasonOver;

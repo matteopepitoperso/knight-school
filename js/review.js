@@ -182,6 +182,8 @@ export function createReview(hooks = {}) {
         // Measured in win chances, not raw pawns: once the game is won, a small slip no longer counts.
         const wp = (cp) => whiteShare(clamp(cp) * sign);
         loss = Math.max(0, wp(before.score) - wp(after.score)) * 1600;
+        // A forced mate you let go is never "good": win chances barely move when you are already winning.
+        if (before.mate && before.mate * sign > 0 && !(after.mate && after.mate * sign > 0)) loss = Math.max(loss, 350);
         grade = gradeFor(loss, before.best && before.best.san === move.san);
       }
       return { ply, move, yours, loss, grade, before, after };
@@ -233,6 +235,7 @@ export function createReview(hooks = {}) {
     $("reviewProgress").classList.add("hidden");
     $("reviewChips").classList.remove("hidden");
     $("reviewAcc").textContent = String(accuracy);
+    $("reviewSub").textContent += ` · accuracy ${accuracy}`;
     renderChips();
     renderGraph();
     const firstHL = entries.find(isHL);
@@ -478,7 +481,16 @@ export function createReview(hooks = {}) {
       return say(entry, "info", `<p class="rc-head-line"><b>${moveLabel(entry)}</b></p><p class="rc-text">${esc(note) || "Nothing to learn here. Keep going."}</p>`);
     }
     if (!isSlip(entry)) {
-      const line = describeGood({ fen: data.fens[cur], move: entry.move, analysis: entry.before, color: data.color, ply: cur });
+      // The engine's line belongs to the engine's move: for any other move do not borrow it (or its mate).
+      const isBest = entry.before.best && entry.before.best.san === entry.move.san;
+      const mateIn = entry.before.mate && entry.before.mate * data.sign > 0 ? Math.abs(entry.before.mate) : 0;
+      if (!isBest && mateIn) {
+        const best = entry.before.best.san;
+        const mateLine = lineSan(data.fens[cur], entry.before.pv || [], 2 * mateIn - 1);
+        const stillMate = entry.after && entry.after.mate && entry.after.mate * data.sign > 0;
+        return say(entry, "warn", `<p class="rc-head-line">${chip(entry.grade)}<b>${moveLabel(entry)}</b></p><p class="rc-text">${esc(`Checkmate in ${mateIn} was there: ${best}${mateLine ? ` (${mateLine})` : ""}.`)} ${esc(`${entry.move.san} ${stillMate ? "still wins, but slower. Look for the mate." : "let it slip."}`)}</p><p class="rc-better"><b>Better: ${esc(best)}.</b> It forces checkmate.</p>`);
+      }
+      const line = describeGood({ fen: data.fens[cur], move: entry.move, analysis: isBest ? entry.before : { ...entry.before, pv: [], mate: null }, color: data.color, ply: cur });
       const lead = entry.great ? "Excellent move! " : entry.grade.id === "best" ? "Best move. " : "Good move. ";
       return say(entry, "good", `<p class="rc-head-line">${chip(entry.grade)}<b>${moveLabel(entry)}</b></p><p class="rc-text">${esc(lead)}${esc(line.replace(/^\S+:\s*/, "").replace(/^./, (c) => c.toUpperCase()))}</p><p class="rc-hint-soft">Move a piece to try another line.</p>`);
     }
@@ -861,6 +873,7 @@ export function createReview(hooks = {}) {
   }
 
   $("reviewClose").addEventListener("click", close);
+  $("reviewAcc").addEventListener("click", () => toast("Accuracy: how close your moves were to the engine's best. 100 is perfect."));
   $("reviewPgn").addEventListener("click", async () => {
     if (!lastOpen) return;
     const how = await sharePgn(toPgn({ ...lastOpen, player: getState().profile.name }), "Chess game");

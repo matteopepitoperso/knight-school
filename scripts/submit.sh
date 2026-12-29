@@ -23,9 +23,11 @@ trap 'kill $SERVER 2>/dev/null || true' EXIT
 sleep 1
 nice -n 10 node tools/store/capture.mjs
 nice -n 10 node tools/store/frame.mjs
+IPAD=1 nice -n 10 node tools/store/capture.mjs   # iPad screenshots (the app is universal)
 kill $SERVER 2>/dev/null || true
 
 node tools/asc_screenshots.mjs "$VERSION" build/store/framed
+node tools/asc_screenshots.mjs "$VERSION" build/store/raw-ipad
 # The review notes carry a demo account. Its credentials live outside the repo in ~/.appstoreconnect/knightschool-review.env.
 NOTES=appstore/review-notes.txt
 if grep -q '{{REVIEW_' appstore/review-notes.txt; then

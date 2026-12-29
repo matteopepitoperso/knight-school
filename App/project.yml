@@ -30,7 +30,7 @@ targets:
         PRODUCT_NAME: KnightSchool
         CODE_SIGN_ENTITLEMENTS: App.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
         SUPPORTS_MACCATALYST: NO
     info:
@@ -57,4 +57,9 @@ targets:
               - knightschool
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         AppURL: app://local/index.html
