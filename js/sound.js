@@ -194,7 +194,8 @@ export const sound = {
 };
 
 /** The sound for a chess.js move object (or the one just played). */
-// Haptics: a tap for every move (light), a firmer one for a capture, a sharp one for check. A Profile switch turns them off.
+// Haptics, like a magnetic board: a soft tick on pick-up, a tick over each square you can go to, a crisp click when the piece
+// lands, a clack for a capture, two clicks for castling, a sharp one for check. A Profile switch turns them off.
 let hapticsOn = true;
 export function setHaptics(on) {
   hapticsOn = !!on;
@@ -215,13 +216,14 @@ export function moveSound(move, givesCheck) {
     haptic("success");
   } else if (move.san && move.san.startsWith("O-O")) {
     sound.castle();
-    haptic("medium");
+    haptic("rigid");
+    setTimeout(() => haptic("rigid"), 110); // the king, then the rook
   } else if (move.captured) {
     sound.capture();
-    haptic("medium");
+    haptic("heavy"); // a clack
   } else {
     sound.move();
-    haptic("light");
+    haptic("rigid"); // a crisp click as the piece lands
   }
   if (givesCheck) {
     setTimeout(() => {

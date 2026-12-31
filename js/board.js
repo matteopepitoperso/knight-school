@@ -1,5 +1,7 @@
 // Shared board drawing and the promotion dialog. Every mode uses this.
 
+import { haptic } from "./sound.js";
+
 const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
 const PIECE_NAMES = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
 
@@ -149,10 +151,17 @@ function animateMove(root, game, move, elapsed = 0, slow = false) {
 // and dropping on a square plays it. Both go through the same handler(square), so every board gets it.
 export function bindBoard(root, handler) {
   let drag = null;
+  // A real magnetic board: a soft tick when a piece comes off the board, a tick each time a held piece passes a square
+  // it can go to, and (in moveSound) a crisp click when it lands.
+  const picked = () => root.querySelector(".sq.sel");
   root.addEventListener("click", (event) => {
     if (Date.now() < (root._noClickUntil || 0)) return; // the click that ends a drag is not a tap
     const cell = event.target.closest(".sq");
-    if (cell) handler(cell.dataset.square);
+    if (!cell) return;
+    const before = picked() ? picked().dataset.square : null;
+    handler(cell.dataset.square);
+    const now = picked();
+    if (now && now.dataset.square !== before) haptic("soft");
   });
 
   root.addEventListener("pointerdown", (event) => {
@@ -169,6 +178,7 @@ export function bindBoard(root, handler) {
       if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
       handler(drag.from); // picks the piece up (shows where it can go)
       const origin = root.querySelector(`[data-square="${drag.from}"]`);
+      if (origin && origin.classList.contains("sel")) haptic("soft");
       const image = origin && origin.querySelector("img");
       if (!origin || !image || !origin.classList.contains("sel")) {
         drag = null; // not a piece you can move right now
@@ -182,6 +192,14 @@ export function bindBoard(root, handler) {
       ghost.style.cssText = `position:fixed;z-index:9999;pointer-events:none;width:${drag.size * 1.25}px;height:${drag.size * 1.25}px;left:0;top:0;`;
       document.body.appendChild(ghost);
       drag.ghost = ghost;
+    }
+    // Over a square the piece can go to: a tick, like a magnet catching.
+    const over = document.elementFromPoint(event.clientX, event.clientY);
+    const square = over && over.closest ? over.closest(".sq") : null;
+    const name = square && root.contains(square) ? square.dataset.square : null;
+    if (name !== drag.over) {
+      drag.over = name;
+      if (square && (square.classList.contains("dot") || square.classList.contains("cap"))) haptic("selection");
     }
     const half = drag.size * 0.625;
     drag.ghost.style.transform = `translate(${event.clientX - half}px, ${event.clientY - half - drag.size * 0.5}px)`;
