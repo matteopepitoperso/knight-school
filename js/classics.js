@@ -256,7 +256,7 @@ export function createClassicsView() {
     // Caption: where we are, and the story for this move.
     const label = ply ? parsed.labels[ply - 1] : "Start";
     $("gvLabel").textContent = ply ? `${label}${ply === total ? "" : ""}` : "Start";
-    let note = ply ? game.notes[label] || "" : game.blurb;
+    let note = ply ? game.notes[label] || "" : window.innerHeight < 700 ? game.blurb.split(". ")[0].replace(/\.$/, "") + "." : game.blurb;
     if (ply === total) note = `${note ? note + " " : ""}${game.end}. ${game.result}.`;
     if (mode === "play" && !finishedPlay && misses === 0 && ply < total && heroTurn()) note = note || `Your move as ${hero === "w" ? "White" : "Black"}. Play what was played.`;
     if (mode === "play" && finishedPlay) note = `You played the whole game. ${game.end}.`;

@@ -67,4 +67,14 @@ main(suite("classics", async (t) => {
   await page.waitForFunction(() => document.getElementById("gvLabel").textContent === "1...e5", null, { timeout: 5000 });
   // the arrow shows the next move
   assert.equal(await page.$$eval("#gvBoard .arrow, #gvBoard svg line, #gvBoard svg path", (n) => n.length) > 0, true, "an arrow is drawn");
+  // The viewer never scrolls, even on a small phone: the board takes the room that is left.
+  for (const [w, h] of [[375, 667], [320, 568], [390, 844]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(150);
+    for (const m of ["watch", "step", "play"]) {
+      await click(`#gvModes [data-mode="${m}"]`);
+      const fits = await page.evaluate(() => { const g = document.getElementById("gameViewer"); return g.scrollHeight <= g.clientHeight + 1; });
+      assert.equal(fits, true, `no scrolling at ${w}x${h} in ${m} mode`);
+    }
+  }
 }));
