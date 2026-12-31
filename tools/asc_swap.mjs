@@ -19,7 +19,7 @@ log('version', version, 'is', current);
 if (current === 'IN_REVIEW') throw new Error('Apple is reviewing this version right now. Do not swap; wait for the result.');
 
 if (current === 'WAITING_FOR_REVIEW') {
-  const subs = (await api('GET', `/v1/apps/${APP_ID}/reviewSubmissions?fields[reviewSubmissions]=state&limit=10`)).data;
+  const subs = (await api('GET', `/v1/reviewSubmissions?filter[app]=${APP_ID}&filter[platform]=${PLATFORM}&fields[reviewSubmissions]=state&limit=10`)).data; // this platform only: iOS and Mac can both be waiting
   const waiting = subs.find((s) => s.attributes.state === 'WAITING_FOR_REVIEW');
   if (!waiting) throw new Error('version waits for review but no waiting submission was found');
   await api('PATCH', `/v1/reviewSubmissions/${waiting.id}`, { data: { type: 'reviewSubmissions', id: waiting.id, attributes: { canceled: true } } });

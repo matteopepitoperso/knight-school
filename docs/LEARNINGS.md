@@ -3,6 +3,101 @@
 What we learned building and shipping this app to TestFlight. General lessons for any new app are
 also in the `appstore-template` repo (`appstore/LEARNINGS.md`).
 
+# HANDOVER: read this first (end of the 2026-12-29 to 2026-12-31 session)
+
+Written so a brand new session can continue without the old conversation. Everything below was true when written; check `git log` and App Store Connect for anything newer.
+
+## 1. Where things stand
+
+| What | State |
+|---|---|
+| Repo / branch | `matteopepitoperso/knight-school`, branch **`ux/today-home`** (PR #49 is a **draft, unmerged**; do not merge unless Matteo says so). Work lives in the worktree `/Users/matteomajnoni/knight-school/.claude/worktrees/review` (cannot be re-entered with EnterWorktree: use the absolute path). |
+| iOS 1.6.1 | **Live** (READY_FOR_SALE). |
+| iOS 1.6.2 | **Waiting for Review**, build **68** (iPhone and iPad). |
+| Mac 1.6.2 | **Waiting for Review**, build **69**. |
+| TestFlight | iOS 68 and Mac 69 are the newest; everything below is in them. |
+| Next version number | Anything new after 1.6.2 is approved needs **1.6.3** (`MARKETING_VERSION` in `App/project.yml`); builds only go up (next free: 70). |
+| Not done | Real-device checks of sound, haptics and the Mac window (never opened on a Mac screen). Merging PR #49. Mac availability in App Store Connect (Pricing and Availability). The 1.6.2 "What's new" text does not mention Classic games (submitted text covers clock, haptics, Theory, tidier Learn). |
+
+## 2. What was built in this stretch (all on `ux/today-home`)
+
+**Learn and lessons**
+- **Learn home** (`js/academy/academy.js`, `index.html #learnHome`): order is streak card (`#todayTop`), habit to fix, big "Up next" button (`#learnContinue`), practice rows (`#todayRows`: Daily puzzle, Fix this from your game, Weak spots, Your openings), then "The full course" row that opens a **sheet** (`#courseSheet`, a top-level sibling of the views: a sheet inside `<main>` renders inline, not as an overlay). The old "Practise weak spots" and "Practise game mistakes" buttons are gone (weak spots is a row; game mistakes duplicated Fix).
+- **Course sheet** lists chapters 1 to 8, a "Go deeper: the theory" separator before chapter 8, "The greatest games" separator and a "Classic games" row, and "Change my starting level".
+- **Leaving a lesson** returns to that lesson's chapter list (`runner.onClose(chapter)` then `openChapter(chapter, true)`), however it was started.
+- **Chapter path**: the zigzag stays (Matteo likes it). Fixes only: banner not sticky, labels and stars get a `--bg` background so the dashed line stops behind them, more gap under each disc, chapter subtitle on its own line (`.chapter-blurb`), header shows only "N of M lessons done".
+- **Equal buttons**: `.today-row .cta`, `.train-row .cta` are 92px wide.
+- **Train sheet** is one list of identical rows; review puzzles at most one in four (`sinceReview`), first revisit 30 min.
+- **History**: opponent level at the time ("Rook 950", "~" for adaptive) and "you 962"; filter chips All/Games/Puzzles. **Restart puzzle** (never changes rating). **Practise game mistakes by kind** (all, blunders, mistakes, slips), review now saves top 5 blunders/mistakes plus top 3 slips, cap 60.
+
+**Chapter 8, Theory** (`js/academy/content/c8*.js`, 7 sections, 29 lessons, 174 steps)
+- New step types `read` (title, text, optional board with arrows) and `quiz` (prompt, options, answer index, done, hint) in `js/academy/lesson.js` (`startRead`, `startQuiz`, `theoryHtml`). **Allowed only in c8** (the validator `tools/academy-validate.mjs` rejects them elsewhere). Chapters 1 to 7 stay gameplay-only on purpose.
+- Helpers in `content/_theory.js`: `after("e4 e5 Nf3")` builds legal FENs from SAN, `read`, `quiz` (options are shuffled with a seed from the prompt, so the right answer is not always first).
+- Sections: 1 Opening theory, 2 Middlegame ideas, 3 Endgame theory, 4 Calculation and thinking, 5 At a real board (rules, draws, clocks, Opera Game), 6 Advanced tactics (interference, clearance, desperado, counter check, underpromotion), 7 Rook endings in depth.
+- Gap check against Lichess Practice is written up below in section 6.
+
+**The greatest games** (`js/classics.js`, `js/classics-data.js`, `#gamesView`, `#gameViewer`)
+- 8 games: Opera Game 1858, Immortal 1851, Evergreen 1852, Lasker-Bauer 1889, Byrne-Fischer 1956, Fischer-Spassky G6 1972 (Fischer is **White**), Deep Blue-Kasparov G6 1997, Kasparov-Topalov 1999.
+- Modes: **Watch** (slow-mo 3.2 s, normal 1.5 s, fast 0.6 s per move, +2.2 s on annotated moves, `slow` piece slide in slow-mo), **Step by step**, **Play it** (you play the hero's side, the other side answers itself, green arrow = game move, wrong move refused, arrow forced after two misses, 25 XP the first time as the winner). Progress in `profile.classics[id]` ("seen"/"played").
+- Layout: the viewer is a fixed flex column (`.gv`), board slot uses container query units (`.gv-slot`, `container-type: size`), caption has a fixed height with line clamp. It must **never scroll** (the test checks 375x667, 320x568, 390x844 in all three modes).
+
+**Over the board** (`js/otb.js`, `#otbView`, card in the Play tab)
+- Two players on one device. Board + clock mode is **iPad only** (`roomy()`: not `window.__isMac` and `min-width: 700px`); phones and Mac get **clock only** (two big halves, tap your half). Top player's strip is rotated 180. "Face to face" rotates Black's pieces (`.otb.face .sq img.pb`). Clock starts after White's first move, which earns no increment. Controls reuse `TIME_CONTROLS` plus 30+0. Not rated, not saved; PGN share. Bot-vs-you clocks already existed in the game sheet.
+
+**Haptics (magnetic board)** (`js/board.js` `bindBoard`, `js/sound.js` `moveSound`, `App/Sources/Haptics.swift`)
+- Soft tick on pick-up, `selection` tick when a dragged piece passes a legal target square, `rigid` click on landing, `heavy` clack on capture, two `rigid` for castling, `rigid` for check. Swift keeps primed generators. iOS and iPad only (Mac has none). **Not felt on a real device yet.**
+
+## 3. Release and tooling facts (hard-won)
+
+- **Scripts**: `scripts/testflight.sh <build>` (iOS archive, sign, upload; edits `App/project.yml` build number, so run `git checkout -- App/project.yml` afterwards but **never with uncommitted target edits**), `scripts/testflight-mac.sh <build>`, `tools/asc_wait.mjs <n>` (poll until VALID; loop it), `scripts/submit.sh <build> <version>` (swap waiting submission, metadata, iPhone+iPad screenshots, notes, submit), Mac: `PLATFORM=MAC_OS node tools/asc_swap.mjs <v> <build>`, `PLATFORM=MAC_OS node tools/asc_screenshots.mjs <v> build/store/raw-mac`, `node tools/asc_mac.mjs <v> <build> build/review-notes.mac.txt`, `PLATFORM=MAC_OS node tools/asc_submit.mjs <v>`.
+- **BUG FIXED, remember it**: `tools/asc_swap.mjs` used to cancel *the first waiting submission of any platform*. With iOS and Mac both waiting it cancelled the Mac one while trying to swap iOS (and the iOS attach then failed with 409). It now filters by `PLATFORM`. Any new ASC script that looks up a submission must filter by platform.
+- A version in review closes its TestFlight train once **approved**: new builds then fail export ("train version is closed") until `MARKETING_VERSION` is raised. While a version is merely waiting, more builds can still be uploaded to it.
+- Only one version per platform can be in review. A cancelled version record (DEVELOPER_REJECTED) blocks creating a new version: **rename it** (PATCH `versionString`) or swap the build into it. The first Mac version cannot have "What's new".
+- JWT tokens expire in about 20 minutes (a long screenshot upload once failed NOT_AUTHORIZED: just re-run).
+- Typical build cycle: commit, push, run `scripts/testflight.sh N; scripts/testflight-mac.sh N+1`, wait for both VALID (about 10 to 25 minutes), then submit. Build numbers used this stretch: 47 to 69.
+- Standing permissions from Matteo: submit to App Review **only when he says so** (he said it for 1.6, 1.6.1, 1.6.2 and this swap); after he says "deploy/submit" do every remaining step yourself; sessions do not merge PRs. Personal project: nothing goes to the Defacto Notion Harness or Linear ("Nothing logged: personal project").
+
+## 4. Tests
+
+- `node tests/run.mjs` runs 21 suites (about 55 s): puzzles, lessons, explain, pgn, drills, openings, palette, review, game-mistakes, screens, layout, xp-and-daily, weak-spots, low-power, theme-picker, online, polish, otb, haptics, classics, bundle. `node tests/run.mjs name ...` for some. `node tests/lessons.mjs --all c8` plays the theory chapter through the UI. `node tools/academy-validate.mjs js/academy/content/c8.js` validates a chapter (legal FENs, text limits, no long dashes, no emoji).
+- Known flake pattern: tests that read ratings or timing can fail once under load (puzzles, polish). Rerun the single test before suspecting the code. The polish flake was a real test race (revealing a solution costs rating); fixed by reading the rating after the reveal finishes.
+- A click right after a mouse drag is swallowed for 450 ms on purpose (`root._noClickUntil` in `bindBoard`): tests must wait 600 ms.
+- Counts hard-coded in tests: `screens.mjs` expects 9 `.chapter-row2` (8 chapters + Classic games row).
+- Headless screenshots are the way to check layout: write a throwaway `tests/zz-*.mjs` using `lib.mjs` (`t.newPage({viewport})`, `t.onboard(page, "casual")`, `t.seed(...)`), save into `$CLAUDE_JOB_DIR/tmp`, then delete the script. Always check 375x667 and 320x568 as well as 390x844 and 820x1180.
+- `tools/sf-check.mjs "<fen or startpos>" "<SAN moves>" [ms] [multipv]` runs the bundled Stockfish through node and prints the top lines (White's view). Use it before stating any chess fact.
+
+## 5. Design and code rules Matteo cares about
+
+- **iPhone first.** Never break iPhone size. All iPad/desktop rules live inside `@media (min-width: 700px)`.
+- Boxed cards with a clear action button, equal shapes, no flat hairline rows. Black line icons only: no emoji, nothing coloured. Breathing room without resizing things.
+- No em or long dashes anywhere (use a hyphen); British spelling ("Practise"); never name bots in explanations ("your opponent"); English replies, short, titled bullets.
+- **CSS class collisions bit us**: never name a new class `.turn`, `.top`, `.bottom`, `.hidden`-adjacent names; they have global styles (a pill and a circle appeared on the clock strips). Prefix new UI (`otb-`, `gv-`).
+- A `position: fixed` sheet must be a top-level sibling of the views, not inside a `<main>`.
+- Use `$CLAUDE_JOB_DIR/tmp` for scratch files; write files through Bash heredocs if the Write tool is blocked in that cwd. Update `docs/LEARNINGS.md` and the memory file `~/personal-agent-memory/.claude/memory/project-knight-school.md` before ending a session, push both.
+
+## 6. Content method (how to add lessons or games without inventing facts)
+
+- **Never state a chess fact you have not checked.** chess.js for legality, mates, castling and draw rules; `tools/sf-check.mjs` for evaluations ("draw", "wins", best move). This caught a wrong claim of mine (after 4.Qf3 Nf6 the knight blocks the f-file, so Qxf7 is impossible) and swapped colours in a famous game (Fischer was White against Spassky; legality alone would not have caught it, so also re-read player names).
+- Diagrams: take them from sources that are already verified (the puzzle set `data/puzzles/*.json`, mates confirmed with chess.js; brute-force searches; the positions in c4). Lichess's puzzle tag "interference" is loose (mostly forks): do not use it as an illustration. Underpromotion example found by brute force: `8/5P1k/5K2/8/8/8/8/8 w` (f8=Q stalemates, f8=R mates in 2).
+- **Lichess Practice gap check (done 2026-12-31).** Covered in chapters 1 to 7: piece checkmates, mate patterns, knight and bishop mate, pin, skewer, fork, discovered attacks, double check, overloaded pieces, zwischenzug, x-ray, deflection, attraction, undermining ("remove the guard"), Greek gift (Bxh7), zugzwang, key squares, opposition, Lucena, Philidor, queen against pawn. Added in c8 section 6 and 7: interference, clearance, desperado, counter check, underpromotion, Lucena bridge step by step, Philidor sixth rank, checks from far away, rook-ending checklist. **Still thin or missing**: "7th-rank rook pawn against queen/rook", "passive rook against rook", Vancura position, intermediate and practical rook endings as their own lessons; interference, desperado and the rook-ending pages have **no diagram** (text and quiz only) because no verified example was at hand. Good next job: engine-verified diagrams for those.
+- Theory text limits (validator): read text 900 chars, quiz prompt 120, options 80, done 130, hint 140, titles 40 to 50. No long dashes, no emoji.
+- Explainer honesty rules from earlier rounds still apply (see "What went wrong" and the explainer audit sections): explanations must match the engine line; `node tools/audit-explainer.mjs 320` after any wording change.
+
+## 7. Open ideas and risks (not promised to anyone)
+
+- Classic games: more games (Immortal Zugzwang, Capablanca, Tal, Carlsen), a "guess the move" scoring mode, eval bar in the viewer, per-game Elo of the players.
+- OTB: save/resume, a move list, landscape layout for iPad with clocks left and right, sound alert at low time.
+- Update the 1.6.2 store text to mention Classic games when a later version goes out (`appstore/metadata.json`, `whatsNew`).
+- Sound on a real device is still unverified (Settings has a "Test sound" button that prints a diagnostic line).
+- The Mac app has only been archived and uploaded, never launched from a build in a session: run it once.
+- Flaky-test hygiene: any test that measures ratings or timers needs to wait for animations to finish before reading state.
+
+## 8. Where the other memory lives
+
+- `~/personal-agent-memory` (private repo `matteopepitoperso/personal-agent-memory`, symlinked as `~/.claude/memory`): `project-knight-school.md` (current state, kept in step with this file), `explanations-must-match-the-engine-line.md`, `asc-api-gotchas.md`, `github-push-uses-https-not-ssh.md`, `cloud-session-work-can-vanish.md`. Update and push after changes.
+- Other docs in this repo: `docs/ACADEMY.md` (lesson authoring), `docs/BACKLOG.md`, `docs/BOT-RATINGS.md`, `docs/ONLINE.md`, `appstore/PLAYBOOK.md` and `appstore/NEXT-STEPS.md` (store process), `tests/README.md`.
+
+
 ## Architecture
 
 | Part | Choice | Why |
@@ -650,9 +745,7 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - ASC: the Mac version is its own `appStoreVersion` (platform MAC_OS) with its own localizations, screenshots and review submission. `tools/asc_mac.mjs <version> <mac-build> <notes>` creates it, copies the listing and review contact from the iOS version, attaches the Mac build. First Mac version cannot have "What's new". Mac shots: `MAC=1 node tools/store/capture.mjs` (2880x1800, slot APP_DESKTOP), upload with `PLATFORM=MAC_OS node tools/asc_screenshots.mjs`, submit with `PLATFORM=MAC_OS node tools/asc_submit.mjs`.
 - Not verified on a Mac screen: the archive and upload work, but the window itself was not opened from a build in this session.
 
-## Pending submission (2026-12-29)
-- iOS 1.6 (build 47) is IN_REVIEW; Apple refuses to create a new iOS version while it is. The follow-up is ready: iOS 1.6.2 (TestFlight, VALID; supersedes 51) with the history filter and opponent levels, puzzle restart, and game-mistake practice by kind. As soon as 1.6 is approved or rejected run `scripts/submit.sh 52 1.6.1` (listing text and notes are already in `appstore/`).
-- Mac 1.6 was swapped to build 50 (same features) and is WAITING_FOR_REVIEW.
+## Review puzzles and the Train sheet (2026-12-29)
 - **Review puzzles are a seasoning**: at most one in four (`sinceReview` in puzzle state), first revisit after 30 minutes, so the rest of a session is always new puzzles. The Train sheet is one list of identical rows (icon, title, one line, one button) for Daily, Homework, Missed puzzles and Your game mistakes.
 
 ## Over the board, theory chapter, polish (2026-12-31)

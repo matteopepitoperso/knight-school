@@ -12,7 +12,7 @@ sf.stdout.on("data", (c) => { buf += c; const ls = buf.split("\n"); buf = ls.pop
 const send = (c) => sf.stdin.write(c + "\n");
 const wait = (t) => new Promise((r) => { const got = []; listener = (l) => { got.push(l); if (t(l)) { listener = null; r(got); } }; });
 send("uci"); await wait((l) => l === "uciok"); send("isready"); await wait((l) => l === "readyok");
-// usage: node zz-sf.mjs "<start fen or startpos>" "<san moves>" [ms] [multipv]
+// usage: node tools/sf-check.mjs "<start fen or startpos>" "<san moves>" [ms] [multipv]
 const [startArg, sans = "", ms = "2500", mpv = "3"] = process.argv.slice(2);
 const g = startArg === "startpos" ? new Chess() : new Chess(startArg);
 for (const m of sans.split(/\s+/).filter(Boolean)) { if (!g.move(m)) { console.log("ILLEGAL", m); process.exit(1); } }
