@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { main, suite } from "./lib.mjs";
 
 main(suite("otb", async (t) => {
-  const page = await t.newPage({ viewport: { width: 390, height: 844 } });
+  const page = await t.newPage({ viewport: { width: 820, height: 1180 } });
   await t.onboard(page, "casual");
   await t.seed(page, (s) => { s.profile.tips = ["puzzles", "play", "league"]; });
   const click = (sel) => page.evaluate((q) => document.querySelector(q).click(), sel);
@@ -49,9 +49,15 @@ main(suite("otb", async (t) => {
   assert.ok((await text("#otbTopClock")).startsWith("3:0"), "black's increment");
   await page.screenshot({ path: `${process.env.CLAUDE_JOB_DIR}/tmp/otb-clock.png` });
   await click("#otbClose");
-  // iPad size
+  // A phone only gets the clock: no board mode.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await click("#otbCard");
+  assert.equal(await page.$eval("#otbMode", (e) => e.classList.contains("hidden")), true, "phones have no board mode");
+  await click("#otbStart");
+  assert.equal(await page.$eval("#otbSlot", (e) => getComputedStyle(e).display), "none");
+  await click("#otbClose");
+  // iPad size again, with the pieces facing each other
   await page.setViewportSize({ width: 820, height: 1180 });
   await click("#otbCard"); await click('#otbMode [data-value="board"]'); await click('#otbFace'); await click("#otbStart");
-  await click('#otbBoard [data-square="e2"]'); await click('#otbBoard [data-square="e4"]'); await click('#otbBoard [data-square="e7"]'); await click('#otbBoard [data-square="e5"]');
   await page.screenshot({ path: `${process.env.CLAUDE_JOB_DIR}/tmp/otb-ipad.png` });
 }));

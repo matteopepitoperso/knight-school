@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { main, suite } from "./lib.mjs";
 
 main(suite("haptics", async (t) => {
-  const page = await t.newPage({ viewport: { width: 390, height: 844 } });
+  const page = await t.newPage({ viewport: { width: 820, height: 1180 } });
   await page.addInitScript(() => { window.__h = []; window.webkit = { messageHandlers: { haptic: { postMessage: (k) => window.__h.push(k) }, theme: { postMessage() {} } } }; });
   await t.onboard(page, "casual");
   await t.seed(page, (s) => { s.profile.tips = ["puzzles", "play", "league"]; });

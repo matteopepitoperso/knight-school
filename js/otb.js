@@ -40,6 +40,8 @@ export function createOtbView() {
   let lastTick = 0;
   let wake = null;
 
+  // The full-size board is for the iPad. Phones and the Mac get the clock on its own (the board is already in your hands).
+  const roomy = () => !window.__isMac && window.matchMedia("(min-width: 700px)").matches;
   const clockOnly = () => setupChoice.mode === "clock";
   const bottomColor = () => (flipped ? "b" : "w");
   const topColor = () => (flipped ? "w" : "b");
@@ -70,6 +72,9 @@ export function createOtbView() {
     $("otbSetup").classList.remove("hidden");
     $("otbGame").classList.add("hidden");
     document.body.classList.add("otb-open");
+    if (!roomy()) setupChoice.mode = "clock";
+    $("otbMode").classList.toggle("hidden", !roomy());
+    $("otbModeNote").classList.toggle("hidden", !roomy());
     renderSetup();
   }
 
