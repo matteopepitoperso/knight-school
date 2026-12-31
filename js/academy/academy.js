@@ -255,7 +255,7 @@ export function createAcademyView(hooks = {}) {
     const lessons = chapter.sections.flatMap((section) => section.lessons);
     const done = lessons.filter((lesson) => stars(lesson.id) > 0).length;
     $("chapterTitle").textContent = `Chapter ${chapter.number}: ${chapter.title}`;
-    $("chapterSub").textContent = `${done} of ${lessons.length} lessons done · ${chapter.subtitle}`;
+    $("chapterSub").textContent = `${done} of ${lessons.length} lessons done`;
     const body = $("chapterBody");
     body.style.setProperty("--accent", `var(--ch${chapter.number})`);
     const keep = body.scrollTop;
@@ -265,6 +265,10 @@ export function createAcademyView(hooks = {}) {
     banner.className = "chapter-banner";
     banner.innerHTML = `<span class="cb-icon">${icon(CHAPTER_ICONS[chapter.number - 1])}</span><span class="cb-text"><small>Chapter ${chapter.number}</small><b>${chapter.title}</b></span><span class="cb-pct">${pct}%</span><span class="cb-bar"><i style="width:${pct}%"></i></span>`;
     body.appendChild(banner);
+    const blurb = document.createElement("p");
+    blurb.className = "chapter-blurb";
+    blurb.textContent = chapter.subtitle;
+    body.appendChild(blurb);
 
     // The middlegame chapter ends with positions from your own games.
     if (chapter.id === "c7") {
@@ -288,19 +292,16 @@ export function createAcademyView(hooks = {}) {
       for (const lesson of section.lessons) {
         const earned = stars(lesson.id);
         const isNext = next && next.lesson.id === lesson.id;
-        const offset = [0, 38, 58, 38, 0, -38, -58, -38][nodeIndex % 8];
         nodeIndex += 1;
         const node = document.createElement("button");
         node.type = "button";
         const due = weakLessons().some((entry) => entry.lesson.id === lesson.id);
         node.className = "node" + (earned ? " done" : "") + (isNext ? " next" : "") + (due ? " weak" : "");
-        node.style.setProperty("--x", `${offset}px`);
         node.setAttribute("aria-label", `${lesson.title}, ${earned} of 3 stars`);
         node.innerHTML = `
           <span class="node-disc">${earned ? icon("check") : `<b>${nodeIndex}</b>`}</span>
-          <span class="node-stars">${[1, 2, 3].map((n) => `<i class="star${n <= earned ? " on" : ""}"></i>`).join("")}</span>
-          <span class="node-name">${lesson.title}</span>
-          ${isNext ? `<span class="node-flag">${earned ? "Next" : "Start"}</span>` : ""}`;
+          <span class="node-text"><span class="node-name">${lesson.title}</span><span class="node-goal">${lesson.goal || ""}</span><span class="node-stars">${[1, 2, 3].map((n) => `<i class="star${n <= earned ? " on" : ""}"></i>`).join("")}</span></span>
+          ${isNext ? `<span class="node-flag">${earned ? "Next" : "Start"}</span>` : `<i class="node-go" aria-hidden="true">&rsaquo;</i>`}`;
         node.addEventListener("click", () => openSheet(lesson, chapter, section));
         trail.appendChild(node);
       }
