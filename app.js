@@ -3,6 +3,7 @@
 import { createPuzzlesView } from "./js/puzzles.js";
 import { createPlayView } from "./js/play.js";
 import { createOtbView } from "./js/otb.js";
+import { createClassicsView, gamesDone } from "./js/classics.js";
 import { createAcademyView } from "./js/academy/academy.js";
 import { createReview } from "./js/review.js";
 import { createLeagueView, DIVISIONS } from "./js/league.js";
@@ -175,7 +176,12 @@ $("mistakesClose").addEventListener("click", () => mistakesSheet.classList.add("
 $("mistakesBackdrop").addEventListener("click", () => mistakesSheet.classList.add("hidden"));
 $("gameMistakesBtn").addEventListener("click", () => { showTrain(false); openMistakes(); });
 
+const classics = createClassicsView();
+window.addEventListener("games-closed", () => updateAll());
+
 const academyView = createAcademyView({
+  onOpenGames: () => classics.open(),
+  gamesDone,
   onOpenMistakes: openMistakes,
   onPracticeMistakes: practiseMistakes,
   onOpenings: () => openings.open(),

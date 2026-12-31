@@ -1692,3 +1692,40 @@ body.mac .switch-row:has(#remindToggle) { display: none !important; }
 .course-toggle i { transform: none; }
 #courseSheet .chapter-list { margin-top: 8px; }
 #courseSheet .learn-level-link { display: block; margin: 10px auto 2px; }
+
+/* Every action button in the Learn tab has the same size */
+.today-row .cta, .train-row .cta { flex: 0 0 92px; width: 92px; min-width: 92px; box-sizing: border-box; padding: 10px 0; text-align: center; }
+
+/* The greatest games */
+.gv-list, .gv { position: fixed; inset: 0; z-index: 91; display: flex; flex-direction: column; background: var(--bg); padding-bottom: env(safe-area-inset-bottom); overflow-y: auto; }
+.gv-list.hidden, .gv.hidden { display: none; }
+.games-list { display: grid; gap: 10px; padding: 6px 16px 24px; }
+.game-card { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px; text-align: left; background: var(--surface); border: 1px solid var(--line-strong); border-bottom-width: 3px; border-radius: 18px; color: var(--text); }
+.game-card:active { transform: translateY(2px); border-bottom-width: 1px; }
+.gc-year { flex: 0 0 auto; width: 54px; text-align: center; font-family: var(--display); font-weight: 800; font-size: calc(17px * var(--ts, 1)); color: var(--muted); }
+.gc-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.gc-text b { font-family: var(--display); font-size: calc(17px * var(--ts, 1)); }
+.gc-text small { color: var(--text); font-size: calc(13.5px * var(--ts, 1)); font-weight: 600; }
+.gc-text em { font-style: normal; color: var(--muted); font-size: calc(13px * var(--ts, 1)); line-height: 1.4; }
+.gc-go { flex: 0 0 auto; font-style: normal; font-size: 24px; color: var(--muted); }
+.gc-go.done { color: var(--teal); font-weight: 800; }
+.gv-bar { height: 4px; margin: 0 16px 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+.gv-bar i { display: block; height: 100%; width: 0; background: var(--accent, var(--gold)); transition: width 0.3s ease; }
+.gv-name { display: flex; align-items: center; gap: 8px; margin: 2px 18px; font-weight: 700; font-size: calc(14px * var(--ts, 1)); }
+.gv-board { width: min(calc(100vw - 24px), calc(100dvh - 440px), 640px); min-width: 260px; margin: 4px auto; }
+.gv-board .board { width: 100%; }
+.gv-caption { margin: 8px 16px; padding: 10px 14px; min-height: 66px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-strong); }
+.gv-caption b { font-family: var(--display); font-size: calc(17px * var(--ts, 1)); }
+.gv-caption p { margin: 3px 0 0; color: var(--muted); font-size: calc(14px * var(--ts, 1)); line-height: 1.4; }
+#gvModes { margin: 4px 16px; }
+.gv-ctl { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 16px 6px; flex-wrap: wrap; }
+.gv-ctl.hidden { display: none; }
+.gv-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 52px; height: 48px; padding: 0 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-strong); border-bottom-width: 3px; color: var(--text); font-weight: 800; font-size: calc(15px * var(--ts, 1)); }
+.gv-btn svg { width: 22px; height: 22px; fill: currentColor; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; }
+.gv-btn:disabled { opacity: 0.4; }
+.gv-btn.primary-btn { background: var(--text); color: var(--bg); border-color: var(--text); min-width: 132px; }
+.gv-btn.text { padding: 0 14px; font-size: calc(14px * var(--ts, 1)); }
+.gv-speed { grid-template-columns: repeat(3, auto); flex: 1 1 100%; max-width: 360px; }
+.gv-speed button { min-height: 38px; padding: 6px 10px; font-size: calc(13px * var(--ts, 1)); }
+.gv-switch { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: calc(14px * var(--ts, 1)); }
+.chapter-row2.games-row { margin-top: 2px; }

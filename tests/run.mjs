@@ -23,6 +23,7 @@ const jobs = [
   { name: "polish", cmd: ["tests/polish.mjs"] },
   { name: "otb", cmd: ["tests/otb.mjs"] },
   { name: "haptics", cmd: ["tests/haptics.mjs"] },
+  { name: "classics", cmd: ["tests/classics.mjs"] },
   { name: "review", cmd: ["tests/review.mjs"] },
   { name: "game-mistakes", cmd: ["tests/game-mistakes.mjs"] },
   { name: "layout", cmd: ["tests/layout.mjs"] },

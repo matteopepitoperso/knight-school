@@ -52,4 +52,13 @@ main(suite("polish", async (t) => {
   await page.waitForTimeout(500);
   assert.equal(await fen(), start, "the puzzle is back at its start");
   assert.equal(await rating(), before, "restarting never moves your rating");
+
+  // Leaving a lesson that was started from "Up next" lands on that chapter's list of lessons, not the Learn home.
+  await page.evaluate(() => document.querySelector('[data-view="learn"]').click());
+  await page.waitForTimeout(500);
+  await page.evaluate(() => document.getElementById("learnContinue").click());
+  await page.waitForSelector("#lessonView:not(.hidden)");
+  await page.evaluate(() => document.getElementById("lessonClose").click());
+  await page.waitForTimeout(500);
+  assert.equal(await page.$eval("#chapterView", (e) => !e.classList.contains("hidden")), true, "back on the chapter's lesson list");
 }));

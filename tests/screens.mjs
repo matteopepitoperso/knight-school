@@ -13,7 +13,7 @@ main(suite("screens", async (t) => {
   assert.doesNotMatch(await page.textContent(".rank-text"), /\d+\s*XP/);
 
   // Learn: a short list of chapters (the middlegame is the seventh, then the theory track); a chapter opens as its own list.
-  assert.equal(await page.$$eval(".chapter-row2", (n) => n.length), 8, "eight chapter rows");
+  assert.equal(await page.$$eval(".chapter-row2", (n) => n.length), 9, "eight chapters and the classic games row");
   await page.$$eval(".chapter-row2", (n) => n[6].click());
   await page.waitForSelector("#chapterView:not(.hidden) .game-positions", { timeout: 5000 });
   assert.ok((await page.$$eval("#chapterBody .node", (n) => n.length)) >= 20, "the middlegame lessons are listed");

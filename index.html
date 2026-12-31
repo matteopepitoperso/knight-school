@@ -102,6 +102,53 @@
   </div>
 </div>
 
+<!-- The greatest games: a list, then a viewer to watch, step through or play a game. -->
+<div id="gamesView" class="gv-list hidden" role="dialog" aria-label="The greatest games">
+  <header class="review-top">
+    <button id="gamesClose" class="round" type="button" aria-label="Back">&lsaquo;</button>
+    <div class="review-title"><b>The greatest games</b><small>Watch them, step through them, or play them</small></div>
+  </header>
+  <div id="gamesList" class="games-list"></div>
+</div>
+
+<div id="gameViewer" class="gv hidden" role="dialog" aria-label="Game viewer">
+  <header class="review-top">
+    <button id="gvClose" class="round" type="button" aria-label="Back to the games">&lsaquo;</button>
+    <div class="review-title"><b id="gvTitle"></b><small id="gvSub"></small></div>
+  </header>
+  <div class="gv-bar" aria-hidden="true"><i id="gvProgress"></i></div>
+  <p id="gvTopName" class="gv-name"></p>
+  <div class="gv-board"><div id="gvBoard" class="board" role="grid" aria-label="Game position"></div></div>
+  <p id="gvBottomName" class="gv-name"></p>
+  <div class="gv-caption" aria-live="polite"><b id="gvLabel"></b><p id="gvNote"></p></div>
+  <div id="gvModes" class="seg" role="radiogroup" aria-label="How to follow the game">
+    <button type="button" role="radio" data-mode="watch">Watch</button>
+    <button type="button" role="radio" data-mode="step">Step by step</button>
+    <button type="button" role="radio" data-mode="play">Play it</button>
+  </div>
+  <div id="gvCtl-watch" class="gv-ctl">
+    <button id="gvRestart" class="gv-btn" type="button" aria-label="Back to the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="m18 6-8 6 8 6Z"/></svg></button>
+    <button id="gvPlay" class="gv-btn primary-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 5 12 7-12 7Z"/></svg><span>Watch</span></button>
+    <div id="gvSpeed" class="seg gv-speed" role="radiogroup" aria-label="Speed">
+      <button type="button" role="radio" data-speed="slow">Slow-mo</button>
+      <button type="button" role="radio" data-speed="normal">Normal</button>
+      <button type="button" role="radio" data-speed="fast">Fast</button>
+    </div>
+  </div>
+  <div id="gvCtl-step" class="gv-ctl hidden">
+    <button id="gvFirst" class="gv-btn" type="button" aria-label="First move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="m18 6-8 6 8 6Z"/></svg></button>
+    <button id="gvPrev" class="gv-btn" type="button" aria-label="Previous move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-7 6 7 6Z"/></svg></button>
+    <button id="gvNext" class="gv-btn primary-btn" type="button" aria-label="Next move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 7 6-7 6Z"/></svg></button>
+    <button id="gvLast" class="gv-btn" type="button" aria-label="Last move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14"/><path d="m6 6 8 6-8 6Z"/></svg></button>
+  </div>
+  <div id="gvCtl-play" class="gv-ctl hidden">
+    <label class="gv-switch"><input id="gvArrows" class="switch" type="checkbox" role="switch" checked><span>Arrows</span></label>
+    <button id="gvShow" class="gv-btn text" type="button">Show the move</button>
+    <button id="gvSide" class="gv-btn text" type="button">Swap side</button>
+    <button id="gvRestartPlay" class="gv-btn text" type="button">Restart</button>
+  </div>
+</div>
+
 <main id="view-puzzles" class="view hidden">
   <section class="intro" data-tip="puzzles">
     <span class="intro-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>

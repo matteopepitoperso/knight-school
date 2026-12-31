@@ -62,8 +62,10 @@ export function createAcademyView(hooks = {}) {
       return null;
     },
     onComplete: () => render(),
-    onClose: () => {
+    onClose: (chapter) => {
       render();
+      // Leaving a lesson returns to its chapter's list of lessons, however the lesson was started.
+      if (chapter && (!currentChapter || currentChapter.id !== chapter.id || $("chapterView").classList.contains("hidden"))) openChapter(chapter, true);
       hooks.refresh?.();
     },
   });
@@ -139,6 +141,22 @@ export function createAcademyView(hooks = {}) {
       }
       path.appendChild(chapterRow(chapter));
     }
+    // After the theory: the greatest games ever played.
+    const sep = document.createElement("p");
+    sep.className = "chapter-sep";
+    sep.textContent = "The greatest games";
+    path.appendChild(sep);
+    const gamesRow = document.createElement("button");
+    gamesRow.type = "button";
+    gamesRow.className = "chapter-row2 games-row";
+    gamesRow.style.setProperty("--accent", "var(--ch8)");
+    gamesRow.innerHTML = `<span class="chapter-icon">${icon("crown")}</span><span class="chapter-text"><small>Watch, step through or play</small><b>Classic games</b></span><span class="chapter-count">${hooks.gamesDone ? hooks.gamesDone() : 0}/8</span><span class="chapter-meter"><i style="width:${hooks.gamesDone ? Math.round((hooks.gamesDone() / 8) * 100) : 0}%"></i></span>`;
+    gamesRow.addEventListener("click", () => {
+      sound.tap();
+      $("courseSheet").classList.add("hidden");
+      hooks.onOpenGames?.();
+    });
+    path.appendChild(gamesRow);
     if (currentChapter && !$("chapterView").classList.contains("hidden")) renderChapter(currentChapter, next);
   }
 
@@ -228,8 +246,8 @@ export function createAcademyView(hooks = {}) {
 
   let currentChapter = null;
 
-  function openChapter(chapter) {
-    sound.tap();
+  function openChapter(chapter, quiet = false) {
+    if (!quiet) sound.tap();
     $("courseSheet").classList.add("hidden");
     currentChapter = chapter;
     renderChapter(chapter, recommended());

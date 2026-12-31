@@ -121,12 +121,13 @@ export function createLessonRunner(hooks) {
   });
 
   function close() {
+    const chapter = run ? run.chapter : null;
     run = null;
     game = null;
     ctrl = null;
     $("lessonView").classList.add("hidden");
     document.body.classList.remove("in-lesson");
-    hooks.onClose?.();
+    hooks.onClose?.(chapter);
   }
 
   async function open(lesson, chapter) {
