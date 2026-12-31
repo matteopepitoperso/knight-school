@@ -651,7 +651,7 @@ Lessons from Dump, Élysée 2027 and Pacenotes, with Knight School's status.
 - Not verified on a Mac screen: the archive and upload work, but the window itself was not opened from a build in this session.
 
 ## Pending submission (2026-12-29)
-- iOS 1.6 (build 47) is IN_REVIEW; Apple refuses to create a new iOS version while it is. The follow-up is ready: iOS 1.6.1 = build 52 (TestFlight, VALID; supersedes 51) with the history filter and opponent levels, puzzle restart, and game-mistake practice by kind. As soon as 1.6 is approved or rejected run `scripts/submit.sh 52 1.6.1` (listing text and notes are already in `appstore/`).
+- iOS 1.6 (build 47) is IN_REVIEW; Apple refuses to create a new iOS version while it is. The follow-up is ready: iOS 1.6.2 (TestFlight, VALID; supersedes 51) with the history filter and opponent levels, puzzle restart, and game-mistake practice by kind. As soon as 1.6 is approved or rejected run `scripts/submit.sh 52 1.6.1` (listing text and notes are already in `appstore/`).
 - Mac 1.6 was swapped to build 50 (same features) and is WAITING_FOR_REVIEW.
 - **Review puzzles are a seasoning**: at most one in four (`sinceReview` in puzzle state), first revisit after 30 minutes, so the rest of a session is always new puzzles. The Train sheet is one list of identical rows (icon, title, one line, one button) for Daily, Homework, Missed puzzles and Your game mistakes.
 

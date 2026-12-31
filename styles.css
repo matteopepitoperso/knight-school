@@ -1516,7 +1516,7 @@ h1, h2, h3, .rank-text b, .chapter-text b, .today-row b, .lesson-done h2, .revie
 #coachCard .coach-face { width: 34px; height: 34px; }
 #coachCard h2 { font-size: calc(15px * var(--ts, 1)); }
 #coachCard .feedback { font-size: calc(13px * var(--ts, 1)); }
-.td-icon.t-daily { --c: var(--tile-a); } .td-icon.t-fix { --c: var(--tile-b); } .td-icon.t-open { --c: var(--tile-c); }
+.td-icon.t-daily { --c: var(--tile-a); } .td-icon.t-fix { --c: var(--tile-b); } .td-icon.t-open { --c: var(--tile-c); } .td-icon.t-weak { --c: var(--tile-a); }
 .oc-icon { background: var(--blue); }
 .online-card { background: var(--surface); border: 1px solid var(--line-strong); border-bottom-width: 3px; }
 .online-card:active { transform: translateY(2px); border-bottom-width: 1px; }
@@ -1678,3 +1678,17 @@ body.mac .switch-row:has(#remindToggle) { display: none !important; }
 .node-stars { margin-top: 4px; gap: 4px; }
 .node-name { max-width: 170px; }
 .node-flag { z-index: 2; }
+
+/* Learn home: streak first, then the habit, the next lesson, the practice rows, and the full course as a sheet */
+.today-rows:empty { display: none; }
+#todayTop { margin-top: 12px; }
+.today-week { flex-direction: column; align-items: stretch; gap: 8px; }
+.today-week b { color: var(--text); font-family: var(--display); font-size: calc(17px * var(--ts, 1)); }
+.tw-days { display: flex; justify-content: space-between; gap: 6px; }
+.today-habit { padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 18px; }
+.learn-actions { margin: 14px 0 12px; }
+.course-toggle { margin: 12px 0 8px; padding: 14px; background: var(--surface); border: 1px solid var(--line-strong); border-bottom-width: 3px; border-radius: 18px; align-items: center; }
+.course-toggle:active { transform: translateY(2px); border-bottom-width: 1px; }
+.course-toggle i { transform: none; }
+#courseSheet .chapter-list { margin-top: 8px; }
+#courseSheet .learn-level-link { display: block; margin: 10px auto 2px; }

@@ -5,7 +5,7 @@ import { PHONE_SMALL, main, suite } from "./lib.mjs";
 main(suite("weak-spots", async (t) => {
   const page = await t.newPage({ viewport: PHONE_SMALL });
   await t.onboard(page, "casual");
-  assert.equal(await page.isVisible("#learnPractice"), false, "no practice button before any lesson is scored");
+  assert.equal(await page.isVisible('[data-today="weak"]'), false, "no weak-spots row before any lesson is scored");
   await t.seed(page, (s) => {
     s.academy.lessons = {
       c2s1l1: { stars: 1, plays: 1, at: Date.now() - 2 * 86400000 },
@@ -14,7 +14,8 @@ main(suite("weak-spots", async (t) => {
     };
     s.academy.xp = 80;
   });
-  await page.waitForFunction(() => document.getElementById("learnPractice") && !document.getElementById("learnPractice").classList.contains("hidden"), null, { timeout: 15000 });
+  await page.waitForSelector('[data-today="weak"]', { timeout: 15000 });
+  await page.evaluate(() => document.getElementById("courseToggle").click());
   await page.$$eval(".chapter-row2", (n) => n[1].click()); // chapter 2 holds those lessons
   await page.waitForSelector("#chapterBody .node", { timeout: 5000 });
   const weak = await page.$$eval("#chapterBody .node.weak", (n) => n.length);

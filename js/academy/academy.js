@@ -106,26 +106,12 @@ export function createAcademyView(hooks = {}) {
       title.textContent = next.lesson.title;
       button.replaceChildren(label, title);
     }
-    const weak = weakLessons();
-    const practise = $("learnPractice");
-    practise.classList.toggle("hidden", weak.length === 0);
-    practise.innerHTML = `<small>Practise</small><b>${weak.length} weak spot${weak.length === 1 ? "" : "s"}</b>`;
-    practise.onclick = () => {
-      const target = weakLessons()[0];
-      if (target) runner.open(target.lesson, target.chapter);
-    };
-    const mistakes = getState().gameMistakes.length;
-    const fromGames = $("learnMistakes");
-    fromGames.classList.toggle("hidden", mistakes === 0);
-    fromGames.innerHTML = `<small>Practise</small><b>${mistakes} game mistake${mistakes === 1 ? "" : "s"}</b>`;
-    fromGames.onclick = () => hooks.onPracticeMistakes?.();
-
     renderToday();
     $("courseCount").textContent = `${CHAPTERS.length} chapters`;
+    $("courseSub").textContent = `${CHAPTERS.length} chapters`;
     $("courseToggle").onclick = () => {
-      const open = $("learnPath").classList.toggle("hidden") === false;
-      $("courseToggle").setAttribute("aria-expanded", String(open));
-      $("courseToggle").classList.toggle("open", open);
+      sound.tap();
+      $("courseSheet").classList.remove("hidden");
     };
 
     // The course is a short list of chapters; a chapter opens as its own full-screen list of lessons.
@@ -196,12 +182,17 @@ export function createAcademyView(hooks = {}) {
     const fix = st.gameMistakes[0];
     const tip = habit(st.gameMistakes);
     const tile = (name, kind) => `<span class="td-icon ${kind}">${icon(name)}</span>`;
+    const weak = weakLessons();
+    // The top of the page: your streak, then the habit to fix.
+    $("todayTop").innerHTML = [
+      `<div class="today-week" aria-label="This week"><b>${streak ? `${streak} day streak` : "Play today to start a streak"}</b><span class="tw-days">${week}</span></div>`,
+      tip ? `<div class="today-habit"><small>Habit to fix</small><b>${esc(tip)}</b></div>` : "",
+    ].join("");
     const html = [
-      `<div class="today-week" aria-label="This week"><span class="tw-days">${week}</span><b>${streak ? `${streak} day${streak === 1 ? "" : "s"} in a row` : "Play today to start a streak"}</b></div>`,
       ...rows.map((r) => `<button type="button" class="today-row ${r.tone}" data-today="${r.id}">${tile("calendar", "t-daily")}<span><b>${r.title}</b><small>${r.text}</small></span><em class="cta">${r.tone === "done" ? "Done" : "Play"}</em></button>`),
       fix ? `<button type="button" class="today-row go" data-today="fix">${tile("wrench", "t-fix")}<span><b>Fix this from your game</b><small>${esc(fix.played)}: ${esc(String(fix.why || "a better move was there").replace(/\.$/, ""))}</small></span><em class="cta">Fix</em></button>` : "",
+      weak.length ? `<button type="button" class="today-row go" data-today="weak">${tile("layers", "t-weak")}<span><b>Weak spots</b><small>${weak.length} lesson${weak.length === 1 ? "" : "s"} to go over again</small></span><em class="cta">Review</em></button>` : "",
       hooks.openingsCount && hooks.openingsCount() ? `<button type="button" class="today-row go" data-today="openings">${tile("branch", "t-open")}<span><b>Your openings</b><small>What the engine thinks of the lines you play</small></span><em class="cta">Open</em></button>` : "",
-      tip ? `<div class="today-habit"><small>Habit to fix</small><b>${esc(tip)}</b></div>` : "",
     ].join("");
     $("todayRows").innerHTML = html;
     $("todayRows").onclick = (event) => {
@@ -209,6 +200,10 @@ export function createAcademyView(hooks = {}) {
       if (!row) return;
       if (row.dataset.today === "daily") hooks.onDaily?.();
       if (row.dataset.today === "fix") hooks.onPracticeMistakes?.();
+      if (row.dataset.today === "weak") {
+        const target = weakLessons()[0];
+        if (target) runner.open(target.lesson, target.chapter);
+      }
       if (row.dataset.today === "openings") hooks.onOpenings?.();
     };
   }
@@ -235,6 +230,7 @@ export function createAcademyView(hooks = {}) {
 
   function openChapter(chapter) {
     sound.tap();
+    $("courseSheet").classList.add("hidden");
     currentChapter = chapter;
     renderChapter(chapter, recommended());
     $("chapterView").classList.remove("hidden");
@@ -367,7 +363,11 @@ export function createAcademyView(hooks = {}) {
     hooks.refresh?.();
     window.scrollTo(0, 0);
   });
+  const closeCourse = () => $("courseSheet").classList.add("hidden");
+  $("courseClose").addEventListener("click", closeCourse);
+  $("courseBackdrop").addEventListener("click", closeCourse);
   $("learnLevelBtn").addEventListener("click", () => {
+    closeCourse();
     academy().level = null;
     picked = null;
     $("onboardGo").disabled = true;

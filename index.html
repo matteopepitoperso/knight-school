@@ -83,19 +83,24 @@
     <button id="onboardGo" class="primary big" type="button" disabled>Continue</button>
   </section>
   <section id="learnHome" class="hidden">
+    <div id="todayTop" class="today-rows"></div>
     <div class="learn-actions">
       <button id="learnContinue" class="primary big" type="button">Continue learning</button>
-      <div class="learn-quiet">
-        <button id="learnPractice" class="learn-practice hidden" type="button">Practise your weak spots</button>
-        <button id="learnMistakes" class="learn-practice hidden" type="button">Practise your game mistakes</button>
-      </div>
     </div>
     <div id="todayRows" class="today-rows"></div>
-    <button id="courseToggle" class="course-toggle" type="button" aria-expanded="false"><span>The full course</span><small id="courseCount">7 chapters</small><i aria-hidden="true">&rsaquo;</i></button>
-    <div id="learnPath" class="chapter-list hidden"></div>
-    <button id="learnLevelBtn" class="link center-link learn-level-link" type="button">Change my starting level</button>
+    <button id="courseToggle" class="course-toggle" type="button" aria-haspopup="dialog"><span>The full course</span><small id="courseCount">8 chapters</small><i aria-hidden="true">&rsaquo;</i></button>
   </section>
 </main>
+
+<div id="courseSheet" class="sheet hidden" role="dialog" aria-label="The full course">
+  <div class="sheet-backdrop" id="courseBackdrop"></div>
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head"><div class="who"><b>The full course</b><small id="courseSub">8 chapters</small></div><button id="courseClose" class="round" type="button" aria-label="Close">&times;</button></div>
+    <div id="learnPath" class="chapter-list"></div>
+    <button id="learnLevelBtn" class="link center-link learn-level-link" type="button">Change my starting level</button>
+  </div>
+</div>
 
 <main id="view-puzzles" class="view hidden">
   <section class="intro" data-tip="puzzles">
