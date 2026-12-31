@@ -12,8 +12,8 @@ main(suite("screens", async (t) => {
   assert.match(await page.textContent("#dailyRing"), /1000/);
   assert.doesNotMatch(await page.textContent(".rank-text"), /\d+\s*XP/);
 
-  // Learn: a short list of chapters (the middlegame is the seventh); a chapter opens as its own list.
-  assert.equal(await page.$$eval(".chapter-row2", (n) => n.length), 7, "seven chapter rows");
+  // Learn: a short list of chapters (the middlegame is the seventh, then the theory track); a chapter opens as its own list.
+  assert.equal(await page.$$eval(".chapter-row2", (n) => n.length), 8, "eight chapter rows");
   await page.$$eval(".chapter-row2", (n) => n[6].click());
   await page.waitForSelector("#chapterView:not(.hidden) .game-positions", { timeout: 5000 });
   assert.ok((await page.$$eval("#chapterBody .node", (n) => n.length)) >= 20, "the middlegame lessons are listed");

@@ -22,7 +22,7 @@
   --red: #8a2a2a;
   --orange: #8a6a1a;
   /* Chapter and tile colours: earthy, dark enough for white icons and text. */
-  --ch1: #2b2a26; --ch2: #4a4640; --ch3: #3a3a3a; --ch4: #55504a; --ch5: #6a645b; --ch6: #2b2a26; --ch7: #4a4640;
+  --ch1: #2b2a26; --ch2: #4a4640; --ch3: #3a3a3a; --ch4: #55504a; --ch5: #6a645b; --ch6: #2b2a26; --ch7: #4a4640; --ch8: #2b2a26;
   --tile-a: #8a6a1a; --tile-b: #8a2a2a; --tile-c: #55504a;
   --display: ui-serif, "New York", Georgia, "Times New Roman", serif;
 
@@ -1598,3 +1598,72 @@ body.mac .switch-row:has(#remindToggle) { display: none !important; }
 .tr-text small { color: var(--muted); font-size: calc(13px * var(--ts, 1)); }
 .train-row .cta { flex: 0 0 auto; border: 0; cursor: pointer; }
 .train-row .cta:disabled { background: var(--surface-3); color: var(--muted); box-shadow: none; cursor: default; }
+
+/* Over the board: full screen, a clock for each player, the top one turned to face the other side of the table */
+.otb { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; background: var(--bg); padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.otb.hidden { display: none; }
+.otb-setup { width: min(560px, 100%); margin: 0 auto; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.otb-note { margin: 0 2px; font-size: calc(13px * var(--ts, 1)); }
+.otb-game { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.otb-game.hidden { display: none; }
+.otb-side { display: flex; align-items: stretch; gap: 8px; padding: 8px 12px; background: var(--surface-2, var(--surface)); }
+.otb-side.otb-top { transform: rotate(180deg); order: 1; }
+.otb-slot { order: 2; flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
+.otb-slot .board-wrap { width: min(100cqw, 100cqh); }
+.otb-slot .board { width: 100%; }
+.otb-side.otb-bottom { order: 3; }
+.otb-tools { order: 4; display: flex; justify-content: space-around; padding: 6px 8px; border-top: 1px solid var(--line); }
+.otb-hint { order: 5; margin: 0; text-align: center; color: var(--muted); font-size: calc(13px * var(--ts, 1)); min-height: 18px; }
+.otb-tap { flex: 1; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 12px; text-align: left; background: none; border: 0; padding: 4px 6px; color: var(--text); border-radius: 14px; }
+.otb-tap .otb-name { grid-column: 1; font-weight: 700; color: var(--muted); }
+.otb-tap .otb-clock { grid-column: 2; justify-self: end; font-family: var(--display); font-weight: 700; font-size: clamp(34px, 9vw, 56px); font-variant-numeric: tabular-nums; padding: 2px 14px; border-radius: 12px; background: var(--surface-3); }
+.otb-tap .otb-clock.active { background: var(--text); color: var(--bg); }
+.otb-tap .otb-clock.low { background: #b3261e; color: #fff; }
+.otb-tap .otb-taken { grid-column: 1 / -1; min-height: 18px; display: flex; flex-wrap: wrap; }
+.otb-taken img { width: 16px; height: 16px; margin-right: -4px; }
+.otb-side.is-turn .otb-name { color: var(--text); }
+.otb-side-btns { display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.otb-mini { border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); border-radius: 10px; padding: 6px 10px; font-weight: 600; font-size: calc(13px * var(--ts, 1)); }
+.otb-tool { display: grid; justify-items: center; gap: 2px; background: none; border: 0; color: var(--text); padding: 4px 8px; font-size: calc(12px * var(--ts, 1)); }
+.otb-tool svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.otb-pop { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(0, 0, 0, 0.45); }
+.otb-pop.hidden { display: none; }
+.otb-card { width: min(340px, 86%); display: grid; gap: 12px; text-align: center; padding: 20px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line-strong); }
+.otb-card h2 { margin: 0; }
+.otb-card-btns { display: flex; gap: 10px; }
+.otb-card-btns > * { flex: 1; }
+/* Face to face: Black's pieces turn to the player on the far side. */
+.otb.face .sq img.pb { transform: rotate(180deg); }
+/* Clock only: two big halves with the tools in the middle, like a chess clock. */
+.otb.clock-only .otb-slot, .otb.clock-only .otb-taken { display: none; }
+.otb.clock-only .otb-side { flex: 1; padding: 0 16px; }
+.otb.clock-only .otb-side.otb-top { order: 1; }
+.otb.clock-only .otb-tools { order: 2; background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.otb.clock-only .otb-side.otb-bottom { order: 3; }
+.otb.clock-only .otb-hint { display: none; }
+.otb.clock-only .otb-tap { grid-template-rows: 1fr; }
+.otb.clock-only .otb-tap .otb-name { align-self: start; padding-top: 14px; }
+.otb.clock-only .otb-tap .otb-clock { align-self: center; font-size: clamp(56px, 22vw, 150px); background: none; padding: 0; }
+.otb.clock-only .otb-side.is-turn { background: var(--text); }
+.otb.clock-only .otb-side.is-turn .otb-tap, .otb.clock-only .otb-side.is-turn .otb-tap .otb-clock, .otb.clock-only .otb-side.is-turn .otb-tap .otb-name { color: var(--bg); }
+.otb.clock-only .otb-side.is-turn .otb-tap .otb-clock.low { color: #ff8a80; }
+.otb.clock-only .otb-tap .otb-clock.low { background: none; color: #b3261e; }
+.otb.no-clock .otb-tap .otb-clock { font-size: calc(18px * var(--ts, 1)); background: none; padding: 0; }
+.otb.no-clock .otb-tap .otb-clock.active { background: none; color: var(--text); font-weight: 800; }
+@media (min-width: 700px) { .otb-tap .otb-clock { font-size: 64px; } }
+
+/* Theory pages in the Learn tab: text under a board, and a quick check */
+.lesson-body.theory .lesson-board { margin-bottom: 10px; }
+.lesson-read { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 2px 14px; -webkit-overflow-scrolling: touch; }
+.lesson-read h3 { margin: 4px 0 8px; font-family: var(--display); font-size: calc(20px * var(--ts, 1)); }
+.lesson-read p { margin: 0 0 10px; font-size: calc(16px * var(--ts, 1)); line-height: 1.5; }
+.lesson-read ul { margin: 0 0 10px; padding-left: 20px; font-size: calc(16px * var(--ts, 1)); line-height: 1.5; }
+.lesson-read li { margin-bottom: 4px; }
+.lesson-read strong { color: var(--text); }
+.quiz-opts { display: grid; gap: 10px; margin-top: 6px; }
+.quiz-opt { text-align: left; padding: 14px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-strong); border-bottom-width: 3px; color: var(--text); font-size: calc(16px * var(--ts, 1)); font-weight: 600; }
+.quiz-opt.right { background: color-mix(in srgb, var(--teal) 18%, var(--surface)); border-color: var(--teal); }
+.quiz-opt.wrong { opacity: 0.55; text-decoration: line-through; }
+.chapter-sep { margin: 18px 4px 6px; font-size: calc(12px * var(--ts, 1)); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lesson-read .read-cap { margin: 0 0 4px; font-size: calc(13px * var(--ts, 1)); font-weight: 700; color: var(--muted); }
+.lesson-read .quiz-opts { margin-top: 0; }

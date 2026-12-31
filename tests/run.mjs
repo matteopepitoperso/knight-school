@@ -21,6 +21,7 @@ const jobs = [
   { name: "openings", cmd: ["tests/openings.mjs"] },
   { name: "palette", cmd: ["tests/palette.mjs"] },
   { name: "polish", cmd: ["tests/polish.mjs"] },
+  { name: "otb", cmd: ["tests/otb.mjs"] },
   { name: "review", cmd: ["tests/review.mjs"] },
   { name: "game-mistakes", cmd: ["tests/game-mistakes.mjs"] },
   { name: "layout", cmd: ["tests/layout.mjs"] },
@@ -32,7 +33,7 @@ const jobs = [
   { name: "online", cmd: ["tests/online.mjs"] },
   ...(full ? [{ name: "server", cmd: ["--test", "server/test/api.test.js"] }] : []),
   ...(full ? [{ name: "bundle", cmd: ["tests/bundle.mjs"] }] : []),
-  ...(full ? [1, 2, 3, 4, 5, 6, 7].map((n) => ({ name: `validate c${n}`, cmd: ["tools/academy-validate.mjs", `js/academy/content/c${n}.js`, "--quiet"] })) : []),
+  ...(full ? [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ name: `validate c${n}`, cmd: ["tools/academy-validate.mjs", `js/academy/content/c${n}.js`, "--quiet"] })) : []),
 ].filter((job) => !only.length || only.some((o) => job.name === o || job.name.startsWith(o)));
 
 if (!jobs.length) {

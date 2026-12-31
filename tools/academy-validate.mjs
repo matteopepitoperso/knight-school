@@ -20,7 +20,7 @@ if (!file) {
 }
 
 const THEMES = new Set(["mateIn1", "mateIn2", "mateIn3", "sacrifice", "discoveredAttack", "fork", "pin", "deflection", "discoveredCheck", "attraction", "skewer", "hangingPiece", "trappedPiece", "doubleCheck", "backRankMate", "smotheredMate", "quietMove", "intermezzo", "xRayAttack", "clearance", "interference", "capturingDefender", "advancedPawn", "promotion", "exposedKing", "kingsideAttack", "queensideAttack", "defensiveMove", "zugzwang", "endgame", "opening", "middlegame"]);
-const STEP_TYPES = new Set(["move", "squares", "puzzles", "play"]); // gameplay only: no text cards, no multiple choice
+const STEP_TYPES = new Set(["move", "squares", "puzzles", "play", "read", "quiz"]); // read and quiz exist only in the theory chapter (c8)
 const COLORS = new Set(["gold", "green", "red", "blue"]);
 const ICONS = new Set(["board", "crown", "bolt", "flag", "book", "compass"]);
 const errors = [];
@@ -218,7 +218,7 @@ const ids = new Set();
 const stats = { sections: 0, lessons: 0, steps: 0, types: {} };
 const jobs = [];
 
-if (!/^c[1-7]$/.test(chapter.id || "")) err("chapter", `id "${chapter.id}" must be c1..c7`);
+if (!/^c[1-8]$/.test(chapter.id || "")) err("chapter", `id "${chapter.id}" must be c1..c8`);
 checkText("chapter", "title", chapter.title, 40);
 checkText("chapter", "subtitle", chapter.subtitle, 70);
 if (!/^#[0-9a-fA-F]{6}$/.test(chapter.color || "")) err("chapter", "color must be #rrggbb");
@@ -257,6 +257,24 @@ for (const [si, section] of (chapter.sections || []).entries()) {
         continue;
       }
       checkMarks(where, step.marks);
+      if (step.type === "read" || step.type === "quiz") {
+        if (chapter.id !== "c8") err(where, "read and quiz steps are only for the theory chapter (c8)");
+        if (step.fen) loadFen(where, step.fen);
+        else if (step.marks) err(where, "marks need a fen");
+        if (step.type === "read") {
+          checkText(where, "title", step.title, 50);
+          checkText(where, "text", step.text, 900);
+          if (step.say !== undefined) checkText(where, "say", step.say, 90);
+        } else {
+          checkText(where, "prompt", step.prompt, 120);
+          checkText(where, "done", step.done, 130);
+          checkText(where, "hint", step.hint, 140);
+          if (!Array.isArray(step.options) || step.options.length < 2 || step.options.length > 4) err(where, "options must be 2 to 4 answers");
+          else for (const option of step.options) checkText(where, "option", option, 80);
+          if (!Number.isInteger(step.answer) || step.answer < 0 || step.answer >= (step.options || []).length) err(where, "answer must be the index of an option");
+        }
+        continue;
+      }
       if (step.text !== undefined) checkText(where, "text", step.text, 260);
       if (step.type !== "puzzles") {
         // The master's lines. say: the short instruction at the top. done: his reaction after a correct answer.

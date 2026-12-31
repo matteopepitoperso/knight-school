@@ -35,7 +35,7 @@ const ICONS = {
 
 };
 // One piece (or crossed swords) for each chapter.
-const CHAPTER_ICONS = ["pawn", "king", "knight", "rook", "bishop", "queen", "swords"];
+const CHAPTER_ICONS = ["pawn", "king", "knight", "rook", "bishop", "queen", "swords", "book"];
 const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.board}</svg>`;
 
 export function createAcademyView(hooks = {}) {
@@ -144,7 +144,15 @@ export function createAcademyView(hooks = {}) {
       row.addEventListener("click", () => hooks.onOpenMistakes?.());
       path.appendChild(row);
     }
-    for (const chapter of CHAPTERS) path.appendChild(chapterRow(chapter));
+    for (const chapter of CHAPTERS) {
+      if (chapter.theory) {
+        const sep = document.createElement("p");
+        sep.className = "chapter-sep";
+        sep.textContent = "Go deeper: the theory";
+        path.appendChild(sep);
+      }
+      path.appendChild(chapterRow(chapter));
+    }
     if (currentChapter && !$("chapterView").classList.contains("hidden")) renderChapter(currentChapter, next);
   }
 

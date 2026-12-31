@@ -10,7 +10,7 @@ import { ROOT, main, suite } from "./lib.mjs";
 const args = process.argv.slice(2);
 const ALL = args.includes("--all");
 const ids = args.filter((a) => /^c\d$/.test(a));
-const chapterIds = ids.length ? ids : ALL ? ["c1", "c2", "c3", "c4", "c5", "c6", "c7"] : ["c1", "c3"];
+const chapterIds = ids.length ? ids : ALL ? ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8"] : ["c1", "c3"];
 
 main(suite("lessons " + chapterIds.join(","), async (t) => {
   const chapters = [];
@@ -41,6 +41,14 @@ main(suite("lessons " + chapterIds.join(","), async (t) => {
     }
     if (step.type === "learn" || step.type === "choose") {
       throw new Error(`${step.type} steps are gone: lessons are gameplay only`);
+    } else if (step.type === "read") {
+      await t.tap(page, "#lessonAction");
+      return;
+    } else if (step.type === "quiz") {
+      await t.tap(page, `#lessonRead .quiz-opt[data-i="${step.answer}"]`);
+      await page.waitForSelector("#lessonFoot.good", { timeout: 5000 });
+      await t.tap(page, "#lessonAction");
+      return;
     } else if (step.type === "squares") {
       for (const s of step.targets) await sq(s);
       await t.tap(page, "#lessonAction");

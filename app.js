@@ -2,6 +2,7 @@
 
 import { createPuzzlesView } from "./js/puzzles.js";
 import { createPlayView } from "./js/play.js";
+import { createOtbView } from "./js/otb.js";
 import { createAcademyView } from "./js/academy/academy.js";
 import { createReview } from "./js/review.js";
 import { createLeagueView, DIVISIONS } from "./js/league.js";
@@ -123,6 +124,8 @@ const playView = createPlayView({
   onResumeLeague: (entry) => leagueView.resume(entry),
   onReview: (game) => review.open(game),
 });
+
+createOtbView();
 
 const leagueView = createLeagueView(
   {

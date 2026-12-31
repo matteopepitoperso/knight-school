@@ -19,7 +19,17 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const uciMove = (uci) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
 const PRAISE = ["Correct!", "Nice!", "Exactly!", "Well spotted!", "Great!", "Yes!"];
 const praise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
-const KIND = { move: "Find the move", squares: "Tap the squares", play: "Play it out" };
+const KIND = { move: "Find the move", squares: "Tap the squares", play: "Play it out", read: "Theory", quiz: "Quick check" };
+const escapeHtml = (text) => String(text ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// Theory text: blank line = new paragraph, lines starting with "- " = a list, **bold** = bold.
+export function theoryHtml(text) {
+  return String(text ?? "").split(/\n\s*\n/).map((block) => {
+    const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+    const inline = (t) => escapeHtml(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    if (lines.length && lines.every((l) => l.startsWith("- "))) return `<ul>${lines.map((l) => `<li>${inline(l.slice(2))}</li>`).join("")}</ul>`;
+    return `<p>${inline(lines.join(" "))}</p>`;
+  }).join("");
+}
 // What the master says after a right answer: his short line, or the old explanation as a fallback.
 const doneLine = (step) => step.done || step.explain;
 
@@ -80,6 +90,7 @@ export function createLessonRunner(hooks) {
   const sayEl = $("lessonSay");
   const verdict = $("lessonVerdict");
   const masterFace = $("masterFace");
+  const readEl = $("lessonRead");
 
   for (const mood of ["ask", "good", "bad"]) new Image().src = `assets/master/aurelius-${mood}.svg`; // no flicker on the swap
 
@@ -197,7 +208,9 @@ export function createLessonRunner(hooks) {
     const width = wrap.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - bar;
     const top = wrap.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
     const room = body.clientHeight - top - 12;
-    const size = Math.max(200, Math.min(width, room));
+    // A theory page keeps the board to under half the screen, so the text under it has room to read.
+    const cap = readEl.classList.contains("hidden") ? Infinity : Math.floor(body.clientHeight * 0.4);
+    const size = Math.max(160, Math.min(width, room, cap));
     if (width > 0) board.style.width = `${Math.floor(size / 8) * 8}px`;
   }
   window.addEventListener("resize", fitLessonBoard);
@@ -254,6 +267,11 @@ export function createLessonRunner(hooks) {
     marks = step.marks || null;
     game = null;
     ctrl = null;
+    const theory = step.type === "read" || step.type === "quiz";
+    readEl.classList.toggle("hidden", !theory);
+    readEl.innerHTML = "";
+    coach.classList.toggle("hidden", step.type === "read");
+    stage.classList.toggle("theory", theory);
     const hasBoard = !!step.fen;
     wrap.classList.toggle("hidden", !hasBoard);
     if (hasBoard) {
@@ -265,6 +283,8 @@ export function createLessonRunner(hooks) {
     if (step.type === "squares") startSquares(step);
     else if (step.type === "move") startMove(step);
     else if (step.type === "play") startPlay(step);
+    else if (step.type === "read") startRead(step);
+    else if (step.type === "quiz") startQuiz(step);
     if (hasBoard) {
       drawStepBoard();
       window.dispatchEvent(new Event("resize"));
@@ -280,6 +300,43 @@ export function createLessonRunner(hooks) {
     void board.offsetWidth;
     board.classList.add("shake");
     setTimeout(() => board.classList.remove("shake"), 400);
+  }
+
+  /* ---------- theory: a page to read, and a quick check ---------- */
+
+  function startRead(step) {
+    ctrl = { locked: true, done: true, selected: null };
+    readEl.innerHTML = `${step.say ? `<p class="read-cap">${escapeHtml(step.say)}</p>` : ""}${step.title ? `<h3>${escapeHtml(step.title)}</h3>` : ""}${theoryHtml(step.text)}`;
+    readEl.scrollTop = 0;
+    progress(true);
+    setAction(run.index === run.steps.length - 1 ? "Finish" : "Continue", next);
+  }
+
+  function startQuiz(step) {
+    ctrl = { locked: true, done: false, wrong: 0, selected: null };
+    readEl.innerHTML = `<div class="quiz-opts">${step.options.map((o, i) => `<button type="button" class="quiz-opt" data-i="${i}">${escapeHtml(o)}</button>`).join("")}</div>`;
+    readEl.querySelector(".quiz-opts").onclick = (event) => {
+      const button = event.target.closest(".quiz-opt");
+      if (!button || ctrl.done || button.disabled) return;
+      const picked = Number(button.dataset.i);
+      if (picked === step.answer) {
+        ctrl.done = true;
+        button.classList.add("right");
+        showBanner("good", praise(), doneLine(step));
+        return stepFinished();
+      }
+      ctrl.wrong += 1;
+      mistake();
+      button.disabled = true;
+      button.classList.add("wrong");
+      if (ctrl.wrong >= 2) {
+        ctrl.done = true;
+        readEl.querySelector(`[data-i="${step.answer}"]`).classList.add("right");
+        showBanner("bad", "Here it is", doneLine(step));
+        return stepFinished();
+      }
+      showBanner("bad", "Not quite", step.hint || "Have another look at the page before it.");
+    };
   }
 
   /* ---------- squares ---------- */
