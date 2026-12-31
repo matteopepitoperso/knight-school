@@ -44,10 +44,10 @@ main(suite("polish", async (t) => {
   await page.waitForTimeout(600);
   const rating = () => page.evaluate(() => JSON.parse(localStorage.getItem("knight-school-v2")).puzzles.rating);
   const fen = () => page.$$eval("#board .sq", (s) => s.map((q) => q.dataset.square + (q.querySelector("img")?.className || "")).join(","));
-  const before = await rating();
   const start = await fen();
   await page.evaluate(() => document.getElementById("revealBtn").click());
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(3000); // showing the solution is a miss and costs rating; only the restart must not
+  const before = await rating();
   await page.evaluate(() => document.getElementById("retryBtn").click());
   await page.waitForTimeout(500);
   assert.equal(await fen(), start, "the puzzle is back at its start");
