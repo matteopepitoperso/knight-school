@@ -292,16 +292,19 @@ export function createAcademyView(hooks = {}) {
       for (const lesson of section.lessons) {
         const earned = stars(lesson.id);
         const isNext = next && next.lesson.id === lesson.id;
+        const offset = [0, 38, 58, 38, 0, -38, -58, -38][nodeIndex % 8];
         nodeIndex += 1;
         const node = document.createElement("button");
         node.type = "button";
         const due = weakLessons().some((entry) => entry.lesson.id === lesson.id);
         node.className = "node" + (earned ? " done" : "") + (isNext ? " next" : "") + (due ? " weak" : "");
+        node.style.setProperty("--x", `${offset}px`);
         node.setAttribute("aria-label", `${lesson.title}, ${earned} of 3 stars`);
         node.innerHTML = `
           <span class="node-disc">${earned ? icon("check") : `<b>${nodeIndex}</b>`}</span>
-          <span class="node-text"><span class="node-name">${lesson.title}</span><span class="node-goal">${lesson.goal || ""}</span><span class="node-stars">${[1, 2, 3].map((n) => `<i class="star${n <= earned ? " on" : ""}"></i>`).join("")}</span></span>
-          ${isNext ? `<span class="node-flag">${earned ? "Next" : "Start"}</span>` : `<i class="node-go" aria-hidden="true">&rsaquo;</i>`}`;
+          <span class="node-stars">${[1, 2, 3].map((n) => `<i class="star${n <= earned ? " on" : ""}"></i>`).join("")}</span>
+          <span class="node-name">${lesson.title}</span>
+          ${isNext ? `<span class="node-flag">${earned ? "Next" : "Start"}</span>` : ""}`;
         node.addEventListener("click", () => openSheet(lesson, chapter, section));
         trail.appendChild(node);
       }

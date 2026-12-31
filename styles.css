@@ -1668,20 +1668,13 @@ body.mac .switch-row:has(#remindToggle) { display: none !important; }
 .lesson-read .read-cap { margin: 0 0 4px; font-size: calc(13px * var(--ts, 1)); font-weight: 700; color: var(--muted); }
 .lesson-read .quiz-opts { margin-top: 0; }
 
-/* Lessons in a chapter: a clean list of boxed rows, no zigzag path and nothing that floats over the rest */
+/* Lessons in a chapter: the zigzag path, with nothing overlapping. The banner scrolls with the page, the dashed line stops
+   behind the labels, and the stars and titles get room under each disc. */
 .chapter-banner { position: static; }
 .chapter-blurb { margin: 2px 4px 4px; color: var(--muted); font-size: calc(14px * var(--ts, 1)); line-height: 1.4; }
-.trail { align-items: stretch; gap: 10px; padding: 10px 0 14px; }
-.trail::before { display: none; }
-.node { flex-direction: row; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; transform: none; text-align: left; background: var(--surface); border: 1px solid var(--line-strong); border-bottom-width: 3px; border-radius: 18px; }
-.node:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 1px; }
-.node-disc { flex: 0 0 auto; width: 48px; height: 48px; border-width: 3px; box-shadow: none; font-size: calc(18px * var(--ts, 1)); }
-.node.done .node-disc svg { width: 24px; height: 24px; }
-.node-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.node-name { max-width: none; text-align: left; font-size: calc(16px * var(--ts, 1)); font-weight: 800; line-height: 1.25; }
-.node-goal { color: var(--muted); font-size: calc(13px * var(--ts, 1)); line-height: 1.3; }
-.node-stars { margin-top: 3px; }
-.node-flag { position: static; flex: 0 0 auto; top: auto; align-self: center; }
-.node-go { flex: 0 0 auto; color: var(--muted); font-size: 24px; font-style: normal; }
-.node.next { border-color: var(--accent); }
-.node.next .node-disc { animation: none; }
+.trail { gap: 14px; padding: 12px 0 18px; }
+.node { gap: 8px; padding: 4px 0 2px; }
+.node-stars, .node-name { position: relative; z-index: 1; background: var(--bg); padding: 1px 8px; border-radius: 8px; }
+.node-stars { margin-top: 4px; gap: 4px; }
+.node-name { max-width: 170px; }
+.node-flag { z-index: 2; }
