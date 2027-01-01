@@ -63,4 +63,19 @@ main(suite("pgn", async (t) => {
   });
   assert.match(round.text, /\[White "Matteo"\]/);
   assert.deepEqual(round.parsed.moves, ["e4", "e5", "Nf3"]);
+
+  // Both ratings travel with the game, on the right side.
+  const rated = await page.evaluate(async () => {
+    const { toPgn } = await import("/js/pgn.js");
+    return {
+      asWhite: toPgn({ moves: ["d4", "d5"], color: "w", opponent: "Mira", result: "win", player: "Matteo", opponentRating: 1180, ratingBefore: 1012 }),
+      asBlack: toPgn({ moves: ["d4", "d5"], color: "b", opponent: "Mira", result: "loss", player: "Matteo", opponentRating: 1180, ratingBefore: 1012 }),
+      unknown: toPgn({ moves: ["d4", "d5"], color: "w", opponent: "Mira", result: "win", player: "Matteo" }),
+    };
+  });
+  assert.match(rated.asWhite, /\[WhiteElo "1012"\]/);
+  assert.match(rated.asWhite, /\[BlackElo "1180"\]/);
+  assert.match(rated.asBlack, /\[WhiteElo "1180"\]/);
+  assert.match(rated.asBlack, /\[BlackElo "1012"\]/);
+  assert.doesNotMatch(rated.unknown, /Elo/, "no rating tags when the ratings are not known");
 }));

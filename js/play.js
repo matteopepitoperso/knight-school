@@ -125,7 +125,7 @@ export function createPlayView(ui) {
   });
   ui.reviewBtn.addEventListener("click", () => {
     if (!game || !meta || !ui.onReview) return;
-    ui.onReview({ moves: game.history(), color: meta.playerColor, opponent: meta.botName, result: meta.result });
+    ui.onReview({ moves: game.history(), color: meta.playerColor, opponent: meta.botName, result: meta.result, opponentRating: meta.botRating, ratingBefore: meta.ratingBefore ?? getState().play.rating, at: meta.startedAt });
   });
   // Back to Play, or to the League for a league game. The game-over sheet always goes away first.
   function leaveGame() {
@@ -144,7 +144,7 @@ export function createPlayView(ui) {
     const act = event.target.closest("[data-act]")?.dataset.act;
     if (act === "practise" && ui.onPractice) return ui.onPractice();
     const item = lastReviewable();
-    if (act === "review" && item && ui.onReview) ui.onReview({ moves: item.moves.split(" "), color: item.color, opponent: item.opponent || "Opponent", result: item.result });
+    if (act === "review" && item && ui.onReview) ui.onReview({ moves: item.moves.split(" "), color: item.color, opponent: item.opponent || "Opponent", result: item.result, opponentRating: item.opponentRating, ratingBefore: item.ratingBefore, at: item.at });
   });
   ui.hint.addEventListener("click", giveHint);
   ui.undo.addEventListener("click", takeBack);
@@ -155,7 +155,7 @@ export function createPlayView(ui) {
   document.getElementById("playPgn").addEventListener("click", async () => {
     showMenu(false);
     if (!game || !meta) return;
-    const how = await sharePgn(toPgn({ moves: game.history(), color: meta.playerColor, opponent: meta.botName, result: meta.result || "", player: getState().profile.name }), "Chess game");
+    const how = await sharePgn(toPgn({ moves: game.history(), color: meta.playerColor, opponent: meta.botName, result: meta.result || "", player: getState().profile.name, opponentRating: meta.botRating, ratingBefore: meta.ratingBefore ?? getState().play.rating }), "Chess game");
     if (how === "copied") toast("PGN copied");
     else if (how === "failed") toast("Could not copy the PGN");
   });
@@ -916,6 +916,7 @@ export function createPlayView(ui) {
     const play = getState().play;
     const score = result === "win" ? 1 : result === "draw" ? 0.5 : 0;
     const before = play.rating;
+    meta.ratingBefore = before; // the review and the PGN show the ratings as they were in this game
     // A game where you used a hint or a take back is casual: it counts in your record but not in your rating.
     const { delta, rating } = meta.casual ? { delta: 0, rating: before } : ratingChange(before, meta.botRating, score, play.games, !meta.level.engine);
     play.rating = rating;

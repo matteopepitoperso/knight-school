@@ -405,7 +405,7 @@ export function createProfileView(ui) {
     const row = event.target.closest("[data-review]");
     const item = row ? getState().history[Number(row.dataset.review)] : null;
     if (!item || !ui.onReview) return;
-    ui.onReview({ moves: item.moves.split(" "), color: item.color, opponent: item.opponent || "Opponent", result: item.result });
+    ui.onReview({ moves: item.moves.split(" "), color: item.color, opponent: item.opponent || "Opponent", result: item.result, opponentRating: item.opponentRating, ratingBefore: item.ratingBefore, at: item.at });
   });
 
   /* ---------- your name: tap it to change ---------- */
@@ -508,9 +508,13 @@ export function createProfileView(ui) {
     $("profLevelBadge").innerHTML = `<img src="${pieceSrc(info.level)}" alt="" draggable="false">`;
     $("profLevelBadge").classList.toggle("gold", !!info.level.gold);
     $("profLevelName").textContent = info.level.name;
+    const fmt = (n) => Number(n).toLocaleString("en-GB");
+    $("profXp").textContent = fmt(xp);
+    $("profXpFrom").textContent = `${fmt(info.level.xp)} XP`;
+    $("profXpTo").textContent = info.next ? `${fmt(info.next.xp)} XP for ${info.next.name}` : "Top level";
     $("profLevelMeter").style.width = `${info.next ? Math.round((info.into / info.span) * 100) : 100}%`;
     $("profLevelNext").innerHTML = info.next
-      ? `Keep going to become a <b>${info.next.name}</b>${unlockText(info.index + 1) ? ` and unlock the ${unlockText(info.index + 1)}` : ""}.`
+      ? `Keep going to become a <b>${info.next.name}</b>${unlockText(info.index + 1) ? ` and unlock the ${unlockText(info.index + 1)}` : ""}. ${fmt(info.toNext)} XP to go.`
       : "You reached the top. Every board is yours.";
     $("levelLadder").innerHTML = LEVELS.map((level, i) => {
       const state = i < info.index ? "reached" : i === info.index ? "current" : "ahead";
@@ -518,7 +522,7 @@ export function createProfileView(ui) {
       return `<li class="rung ${state}${level.gold ? " gold" : ""}">
         <span class="rung-piece"><img src="${pieceSrc(level)}" alt="" draggable="false"></span>
         <span class="rung-text"><b>${level.name}</b><small>${reward ? `Unlocks ${reward}` : level.tagline}</small></span>
-        <span class="rung-state">${state === "reached" ? "Done" : state === "current" ? "You" : ""}</span>
+        <span class="rung-state">${state === "reached" ? "<em>Done</em>" : state === "current" ? "<em>You</em>" : ""}<small>${fmt(level.xp)} XP</small></span>
       </li>`;
     }).join("");
   }

@@ -1738,3 +1738,13 @@ body.mac .switch-row:has(#remindToggle) { display: none !important; }
 @media (max-height: 700px) { .gv-caption { height: 76px; } .gv-caption p { -webkit-line-clamp: 2; } .gv-ctl { min-height: 100px; padding: 4px 16px 6px; } .gv-btn { height: 42px; } }
 .chapter-row2.games-row { margin-top: 2px; }
 @media (max-width: 340px) { #gvModes button { font-size: 12px; padding-left: 2px; padding-right: 2px; } }
+
+/* XP on the level card: what you have, and what each level needs */
+.lvl-head .lvl-xp { margin-left: auto; text-align: right; line-height: 1.1; }
+.lvl-xp b { display: block; font-family: var(--display); font-size: calc(22px * var(--ts, 1)); font-variant-numeric: tabular-nums; }
+.lvl-xp small { color: var(--muted); font-size: calc(11px * var(--ts, 1)); font-weight: 800; letter-spacing: 0.08em; }
+.meter-scale { display: flex; justify-content: space-between; margin: 5px 2px 0; }
+.meter-scale small { color: var(--muted); font-size: calc(12px * var(--ts, 1)); font-variant-numeric: tabular-nums; }
+.rung-state { display: grid; justify-items: end; gap: 1px; text-align: right; }
+.rung-state em { font-style: normal; }
+.rung-state small { color: var(--muted); font-size: calc(11.5px * var(--ts, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }

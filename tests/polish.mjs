@@ -61,4 +61,12 @@ main(suite("polish", async (t) => {
   await page.evaluate(() => document.getElementById("lessonClose").click());
   await page.waitForTimeout(500);
   assert.equal(await page.$eval("#chapterView", (e) => !e.classList.contains("hidden")), true, "back on the chapter's lesson list");
+
+  // Profile: the XP you have and what each level needs.
+  await page.evaluate(() => document.querySelector('[data-view="profile"]').click());
+  await page.waitForTimeout(400);
+  const xpText = await page.evaluate(() => document.getElementById("levelCard").textContent.replace(/\s+/g, " "));
+  assert.match(xpText, /\d[\d,]* XP to go|Top level|Every board is yours/, "XP still to go is shown");
+  assert.match(xpText, /150 XP/, "each level shows its XP");
+  assert.match(xpText, /6,000 XP/, "and the top level too");
 }));

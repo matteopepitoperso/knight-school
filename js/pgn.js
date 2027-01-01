@@ -4,7 +4,7 @@ import { Chess } from "../vendor/chess.js";
 const SCORE = { white: "1-0", black: "0-1", draw: "1/2-1/2" };
 
 /** { moves: [SAN], color: "w"|"b", opponent, result: "win"|"loss"|"draw", at } to PGN text. */
-export function toPgn({ moves, color, opponent = "Opponent", result = "", at = Date.now(), player = "Me" }) {
+export function toPgn({ moves, color, opponent = "Opponent", result = "", at = Date.now(), player = "Me", opponentRating = null, ratingBefore = null }) {
   const game = new Chess();
   for (const san of moves) {
     try {
@@ -27,6 +27,13 @@ export function toPgn({ moves, color, opponent = "Opponent", result = "", at = D
   game.setHeader("White", white);
   game.setHeader("Black", black);
   game.setHeader("Result", score);
+  // Ratings of both players when the game was played (standard WhiteElo and BlackElo tags).
+  const mine = Number.isFinite(ratingBefore) ? Math.round(ratingBefore) : null;
+  const theirs = Number.isFinite(opponentRating) ? Math.round(opponentRating) : null;
+  const whiteElo = color === "w" ? mine : theirs;
+  const blackElo = color === "w" ? theirs : mine;
+  if (whiteElo) game.setHeader("WhiteElo", String(whiteElo));
+  if (blackElo) game.setHeader("BlackElo", String(blackElo));
   return game.pgn();
 }
 
@@ -34,7 +41,7 @@ export function toPgn({ moves, color, opponent = "Opponent", result = "", at = D
 export function gamesToPgn(items, player = "Me") {
   return items
     .filter((item) => item.kind !== "puzzle" && item.moves && item.color)
-    .map((item) => toPgn({ moves: item.moves.split(" "), color: item.color, opponent: item.opponent || "Opponent", result: item.result || "", at: item.at, player }))
+    .map((item) => toPgn({ moves: item.moves.split(" "), color: item.color, opponent: item.opponent || "Opponent", result: item.result || "", at: item.at, player, opponentRating: item.opponentRating, ratingBefore: item.ratingBefore }))
     .join("\n\n");
 }
 

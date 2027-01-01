@@ -87,8 +87,8 @@ export function createReview(hooks = {}) {
 
   /** Analyse a finished game. `moves` is a list of SAN strings, `color` is the side you played. */
   let lastOpen = null;
-  async function open({ moves, color, opponent = "Opponent", result = "" }) {
-    lastOpen = { moves, color, opponent, result };
+  async function open({ moves, color, opponent = "Opponent", result = "", opponentRating = null, ratingBefore = null, at = undefined }) {
+    lastOpen = { moves, color, opponent, result, opponentRating, ratingBefore, at };
     const mine = ++token;
     follow = true;
     mode = "browse";
